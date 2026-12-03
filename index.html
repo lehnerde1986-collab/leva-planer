@@ -107,6 +107,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .alert{border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600;font-size:14px}
 .alert.warn{background:color-mix(in srgb,var(--warn) 18%,transparent)}.alert.bad{background:color-mix(in srgb,var(--bad) 16%,transparent)}
 .alert.r9{background:color-mix(in srgb,#e5483d 50%,transparent);color:#fff}.alert.r9 .btn.sec{color:#fff;border-color:rgba(255,255,255,.7)}
+.alert.gok{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -215,6 +216,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
     <button class="btn sec big" id="gcScript">1. Skript kopieren</button>
     <label for="gcUrl">2. Web-App-URL einfügen</label><input id="gcUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
     <button class="btn big" id="gcSave">Speichern &amp; alle Buchungen übertragen</button>
+    <div id="gcRes" class="alert" hidden aria-live="polite"></div>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px" id="dataCard">
     <h2 style="font-size:26px">Daten &amp; Sync</h2>
@@ -697,14 +699,21 @@ function gcPayload(){return BOOK.map(b=>{const r=room(b.room);const n=b.count||1
  if(b.medi&&b.medi.on)lines.push('Medigabe: ja');if(b.hol&&b.hol.on)lines.push('Hol- und Bringservice');
  return{id:b.id,from:b.from,to:b.to,title:`${String(b.name||'').replace(/^Familie /,'')} · ${n} ${n>1?'Katzen':'Katze'} · ${r.name}`,desc:lines.join('\n'),color:gColor(r.c)}})}
 function gcSt(t){const e=document.getElementById('gcSt');if(e)e.textContent=t}
-function gcSync(now){if(!window.LVSA||!GC.url||!GC.secret)return;if(db&&!bookLoaded)return;clearTimeout(gcT);gcT=setTimeout(async()=>{gcSt('Übertrage an Google Kalender …');
- try{const r=await fetch(GC.url,{method:'POST',body:JSON.stringify({k:GC.secret,bookings:gcPayload()})});let j=null;try{j=await r.json()}catch(e){}
-  if(j&&j.ok===false){gcSt('Google Kalender: '+(j.err||'Fehler'));return}gcSt('Google Kalender verbunden · zuletzt übertragen '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))}
- catch(e){gcSt('Google Kalender nicht erreichbar – wird bei der nächsten Änderung erneut versucht')}},now?0:2500)}
+function gcRes(ok,title,txt){const e=document.getElementById('gcRes');if(!e)return;e.hidden=false;e.className='alert '+(ok?'gok':'bad');e.innerHTML=`<b>${esc(title)}</b><br>${esc(txt)}`}
+async function gcSend(manual){gcSt('Übertrage an Google Kalender …');if(manual){const e=$('#gcRes');e.hidden=false;e.className='alert';e.textContent='Übertrage …'}
+ const list=gcPayload();let r,j=null,raw='';
+ try{r=await fetch(GC.url,{method:'POST',body:JSON.stringify({k:GC.secret,bookings:list})});raw=await r.text();try{j=JSON.parse(raw)}catch(e){}}
+ catch(e){gcSt('Google Kalender nicht erreichbar');if(manual)gcRes(false,'Keine Verbindung zum Skript','Prüfen: Internet an? Bei der Bereitstellung „Ausführen als: Ich“ und „Zugriff: Jeder“ gewählt und danach neu bereitgestellt? Ist die URL die Web-App-URL mit /exec am Ende?');return}
+ if(!j){gcSt('Google Kalender: unerwartete Antwort');if(manual)gcRes(false,'Das Skript hat nicht richtig geantwortet',/<html|<!doctype/i.test(raw)?'Google zeigt eine Anmelde- oder Fehlerseite. Meist ist „Zugriff“ nicht auf „Jeder“ gestellt oder die Berechtigung fehlt: im Skript-Editor einmal „einrichten“ ausführen und erlauben, dann neu bereitstellen (Version: Neue Version).':'Antwort: '+raw.slice(0,120));return}
+ if(j.ok===false){gcSt('Google Kalender: '+(j.err||'Fehler'));if(manual)gcRes(false,'Fehler im Skript: '+(j.err||'unbekannt'),j.err==='Schlüssel falsch'?'Das Skript im Google-Konto passt nicht zu diesem Planer. Bitte „1. Skript kopieren“ tippen, das Skript in Apps Script komplett ersetzen, speichern und neu bereitstellen.':'Bitte im Skript-Editor unter „Ausführungen“ nachsehen.');return}
+ const t=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+ gcSt('Google Kalender verbunden · zuletzt übertragen '+t);
+ if(manual)gcRes(true,'Hat funktioniert ✓',`${list.length} ${list.length===1?'Buchung':'Buchungen'} sind im Google-Kalender „Pensionsplaner“ (${j.geaendert||0} neu oder geändert, ${t} Uhr). Erscheint der Kalender nicht im Business Calendar, dort bzw. in der Google-Kalender-App „Pensionsplaner“ zum Synchronisieren anhaken.`)}
+function gcSync(now,manual){if(!window.LVSA||!GC.url||!GC.secret)return;if(db&&!bookLoaded&&!manual)return;clearTimeout(gcT);gcT=setTimeout(()=>gcSend(manual),now?0:2500)}
 function renderGc(){if(!window.LVSA)return;$('#gcalCard').hidden=false;if(document.activeElement!==$('#gcUrl'))$('#gcUrl').value=GC.url||'';if(!GC.url)gcSt('Noch nicht eingerichtet')}
 async function saveGc(){if(db){try{await db.doc('settings/gcal').set({...GC})}catch(e){syncErr(e)}}else{try{localStorage.setItem('levagc',JSON.stringify(GC))}catch(e){}}}
 $('#gcScript').onclick=async()=>{if(!GC.secret){GC.secret=Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>x.toString(16).padStart(2,'0')).join('');await saveGc()}copy(GS.replace('__SECRET__',GC.secret))};
-$('#gcSave').onclick=async()=>{const u=$('#gcUrl').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u)){toast('Bitte die Web-App-URL (endet auf /exec) einfügen');return}if(!GC.secret){toast('Bitte zuerst Schritt 1: Skript kopieren');return}GC.url=u;await saveGc();renderGc();gcSync(true)};
+$('#gcSave').onclick=async()=>{const u=$('#gcUrl').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u)){toast('Bitte die Web-App-URL (endet auf /exec) einfügen');return}if(!GC.secret){toast('Bitte zuerst Schritt 1: Skript kopieren');return}GC.url=u;await saveGc();renderGc();gcSync(true,true)};
 try{const g=JSON.parse(localStorage.getItem('levagc')||'null');if(g)GC={...GC,...g}}catch(e){}
 renderGc();
 
