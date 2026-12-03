@@ -208,6 +208,14 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
     <div id="roomEd"></div>
     <button class="btn big" id="saveR">Zimmer speichern</button>
   </div>
+  <div class="card" style="max-width:720px;margin-top:18px" id="gcalCard" hidden>
+    <h2 style="font-size:26px">Google Kalender (Business Calendar)</h2>
+    <p class="small" id="gcSt" style="font-weight:700"></p>
+    <p class="note">Bestätigte Buchungen erscheinen automatisch im eigenen Google-Kalender „Pensionsplaner“ – mit Name, Anzahl Katzen, Zimmer und Zimmerfarbe. Änderungen und Stornos werden mitgezogen.</p>
+    <button class="btn sec big" id="gcScript">1. Skript kopieren</button>
+    <label for="gcUrl">2. Web-App-URL einfügen</label><input id="gcUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    <button class="btn big" id="gcSave">Speichern &amp; alle Buchungen übertragen</button>
+  </div>
   <div class="card" style="max-width:720px;margin-top:18px" id="dataCard">
     <h2 style="font-size:26px">Daten &amp; Sync</h2>
     <div id="syncBox" hidden><p class="note">Sync-Code dieses Geräts – auf dem zweiten Handy denselben Code eingeben, dann seht ihr beide dieselben Anfragen und Buchungen:</p><p class="small" id="syncSt" style="text-align:center;margin:0 0 6px">Sync wird verbunden …</p><div id="syncCode" style="font:700 26px 'Fira Sans';letter-spacing:2px;text-align:center;background:var(--bg);border-radius:12px;padding:12px;user-select:all"></div><button class="btn sec big" id="syncSet">Code von anderem Gerät eingeben</button></div>
@@ -515,8 +523,8 @@ function lsLoad(){try{const s=JSON.parse(localStorage.getItem('leva')||'{}');REQ
 function lsSave(){try{localStorage.setItem('leva',JSON.stringify({REQ,BOOK,P,ROOMS}))}catch(e){}}
 let syncErrShown=false;function syncErr(e){const m=(e&&(e.code||e.message))||'unbekannt';window.__syncState='Sync-Fehler: '+m;const el=document.getElementById('syncSt');if(el)el.textContent=window.__syncState;if(!syncErrShown){syncErrShown=true;toast('Gespeichert nur auf diesem Gerät – Sync-Fehler ('+m+')')}}
 function localPut(col,o){const L=col==='requests'?REQ:BOOK;const i=L.findIndex(x=>x.id===o.id);i<0?L.push(o):L[i]=o;lsSave()}
-async function put(col,o){localPut(col,o);renderAll();if(db){try{await db.collection(col).doc(o.id).set(o)}catch(e){if(e.code==='quota_exceeded')toast('Speicher voll – alte Buchungen löschen');else syncErr(e)}}}
-async function del(col,id){if(col==='requests')REQ=REQ.filter(x=>x.id!==id);else BOOK=BOOK.filter(x=>x.id!==id);lsSave();renderAll();if(db){try{await db.collection(col).doc(id).delete()}catch(e){syncErr(e)}}}
+async function put(col,o){localPut(col,o);renderAll();if(col==='bookings')gcSync();if(db){try{await db.collection(col).doc(o.id).set(o)}catch(e){if(e.code==='quota_exceeded')toast('Speicher voll – alte Buchungen löschen');else syncErr(e)}}}
+async function del(col,id){if(col==='requests')REQ=REQ.filter(x=>x.id!==id);else BOOK=BOOK.filter(x=>x.id!==id);lsSave();renderAll();if(col==='bookings')gcSync();if(db){try{await db.collection(col).doc(id).delete()}catch(e){syncErr(e)}}}
 
 let editId=null,lastId=null;
 $('#mkBtn').addEventListener('click',()=>{
@@ -676,8 +684,29 @@ $('#saveP').onclick=async()=>{for(const k in PL){const v=parseFloat($('#p-'+k).v
 // ---- Zimmer bearbeiten ----
 function renderRoomEd(){$('#roomEd').innerHTML=ROOMS.map((r,i)=>`<div class="re">${i===0||ROOMS[i-1].loc!==r.loc?`<span class="loc">${LOCN[r.loc]}</span>`:''}<div><label for="rc-${i}">Farbe</label><input type="color" id="rc-${i}" value="${esc(r.c)}"></div><div><label for="rn-${i}">Name</label><input id="rn-${i}" value="${esc(r.name)}"></div><div><label for="rs-${i}">ab</label><input type="number" min="1" id="rs-${i}" value="${+r.soft}"></div><div><label for="rm-${i}">max.</label><input type="number" min="1" id="rm-${i}" value="${+r.max}"></div><label class="chk" style="grid-column:2/-1;margin:0"><input type="checkbox" id="rx-${i}" ${r.single?'checked':''}> auch als Einzelzimmer nutzbar</label></div>`).join('')}
 $('#saveR').onclick=async()=>{const next=ROOMS.map((r,i)=>{const soft=Math.max(1,parseInt($('#rs-'+i).value)||r.soft),max=Math.max(soft,parseInt($('#rm-'+i).value)||r.max);return{...r,c:/^#[0-9a-f]{6}$/i.test($('#rc-'+i).value)?$('#rc-'+i).value:r.c,name:$('#rn-'+i).value.trim()||r.name,soft,max,single:$('#rx-'+i).checked}});
- ROOMS=next;if(db){try{await db.doc('settings/rooms').set({list:ROOMS})}catch(e){toast('Speichern fehlgeschlagen');return}}else lsSave();renderRoomEd();renderAll();toast('Zimmer gespeichert')};
+ ROOMS=next;if(db){try{await db.doc('settings/rooms').set({list:ROOMS})}catch(e){toast('Speichern fehlgeschlagen');return}}else lsSave();renderRoomEd();renderAll();gcSync();toast('Zimmer gespeichert')};
 function applyRooms(list){if(!Array.isArray(list))return;ROOMS=ROOMS.map(r=>{const x=list.find(y=>y&&y.id===r.id);return x?{...r,name:String(x.name||r.name),c:/^#[0-9a-f]{6}$/i.test(x.c)?x.c:r.c,soft:+x.soft||r.soft,max:+x.max||r.max,single:typeof x.single==='boolean'?x.single:!!r.single}:r})}
+
+// ---- Google Kalender ----
+const GS="const SECRET='__SECRET__';\n// LeVa Pensionsplaner -> Google Kalender \u201ePensionsplaner\u201c\nfunction doGet(){return out({ok:true,app:'LeVa Pensionsplaner'})}\nfunction doPost(e){\n  const lock=LockService.getScriptLock();lock.waitLock(20000);\n  try{\n    const d=JSON.parse(e.postData.contents);\n    if(d.k!==SECRET)return out({ok:false,err:'Schl\u00fcssel falsch'});\n    const cal=getCal(),props=PropertiesService.getScriptProperties();\n    const map=JSON.parse(props.getProperty('map')||'{}'),seen={};let n=0;\n    (d.bookings||[]).forEach(function(b){\n      seen[b.id]=1;const h=JSON.stringify(b),m=map[b.id];\n      let ev=null;if(m){try{ev=cal.getEventById(m.e)}catch(x){}}\n      if(ev&&m.h===h)return;\n      const s=day(b.from),t=day(b.to);t.setDate(t.getDate()+1);\n      if(!ev)ev=cal.createAllDayEvent(b.title,s,t,{description:b.desc});\n      else{ev.setTitle(b.title);ev.setAllDayDates(s,t);ev.setDescription(b.desc)}\n      if(b.color)ev.setColor(String(b.color));\n      map[b.id]={e:ev.getId(),h:h};n++;\n    });\n    Object.keys(map).forEach(function(id){if(!seen[id]){try{const ev=cal.getEventById(map[id].e);if(ev)ev.deleteEvent()}catch(x){}delete map[id];n++}});\n    props.setProperty('map',JSON.stringify(map));\n    return out({ok:true,geaendert:n,gesamt:(d.bookings||[]).length});\n  }finally{lock.releaseLock()}\n}\nfunction getCal(){const p=PropertiesService.getScriptProperties();const id=p.getProperty('cal');let c=id?CalendarApp.getCalendarById(id):null;\n  if(!c){c=CalendarApp.createCalendar('Pensionsplaner',{color:'#7CB342'});p.setProperty('cal',c.getId())}return c}\nfunction day(s){const a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}\nfunction out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}\nfunction einrichten(){getCal()}\n";
+let GC={url:'',secret:''},bookLoaded=false,gcT=null;
+const GCOL=[[1,'#7986cb'],[2,'#33b679'],[3,'#8e24aa'],[4,'#e67c73'],[5,'#f6bf26'],[6,'#f4511e'],[7,'#039be5'],[8,'#616161'],[9,'#3f51b5'],[10,'#0b8043'],[11,'#d50000']];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function gColor(hex){const a=rgb(hex);let best=1,bd=1e9;for(const[i,h]of GCOL){const b=rgb(h);const d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<bd){bd=d;best=i}}return best}
+function gcPayload(){return BOOK.map(b=>{const r=room(b.room);const n=b.count||1;const lines=[`${dmy(b.from)} – ${dmy(b.to)}`,`${n} ${n>1?'Katzen':'Katze'}${b.pet?' ('+b.pet+')':''}`,`${r.name} (${LOCN[r.loc]||''}) · ${b.type==='einzel'?'Einzelzimmer':'Gruppenzimmer'}`,`Preis: ${eur(+b.total||0)}`+(b.offen>0?` · noch offen: ${eur(b.offen)}`:'')];
+ if(b.medi&&b.medi.on)lines.push('Medigabe: ja');if(b.hol&&b.hol.on)lines.push('Hol- und Bringservice');
+ return{id:b.id,from:b.from,to:b.to,title:`${String(b.name||'').replace(/^Familie /,'')} · ${n} ${n>1?'Katzen':'Katze'} · ${r.name}`,desc:lines.join('\n'),color:gColor(r.c)}})}
+function gcSt(t){const e=document.getElementById('gcSt');if(e)e.textContent=t}
+function gcSync(now){if(!window.LVSA||!GC.url||!GC.secret)return;if(db&&!bookLoaded)return;clearTimeout(gcT);gcT=setTimeout(async()=>{gcSt('Übertrage an Google Kalender …');
+ try{const r=await fetch(GC.url,{method:'POST',body:JSON.stringify({k:GC.secret,bookings:gcPayload()})});let j=null;try{j=await r.json()}catch(e){}
+  if(j&&j.ok===false){gcSt('Google Kalender: '+(j.err||'Fehler'));return}gcSt('Google Kalender verbunden · zuletzt übertragen '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))}
+ catch(e){gcSt('Google Kalender nicht erreichbar – wird bei der nächsten Änderung erneut versucht')}},now?0:2500)}
+function renderGc(){if(!window.LVSA)return;$('#gcalCard').hidden=false;if(document.activeElement!==$('#gcUrl'))$('#gcUrl').value=GC.url||'';if(!GC.url)gcSt('Noch nicht eingerichtet')}
+async function saveGc(){if(db){try{await db.doc('settings/gcal').set({...GC})}catch(e){syncErr(e)}}else{try{localStorage.setItem('levagc',JSON.stringify(GC))}catch(e){}}}
+$('#gcScript').onclick=async()=>{if(!GC.secret){GC.secret=Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>x.toString(16).padStart(2,'0')).join('');await saveGc()}copy(GS.replace('__SECRET__',GC.secret))};
+$('#gcSave').onclick=async()=>{const u=$('#gcUrl').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u)){toast('Bitte die Web-App-URL (endet auf /exec) einfügen');return}if(!GC.secret){toast('Bitte zuerst Schritt 1: Skript kopieren');return}GC.url=u;await saveGc();renderGc();gcSync(true)};
+try{const g=JSON.parse(localStorage.getItem('levagc')||'null');if(g)GC={...GC,...g}}catch(e){}
+renderGc();
 
 // ---- Daten & Sync ----
 $('#expBtn').onclick=()=>copy(JSON.stringify({leva:1,REQ,BOOK,P,ROOMS}));
@@ -697,7 +726,8 @@ lsLoad();setTimeout(()=>{if(!db)cleanup()},12000);renderPrices();renderRoomEd();
 (async()=>{const d=await claude.use('db');if(!d)return;db=d;
  const fail=e=>syncErr(e);const ok=()=>{if(!window.__syncState||/verbunden/.test(window.__syncState)){window.__syncState='Sync verbunden';const el=document.getElementById('syncSt');if(el)el.textContent=window.__syncState}};
  db.collection('requests').onSnapshot(s=>{ok();REQ=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache)setTimeout(cleanup,1500)},fail);
- db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());lsSave();renderAll()},fail);
+ db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first)gcSync()}},fail);
+ db.doc('settings/gcal').onSnapshot(s=>{if(s.exists){GC={...GC,...s.data()};try{localStorage.setItem('levagc',JSON.stringify(GC))}catch(e){}renderGc()}},fail);
  db.doc('settings/rooms').onSnapshot(s=>{if(s.exists){applyRooms(s.data().list);renderRoomEd();renderAll()}},fail);
  db.doc('settings/prices').onSnapshot(s=>{if(s.exists){P={...P,...s.data()};renderPrices();renderCalc()}},fail);
 })();
