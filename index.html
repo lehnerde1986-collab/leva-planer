@@ -210,7 +210,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   </div>
   <div class="card" style="max-width:720px;margin-top:18px" id="dataCard">
     <h2 style="font-size:26px">Daten &amp; Sync</h2>
-    <div id="syncBox" hidden><p class="note">Sync-Code dieses Geräts – auf dem zweiten Handy denselben Code eingeben, dann seht ihr beide dieselben Anfragen und Buchungen:</p><div id="syncCode" style="font:700 26px 'Fira Sans';letter-spacing:2px;text-align:center;background:var(--bg);border-radius:12px;padding:12px;user-select:all"></div><button class="btn sec big" id="syncSet">Code von anderem Gerät eingeben</button></div>
+    <div id="syncBox" hidden><p class="note">Sync-Code dieses Geräts – auf dem zweiten Handy denselben Code eingeben, dann seht ihr beide dieselben Anfragen und Buchungen:</p><p class="small" id="syncSt" style="text-align:center;margin:0 0 6px">Sync wird verbunden …</p><div id="syncCode" style="font:700 26px 'Fira Sans';letter-spacing:2px;text-align:center;background:var(--bg);border-radius:12px;padding:12px;user-select:all"></div><button class="btn sec big" id="syncSet">Code von anderem Gerät eingeben</button></div>
     <p class="note">Alle Anfragen, Buchungen, Preise und Zimmer als Text sichern oder in eine andere Version des Planers übernehmen.</p>
     <button class="btn sec big" id="expBtn">Daten exportieren (kopieren)</button>
     <label for="impTx">Daten importieren</label><textarea id="impTx" placeholder="Exportierten Text hier einfügen"></textarea>
@@ -232,14 +232,14 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
  try{const q=new URLSearchParams(location.search).get('sync');if(q&&q.length>=11)localStorage.setItem(K,q.trim().toUpperCase())}catch(e){}
  let code=localStorage.getItem(K);if(!code){code=gen();localStorage.setItem(K,code)}
  window.LVSA={code:()=>code,setCode:c=>{localStorage.setItem(K,String(c).trim().toUpperCase());location.reload()}};
- const base='data/users/'+code+'/';
+ const base='data/users/'+code+'/leva/';
  let ready=null;const init=()=>ready||(ready=(async()=>{if(!window.firebase)throw new Error('offline');firebase.initializeApp(cfg);await firebase.auth().signInAnonymously();const fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}return fs})());
  const clean=o=>JSON.parse(JSON.stringify(o));
  const dsnap=s=>({id:s.id,exists:s.exists,data:()=>s.exists?s.data():undefined,metadata:{fromCache:s.metadata.fromCache,hasPendingWrites:s.metadata.hasPendingWrites}});
  const wrap=fs=>({doc:p=>({get:async()=>dsnap(await fs.doc(base+p).get()),set:d=>fs.doc(base+p).set(clean(d)),delete:()=>fs.doc(base+p).delete(),onSnapshot:(n,e)=>fs.doc(base+p).onSnapshot(s=>n(dsnap(s)),e)}),
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
- window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);return null}}return null}};
+ window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
 </script>
@@ -513,8 +513,10 @@ Fehlt das Jahr, nimm das nächste Vorkommen ab heute. Unbekanntes als leeren Str
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function lsLoad(){try{const s=JSON.parse(localStorage.getItem('leva')||'{}');REQ=s.REQ||[];BOOK=s.BOOK||[];if(s.P)P={...P,...s.P};if(s.ROOMS)applyRooms(s.ROOMS)}catch(e){}}
 function lsSave(){try{localStorage.setItem('leva',JSON.stringify({REQ,BOOK,P,ROOMS}))}catch(e){}}
-async function put(col,o){if(db){try{await db.collection(col).doc(o.id).set(o)}catch(e){toast(e.code==='quota_exceeded'?'Speicher voll – alte Buchungen löschen':'Speichern fehlgeschlagen')}}else{const L=col==='requests'?REQ:BOOK;const i=L.findIndex(x=>x.id===o.id);i<0?L.push(o):L[i]=o;lsSave();renderAll()}}
-async function del(col,id){if(db){try{await db.collection(col).doc(id).delete()}catch(e){toast('Löschen fehlgeschlagen')}}else{if(col==='requests')REQ=REQ.filter(x=>x.id!==id);else BOOK=BOOK.filter(x=>x.id!==id);lsSave();renderAll()}}
+let syncErrShown=false;function syncErr(e){const m=(e&&(e.code||e.message))||'unbekannt';window.__syncState='Sync-Fehler: '+m;const el=document.getElementById('syncSt');if(el)el.textContent=window.__syncState;if(!syncErrShown){syncErrShown=true;toast('Gespeichert nur auf diesem Gerät – Sync-Fehler ('+m+')')}}
+function localPut(col,o){const L=col==='requests'?REQ:BOOK;const i=L.findIndex(x=>x.id===o.id);i<0?L.push(o):L[i]=o;lsSave()}
+async function put(col,o){localPut(col,o);renderAll();if(db){try{await db.collection(col).doc(o.id).set(o)}catch(e){if(e.code==='quota_exceeded')toast('Speicher voll – alte Buchungen löschen');else syncErr(e)}}}
+async function del(col,id){if(col==='requests')REQ=REQ.filter(x=>x.id!==id);else BOOK=BOOK.filter(x=>x.id!==id);lsSave();renderAll();if(db){try{await db.collection(col).doc(id).delete()}catch(e){syncErr(e)}}}
 
 let editId=null,lastId=null;
 $('#mkBtn').addEventListener('click',()=>{
@@ -684,7 +686,7 @@ $('#impBtn').onclick=async()=>{let d;try{d=JSON.parse($('#impTx').value)}catch(e
  if(db){for(const r of R)await put('requests',r);for(const b of B)await put('bookings',b);if(d.P){P={...P,...d.P};await db.doc('settings/prices').set({...P}).catch(()=>{})}if(d.ROOMS){applyRooms(d.ROOMS);await db.doc('settings/rooms').set({list:ROOMS}).catch(()=>{})}}
  else{for(const r of R){if(!REQ.some(x=>x.id===r.id))REQ.push(r)}for(const b of B){if(!BOOK.some(x=>x.id===b.id))BOOK.push(b)}if(d.P)P={...P,...d.P};if(d.ROOMS)applyRooms(d.ROOMS);lsSave()}
  $('#impBtn').disabled=false;$('#impTx').value='';renderPrices();renderRoomEd();renderAll();toast(R.length+' Anfragen und '+B.length+' Buchungen übernommen')};
-if(window.LVSA){$('#syncBox').hidden=false;$('#syncCode').textContent=LVSA.code();$('#syncSet').onclick=()=>{openSheet(`<h2 style="font-size:24px">Sync-Code eingeben</h2><p class="note">Code vom anderen Gerät eingeben. Danach lädt der Planer neu und holt die Daten.</p><input id="scIn" autocomplete="off" autocapitalize="characters" placeholder="LV-XXXX-XXXX"><div style="display:flex;gap:8px;margin-top:14px"><button class="btn sec" data-close style="flex:1">Abbrechen</button><button class="btn" id="scOk" style="flex:1">Übernehmen</button></div>`);$('#scOk').onclick=()=>{const v=$('#scIn').value.trim().toUpperCase();if(v.length<11){toast('Code zu kurz');return}LVSA.setCode(v)}}}
+if(window.LVSA){$('#syncBox').hidden=false;setTimeout(()=>{if(!db&&!window.__syncState){window.__syncState='Kein Sync – Daten nur auf diesem Gerät';$('#syncSt').textContent=window.__syncState}},12000);$('#syncCode').textContent=LVSA.code();$('#syncSet').onclick=()=>{openSheet(`<h2 style="font-size:24px">Sync-Code eingeben</h2><p class="note">Code vom anderen Gerät eingeben. Danach lädt der Planer neu und holt die Daten.</p><input id="scIn" autocomplete="off" autocapitalize="characters" placeholder="LV-XXXX-XXXX"><div style="display:flex;gap:8px;margin-top:14px"><button class="btn sec" data-close style="flex:1">Abbrechen</button><button class="btn" id="scOk" style="flex:1">Übernehmen</button></div>`);$('#scOk').onclick=()=>{const v=$('#scIn').value.trim().toUpperCase();if(v.length<11){toast('Code zu kurz');return}LVSA.setCode(v)}}}
 
 // ---- Navigation ----
 function show(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v))}
@@ -693,9 +695,9 @@ function renderAll(){renderTasks();renderCal();renderOcc();renderCalc()}
 
 lsLoad();setTimeout(()=>{if(!db)cleanup()},12000);renderPrices();renderRoomEd();renderAll();
 (async()=>{const d=await claude.use('db');if(!d)return;db=d;
- const fail=()=>{};
- db.collection('requests').onSnapshot(s=>{REQ=s.docs.map(x=>x.data());renderAll();if(!s.metadata.fromCache)setTimeout(cleanup,1500)},fail);
- db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());renderAll()},fail);
+ const fail=e=>syncErr(e);const ok=()=>{if(!window.__syncState||/verbunden/.test(window.__syncState)){window.__syncState='Sync verbunden';const el=document.getElementById('syncSt');if(el)el.textContent=window.__syncState}};
+ db.collection('requests').onSnapshot(s=>{ok();REQ=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache)setTimeout(cleanup,1500)},fail);
+ db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());lsSave();renderAll()},fail);
  db.doc('settings/rooms').onSnapshot(s=>{if(s.exists){applyRooms(s.data().list);renderRoomEd();renderAll()}},fail);
  db.doc('settings/prices').onSnapshot(s=>{if(s.exists){P={...P,...s.data()};renderPrices();renderCalc()}},fail);
 })();
