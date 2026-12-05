@@ -91,7 +91,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .occ th,.occ td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center;font-size:13px}
 .occ th:first-child,.occ td:first-child{text-align:left;padding-left:12px;position:sticky;left:0;background:var(--card);min-width:150px}
 .occ td.c{font-weight:700;font-variant-numeric:tabular-nums}
-.occ tr.osec th{text-align:left;position:sticky;left:0;background:var(--bg);font:600 17px 'Fira Sans';padding:14px 12px 6px;border-bottom:2px solid var(--line)}
+.occ tr.osec th:first-child{z-index:2;line-height:1.2}.occ tr.osec th{text-align:left;background:var(--bg);font:600 17px 'Fira Sans';padding:14px 12px 6px;border-bottom:2px solid var(--line)}
 .lv1{background:color-mix(in srgb,var(--ok) 22%,transparent)}.lv2{background:color-mix(in srgb,var(--warn) 30%,transparent)}.lv3{background:color-mix(in srgb,var(--bad) 32%,transparent)}
 .rn{display:flex;align-items:center;gap:8px}.rn i{width:12px;height:28px;border-radius:4px;background:var(--c);flex:none}
 .modal{position:fixed;inset:0;background:rgba(10,20,14,.55);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:10px}
@@ -282,7 +282,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612050810';window.LV_VERSION=APP_V;
+ const APP_V='202612050812';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -839,7 +839,7 @@ function renderOcc(){const L=[];for(let i=0;i<21;i++)L.push(ds(add(wk,i)));
  $('#wTitle').textContent=dmy(L[0])+' – '+dmy(L[20]);
  let h='<tr><th>Zimmer</th>'+L.map(d=>`<th style="${isSun(d)?'color:var(--bad)':''}">${['So','Mo','Di','Mi','Do','Fr','Sa'][pd(d).getDay()]}<br>${pd(d).getDate()}.</th>`).join('')+'</tr>';
  const SEC=[['Katzen · Pension Dottingen',r=>roomAni(r)==='katze'&&r.loc==='dottingen'],['Katzen · Pension Undingen',r=>roomAni(r)==='katze'&&r.loc==='undingen'],['Hunde',r=>roomAni(r)==='hund'],['Kleintiere',r=>roomAni(r)==='kleintier']];
- for(const[title,f]of SEC){const RS=ROOMS.filter(f);if(!RS.length)continue;h+=`<tr class="osec"><th colspan="${L.length+1}">${esc(title)}</th></tr>`;
+ for(const[title,f]of SEC){const RS=ROOMS.filter(f);if(!RS.length)continue;h+=`<tr class="osec"><th>${esc(title)}</th><th colspan="${L.length}"></th></tr>`;
  for(const r of RS){h+=`<tr><td><span class="rn" style="--c:${r.c}"><i></i><span><b>${esc(r.name)}</b><br><span class="small">${LOCN[r.loc]}${r.nocap?'':' · '+r.soft+'–'+r.max}</span></span></span></td>`+L.map(d=>{const x=occ(r.id,d);const lv=!x.n?'':r.nocap?'lv1':x.ex||x.n>r.max?'lv3':x.n>r.soft?'lv2':'lv1';return`<td class="c ${lv}">${x.n||''}${x.ex?'<sup>E</sup>':''}</td>`}).join('')+'</tr>'}
  }
  $('#occ').innerHTML=h}
