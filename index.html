@@ -152,7 +152,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
       <label>Zimmerart</label>
       <div class="seg" id="sType"><button aria-pressed="true" data-x="gruppe">Gruppenzimmer</button><button aria-pressed="false" data-x="einzel">Einzelzimmer</button></div>
       <label>Standort</label>
-      <div class="seg" id="sLoc"><button aria-pressed="true" data-x="undingen">Undingen</button><button aria-pressed="false" data-x="dottingen">Dottingen</button></div>
+      <div class="seg" id="sLoc"><button aria-pressed="false" data-x="dottingen">Dottingen</button><button aria-pressed="true" data-x="undingen">Undingen</button></div>
       <label for="fPausch">Pauschalbetrag (optional, ersetzt die Tagesberechnung)</label>
       <input id="fPausch" inputmode="decimal" placeholder="z. B. 200">
       <label class="chk"><input type="checkbox" id="cFerien"> Ferienpauschale <span class="small" id="ferHint"></span></label>
@@ -208,6 +208,12 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
     <p class="note">Nach dem Streichen einfach Farbe und Namen anpassen – Kalender und Belegung übernehmen die neuen Farben sofort, bestehende Buchungen bleiben im richtigen Zimmer.</p>
     <div id="roomEd"></div>
     <button class="btn big" id="saveR">Zimmer speichern</button>
+  </div>
+  <div class="card" style="max-width:720px;margin-top:18px">
+    <h2 style="font-size:26px">Kundenkartei</h2>
+    <p class="note">Wird automatisch gefüllt, sobald du eine Kostenaufstellung erstellst. Erkennt die App einen Kunden wieder (auch bei abgeschnittenem Namen oder am Tiernamen), übernimmt sie Name, Tiere, Anzahl, Zimmer, Medigabe und Hol-/Bringservice vom letzten Mal.</p>
+    <input id="kunQ" placeholder="Kunde oder Tier suchen" style="margin:6px 0 8px">
+    <div id="kunList"></div>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px" id="gcalCard" hidden>
     <h2 style="font-size:26px">Google Kalender (Business Calendar)</h2>
@@ -455,26 +461,43 @@ function parseLocal(raw,today){
  const ty=+today.slice(0,4),tm=+today.slice(5,7),td=+today.slice(8,10);
  const fixY=(y,m,d)=>{if(y){y=+y;if(y<100)y+=2000;return y}let yy=ty;if(m<tm||(m===tm&&d<td-1))yy++;return yy};
  const iso=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
- let best=null,m;
+ let best=null,m,bestEnd=0;
  while((m=re.exec(low))){const d1=+m[1],d2=+m[5];let m1=mon(m[2]||m[3]),m2=mon(m[6]||m[7]);if(!m2)continue;if(!m1)m1=d1>d2?(m2===1?12:m2-1):m2;
   if(d1<1||d1>31||d2<1||d2>31||m1>12||m2>12)continue;let y2=m[8]?fixY(m[8]):0,y1=m[4]?fixY(m[4]):0;
   if(!y1&&!y2){y1=fixY(0,m1,d1);y2=m2<m1?y1+1:y1}else if(!y1)y1=m1>m2?y2-1:y2;else if(!y2)y2=m2<m1?y1+1:y1;
-  best={von:iso(y1,m1,d1),bis:iso(y2,m2,d2)}}
- if(best)Object.assign(out,best);
+  best={von:iso(y1,m1,d1),bis:iso(y2,m2,d2)};bestEnd=re.lastIndex}
+ if(best){const rest=low.slice(bestEnd);const rb=/bis\s+(?:zum|zur|einschließlich|am)?\s*(?:\w+,?\s+(?:den\s+)?)?(\d{1,2})\.\s*(?:(\d{1,2})\.?|MRX)/g;let q,last=null;const RB=new RegExp(rb.source.replace('MRX',MR),'g');while((q=RB.exec(rest)))last=q;
+  if(last){const d=+last[1],mm=mon(last[2]||last[3]);if(d>=1&&d<=31&&mm>=1&&mm<=12){let y=+best.von.slice(0,4);if(mm<+best.von.slice(5,7))y++;const nb=iso(y,mm,d);if(nb>=best.von)best.bis=nb}}
+  Object.assign(out,best)}
  const W={ein:1,eine:1,einer:1,meine:1,meiner:1,unsere:0,zwei:2,beiden:2,beide:2,drei:3,vier:4,'fünf':5,sechs:6,sieben:7,acht:8,neun:9,zehn:10};
  let c=low.match(/(\d{1,2})\s*(?:x\s*)?katzen?\b/);if(c)out.anzahl=+c[1];else{c=low.match(/\b(ein|eine|meine|unsere|zwei|beiden|beide|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\s+(?:\w+\s+)?(katzen?|kater|hunde?|kaninchen|meerschweinchen)/);if(c)out.anzahl=W[c[1]]||(/katzen|hunde/.test(c[2])?2:1)}
  if(/\b(hund|hunde|hündin|rüde)\b/.test(low)&&!/katze/.test(low))out.tierart='hund';else if(/(kaninchen|meerschwein|hamster|vogel|vögel|wellensittich)/.test(low)&&!/katze/.test(low))out.tierart='kleintier';else out.tierart='katze';
  const pn=t.match(/(?:Katzen?|Kater|Hunde?)\s+((?:[A-ZÄÖÜ][a-zäöüß]+)(?:\s*(?:,|und|&)\s*[A-ZÄÖÜ][a-zäöüß]+)*)/);if(pn&&!/^(Pension|Pensionsplaner|Gruppenzimmer|Einzelzimmer|Pauschalbetrag|Pauschalpreis|Pauschal)$/.test(pn[1]))out.tiere=pn[1].replace(/\s*(?:und|&)\s*/g,', ');
- let nm=t.match(/(?:^|\n)\s*(?:P\s+)?(Familie\s+[A-ZÄÖÜ][\wäöüß-]+)/);if(!nm)nm=t.match(/(Familie\s+[A-ZÄÖÜ][\wäöüß-]+)/);
- if(!nm){const g=t.match(/(?:Grüße|Grüßen|Gruß|LG|VG)[^\n]*\n+\s*([A-ZÄÖÜ][^\n]{1,40})/);if(g&&!/Lehner/.test(g[1]))nm=[0,g[1].trim()]}
+ const L5=t.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6);let nm=null,hdr='';
+ for(const l of L5){const h=l.match(/(?:^|[^\wäöüß])P\s+([A-ZÄÖÜ][^\n]{1,40})/);if(h){hdr=h[1].replace(/\s*(?:\.{2,}|…).*$/,'').replace(/[^\wäöüßÄÖÜ .-]+$/,'').trim();if(hdr){nm=[0,hdr];break}}}
+ if(!nm){nm=t.match(/(?:^|\n)\s*(Familie\s+[A-ZÄÖÜ][\wäöüß-]+)/)||t.match(/(Familie\s+[A-ZÄÖÜ][\wäöüß-]+)/)}
  if(!nm){const g=t.match(/(?:LG|VG|Grüße|Gruß)[,!]?[ \t]+([A-ZÄÖÜ][a-zäöüß]+[ \t]+[A-ZÄÖÜ][a-zäöüß-]+)/);if(g)nm=[0,g[1]]}
- if(!nm){const h=t.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,4).find(s=>/^P\s+[A-ZÄÖÜ]/.test(s));if(h)nm=[0,h.replace(/^P\s+/,'')]}
+ if(!nm){const g=t.match(/(?:Grüße|Grüßen|Gruß|LG|VG)[^\n]*\n+\s*([^\n]{2,40})/);if(g&&/^[A-ZÄÖÜ][\wäöüß-]*(\s+[A-ZÄÖÜ][\wäöüß-]*){0,2}$/.test(g[1].trim())&&!/Lehner/.test(g[1]))nm=[0,g[1].trim()]}
  if(nm&&!/Lehner/.test(nm[1]))out.kunde=nm[1].replace(/\s+(online|zuletzt.*)$/i,'').trim();
+ if(hdr)out.roh=hdr;
  if(/einzelzimmer/.test(low))out.zimmerart='einzel';else if(/gruppenzimmer/.test(low))out.zimmerart='gruppe';
  if(/dottingen|münsingen/.test(low))out.standort='dottingen';else if(/undingen|sonnenbühl/.test(low))out.standort='undingen';
  const pa=low.match(/pauschal(?:betrag|preis)?[^\n=]*=\s*(\d+(?:[.,]\d+)?)/);if(pa)out.pauschal=parseFloat(pa[1].replace(',','.'));
  return out}
 
+// ---- Kundenkartei ----
+let KUN=[],lastRead={roh:'',cust:null};
+const normN=s=>String(s||'').toLowerCase().replace(/familie|frau|herr/g,' ').replace(/[^a-zäöüß]+/g,' ').trim().replace(/\s+/g,' ');
+function findCust(j,text){const qs=[normN(j.roh),normN(j.kunde)].filter(q=>q.length>=3);
+ for(const c of KUN){const al=[normN(c.name),...(c.aliases||[])].filter(Boolean);for(const q of qs)for(const a of al){if(a===q)return c;const mn=Math.min(a.length,q.length);if(mn>=5&&(a.startsWith(q)||q.startsWith(a)))return c}}
+ const low=' '+String(text||'').toLowerCase().replace(/[^a-zäöüß]+/g,' ')+' ';const hit=KUN.filter(c=>String(c.pets||'').toLowerCase().split(/[^a-zäöüß]+/).some(p=>p.length>=3&&low.includes(' '+p+' ')));
+ return hit.length===1?hit[0]:null}
+function applyCust(c,j){lastRead.cust=c.id;$('#fName').value=c.name||$('#fName').value;if(c.pets)$('#fPet').value=c.pets;
+ if(!j.anzahl&&c.count)setCount(c.count);if(!j.zimmerart&&c.type){F.type=c.type;setSeg('#sType',F.type)}if(!j.standort&&c.loc){F.loc=c.loc;setSeg('#sLoc',F.loc)}
+ if(c.medi&&c.medi.on){Object.assign(M,JSON.parse(JSON.stringify(c.medi)))}if(c.hol&&c.hol.on){$('#cHol').checked=true;$('#hBetrag').value=c.hol.betrag?String(c.hol.betrag).replace('.',','):''}renderCalc()}
+function custFromForm(o){const id=lastRead.cust||(KUN.find(c=>normN(c.name)===normN(o.name))||{}).id||uid();const old=KUN.find(c=>c.id===id)||{aliases:[]};
+ const al=new Set(old.aliases||[]);[normN(o.name),normN(lastRead.roh)].forEach(a=>{if(a&&a.length>=3)al.add(a)});
+ return{id,name:o.name,aliases:[...al].slice(-12),pets:o.pet||old.pets||'',count:o.count,type:o.type,loc:o.loc,medi:o.medi&&o.medi.on?o.medi:null,hol:o.hol&&o.hol.on?o.hol:null,visits:(old.visits||0)+1,updated:Date.now()}}
 function applyRead(j){
  if(j.kunde)$('#fName').value=j.kunde;if(j.tiere)$('#fPet').value=j.tiere;
  if(j.zimmerart==='gruppe'||j.zimmerart==='einzel'){F.type=j.zimmerart;setSeg('#sType',F.type)}
@@ -485,10 +508,21 @@ function applyRead(j){
  ferienTouched=energieTouched=false;renderCalc();
 }
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function prepImg(blob){
+ const bmp=await createImageBitmap(blob);const sc=bmp.width<1100?1.6:1;const W=Math.round(bmp.width*sc),H=Math.round(bmp.height*sc);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0,W,H);
+ const im=g.getImageData(0,0,W,H),d=im.data;let lum=0;const isG=(r,gg,b)=>(r>195&&r<240&&gg>235&&b>190&&b<232&&gg-r>12)||(r<45&&gg>65&&gg<115&&b>50&&b<100&&gg-r>35);
+ const rows=new Uint8Array(H);
+ for(let y=0;y<H;y++){let c=0;for(let x=0;x<W;x+=2){const k=(y*W+x)*4;if(isG(d[k],d[k+1],d[k+2]))c++;if(y%4===0)lum+=d[k]+d[k+1]+d[k+2]}if(c>W*0.06)rows[y]=1}
+ // Lücken innerhalb grüner Blasen schließen
+ for(let y=1;y<H-1;y++){if(!rows[y]){let a=y-1,b=y+1;while(b<H&&b-y<Math.round(14*sc)&&!rows[b])b++;if(rows[a]&&b<H&&rows[b])for(let z=y;z<b;z++)rows[z]=2}}
+ const dark=lum/(W*H/8*3)<110;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=(y*W+x)*4;if(rows[y]){d[k]=d[k+1]=d[k+2]=255;continue}let v=0.3*d[k]+0.59*d[k+1]+0.11*d[k+2];if(dark)v=255-v;if(v>185)v=255;d[k]=d[k+1]=d[k+2]=v}
+ g.putImageData(im,0,0);return cv}
 async function ocr(blob){
  if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
  const w=await Tesseract.createWorker('deu',1,{logger:m=>{if(m.status==='recognizing text')$('#readMsg').textContent='Lese Screenshot … '+Math.round((m.progress||0)*100)+' %';else if(/load/.test(m.status||''))$('#readMsg').textContent='Lade Texterkennung (beim ersten Mal etwas länger) …'}});
- try{const r=await w.recognize(blob);return r.data.text||''}finally{w.terminate()}
+ try{let src=blob;try{src=await prepImg(blob)}catch(e){}const r=await w.recognize(src);return r.data.text||''}finally{w.terminate()}
 }
 $('#readBtn').addEventListener('click',async()=>{
  const txt=$('#paste').value.trim();
@@ -498,13 +532,14 @@ $('#readBtn').addEventListener('click',async()=>{
  if(!sample){
   try{let text=txt;
    if(imgBlob){if(!window.LVSA&&!txt)throw{code:'noimg'};if(window.LVSA)text=(await ocr(imgBlob))+'\n'+txt}
-   const j=parseLocal(text,TODAY);applyRead(j);
-   const miss=[!j.kunde&&'Kunde',!j.von&&'Datum',!j.anzahl&&'Anzahl'].filter(Boolean);
-   $('#readMsg').textContent=(j.tierart&&j.tierart!=='katze'?'Hinweis: scheint für '+j.tierart+' zu sein. ':'')+(miss.length?'Ausgelesen – bitte ergänzen: '+miss.join(', ')+'.':'Ausgelesen – bitte kurz prüfen.');
+   const j=parseLocal(text,TODAY);applyRead(j);lastRead={roh:j.roh||j.kunde||'',cust:null};const kc=findCust(j,text);if(kc)applyCust(kc,j);
+   const miss=[!j.kunde&&!kc&&'Kunde',!j.von&&'Datum',!j.anzahl&&!kc&&'Anzahl'].filter(Boolean);
+   $('#readMsg').textContent=(kc?'Bekannter Kunde: '+kc.name+(kc.pets?' ('+kc.pets+')':'')+' – Angaben vom letzten Mal übernommen. ':'')+(j.tierart&&j.tierart!=='katze'?'Hinweis: scheint für '+j.tierart+' zu sein. ':'')+(miss.length?'Bitte ergänzen: '+miss.join(', ')+'.':'Bitte kurz prüfen.');
   }catch(e){$('#readMsg').textContent=e.code==='noimg'?'Automatisches Lesen von Bildern ist hier nicht verfügbar – bitte den Text einfügen.':'Konnte den Screenshot nicht lesen (Internet nötig beim ersten Mal) – bitte Angaben von Hand eintragen.'}
   $('#readBtn').disabled=false;return}
  const prompt=`Du liest eine Anfrage an die LeVa Tierpension aus (meist ein WhatsApp-Screenshot). Heute ist ${TODAY}.
 Es kann eine Kundenanfrage sein ODER eine früher verschickte Kostenaufstellung der Pension (erkennbar an 'LeVa Katzenpension', 'Gruppenzimmer/Einzelzimmer', Zeitraum wie '*8.12. - 12.12.26*', 'Katzen'). Nimm dann diese Angaben; gibt der Kunde im Chat danach neue Daten an, haben die neuen Vorrang.
+WICHTIG: Lies nur die Nachrichten des Kunden (weiße bzw. graue Sprechblasen links). Grüne Sprechblasen rechts sind Antworten der Pension – ignorieren. Ist der Name im Chat-Kopf abgeschnitten ('…'), gib den sichtbaren Teil ohne '…' zurück. Ändert der Kunde in einer späteren Nachricht das Datum (z. B. 'dann bis zum 14.12.'), gilt das neue Datum.
 Nimm immer die NEUESTE Anfrage. Antworte NUR mit JSON ohne Erklärung:
 {"kunde":"Name des Kunden wie im Chat-Kopf oder in der Unterschrift, z.B. 'Familie Afandi' (ein vorangestelltes einzelnes 'P ' weglassen)","tiere":"Namen der Tiere, kommagetrennt, oder leer","tierart":"katze|hund|kleintier","anzahl":Zahl der Tiere,"von":"YYYY-MM-DD","bis":"YYYY-MM-DD","zimmerart":"gruppe|einzel|","standort":"undingen|dottingen|","pauschal":Pauschalbetrag in Euro oder 0}
 (Standort: 'Sonnenbühl' oder 'Undingen' = undingen, 'Dottingen'/'Münsingen' = dottingen.)
@@ -513,18 +548,20 @@ Fehlt das Jahr, nimm das nächste Vorkommen ab heute. Unbekanntes als leeren Str
   let opts={modelTier:'default'};
   if(imgBlob){const lim=await sample.limits().catch(()=>null);if(lim&&lim.images)opts.images=[imgBlob];else if(!txt)throw{code:'noimg'}}
   const r=await sample(prompt,opts);const m=(r.text||'').match(/\{[\s\S]*\}/);if(!m)throw{code:'parse'};
-  const j=JSON.parse(m[0]);applyRead(j);
-  $('#readMsg').textContent=j.tierart&&j.tierart!=='katze'?'Hinweis: Anfrage scheint für '+j.tierart+' zu sein – aktuell wird nur Katze berechnet.':'Ausgelesen – bitte kurz prüfen.';
+  const j=JSON.parse(m[0]);applyRead(j);lastRead={roh:j.kunde||'',cust:null};const kc=findCust(j,(j.tiere||'')+' '+txt);if(kc)applyCust(kc,j);
+  $('#readMsg').textContent=(kc?'Bekannter Kunde: '+kc.name+(kc.pets?' ('+kc.pets+')':'')+' – Angaben vom letzten Mal übernommen. ':'')+(j.tierart&&j.tierart!=='katze'?'Hinweis: Anfrage scheint für '+j.tierart+' zu sein – aktuell wird nur Katze berechnet.':'Ausgelesen – bitte kurz prüfen.');
  }catch(e){if(txt){applyRead(parseLocal(txt,TODAY));$('#readMsg').textContent='Ohne KI ausgelesen – bitte genau prüfen.'}else $('#readMsg').textContent=e.code==='noimg'?'Bilder kann ich hier nicht lesen – bitte den Text einfügen.':e.code==='not_granted'?'Auslesen wurde nicht erlaubt – Angaben bitte von Hand eintragen.':e.code==='rate_limited'?'Gerade zu viele Anfragen – bitte gleich nochmal.':'Konnte die Anfrage nicht sicher lesen – bitte Angaben von Hand prüfen.'}
  $('#readBtn').disabled=false;
 });
 
 // ---- Speichern ----
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function lsLoad(){try{const s=JSON.parse(localStorage.getItem('leva')||'{}');REQ=s.REQ||[];BOOK=s.BOOK||[];if(s.P)P={...P,...s.P};if(s.ROOMS)applyRooms(s.ROOMS)}catch(e){}}
-function lsSave(){try{localStorage.setItem('leva',JSON.stringify({REQ,BOOK,P,ROOMS}))}catch(e){}}
+function lsLoad(){try{const s=JSON.parse(localStorage.getItem('leva')||'{}');REQ=s.REQ||[];BOOK=s.BOOK||[];KUN=s.KUN||[];if(s.P)P={...P,...s.P};if(s.ROOMS)applyRooms(s.ROOMS)}catch(e){}}
+function lsSave(){try{localStorage.setItem('leva',JSON.stringify({REQ,BOOK,P,ROOMS,KUN}))}catch(e){}}
 let syncErrShown=false;function syncErr(e){const m=(e&&(e.code||e.message))||'unbekannt';window.__syncState='Sync-Fehler: '+m;const el=document.getElementById('syncSt');if(el)el.textContent=window.__syncState;if(!syncErrShown){syncErrShown=true;toast('Gespeichert nur auf diesem Gerät – Sync-Fehler ('+m+')')}}
 function localPut(col,o){const L=col==='requests'?REQ:BOOK;const i=L.findIndex(x=>x.id===o.id);i<0?L.push(o):L[i]=o;lsSave()}
+async function putCust(c){const i=KUN.findIndex(x=>x.id===c.id);i<0?KUN.push(c):KUN[i]=c;lsSave();renderKun();if(db){try{await db.collection('customers').doc(c.id).set(c)}catch(e){syncErr(e)}}}
+async function delCust(id){KUN=KUN.filter(x=>x.id!==id);lsSave();renderKun();if(db){try{await db.collection('customers').doc(id).delete()}catch(e){syncErr(e)}}}
 async function put(col,o){localPut(col,o);renderAll();if(col==='bookings')gcSync();if(db){try{await db.collection(col).doc(o.id).set(o)}catch(e){if(e.code==='quota_exceeded')toast('Speicher voll – alte Buchungen löschen');else syncErr(e)}}}
 async function del(col,id){if(col==='requests')REQ=REQ.filter(x=>x.id!==id);else BOOK=BOOK.filter(x=>x.id!==id);lsSave();renderAll();if(col==='bookings')gcSync();if(db){try{await db.collection(col).doc(id).delete()}catch(e){syncErr(e)}}}
 
@@ -535,12 +572,12 @@ $('#mkBtn').addEventListener('click',()=>{
  const text=waText(o,c);copy(text);
  const old=editId&&REQ.find(x=>x.id===editId);
  const r={id:editId||uid(),...o,name:o.name||'Unbekannter Kunde',total:c.total,days:c.L.length,text,created:old?old.created:Date.now(),fT:ferienTouched,eT:energieTouched};
- const wasEdit=!!editId;lastId=r.id;put('requests',r);
+ const wasEdit=!!editId;lastId=r.id;put('requests',r);if(r.name&&r.name!=='Unbekannter Kunde')putCust(custFromForm(o));
  clearForm();renderTasks();show('aufgaben');window.scrollTo(0,0);
  toast(wasEdit?'Neu berechnet & kopiert':'Kopiert & Aufgabe angelegt');
 });
 function setEditUI(){const r=editId&&REQ.find(x=>x.id===editId);$('#editBan').style.display=editId?'flex':'none';$('#editTxt').textContent=r?'Du bearbeitest die Anfrage von '+r.name+'.':'';$('#mkBtn').textContent=editId?'Änderungen speichern, neu berechnen & kopieren':'Kostenaufstellung erstellen & kopieren'}
-function clearForm(){$('#cHol').checked=false;$('#hBetrag').value='';Object.assign(M,{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});['#fName','#fPet','#fFrom','#fTo','#paste'].forEach(s=>$(s).value='');Object.assign(F,{animal:'katze',count:1,type:'gruppe',loc:'undingen'});setSeg('#sAnimal','katze');setCount(1);$('#fPausch').value='';setSeg('#sType','gruppe');setSeg('#sLoc','undingen');
+function clearForm(){lastRead={roh:'',cust:null};$('#cHol').checked=false;$('#hBetrag').value='';Object.assign(M,{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});['#fName','#fPet','#fFrom','#fTo','#paste'].forEach(s=>$(s).value='');Object.assign(F,{animal:'katze',count:1,type:'gruppe',loc:'undingen'});setSeg('#sAnimal','katze');setCount(1);$('#fPausch').value='';setSeg('#sType','gruppe');setSeg('#sLoc','undingen');
  imgBlob=null;$('#file').value='';$('#drop').classList.remove('has');$('#dropTxt').textContent='WhatsApp-Screenshot hier antippen oder hineinziehen';$('#readMsg').textContent='';ferienTouched=energieTouched=false;editId=null;setEditUI();renderCalc()}
 function editReq(id){const r=REQ.find(x=>x.id===id);if(!r)return;clearForm();editId=id;
  $('#fName').value=r.name||'';$('#fPet').value=r.pet||'';$('#fFrom').value=r.from;$('#fTo').value=r.to;
@@ -720,10 +757,18 @@ $('#gcSave').onclick=async()=>{const u=$('#gcUrl').value.trim();if(!/^https:\/\/
 try{const g=JSON.parse(localStorage.getItem('levagc')||'null');if(g)GC={...GC,...g}}catch(e){}
 renderGc();
 
+// ---- Kundenkartei Anzeige ----
+function renderKun(){const el=document.getElementById('kunList');if(!el)return;const q=normN($('#kunQ').value);const L=[...KUN].filter(c=>!q||normN(c.name+' '+(c.pets||'')).includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'de'));
+ el.innerHTML=L.length?L.map(c=>`<div class="lines"><div><span><b>${esc(c.name)}</b>${c.pets?' · '+esc(c.pets):''}<br><span class="small">${c.count||1} ${(c.count||1)>1?'Katzen':'Katze'} · ${c.type==='einzel'?'Einzelzimmer':'Gruppenzimmer'} · ${esc(LOCN[c.loc]||'')}${c.medi?' · Medigabe':''}${c.hol?' · Hol-/Bringservice':''}</span></span><span><button class="btn sec" data-kdel="${esc(c.id)}" style="min-height:40px;padding:6px 12px">Löschen</button></span></div></div>`).join(''):'<p class="note">Noch keine Kunden gespeichert.</p>'}
+$('#kunQ').addEventListener('input',renderKun);
+$('#kunList').addEventListener('click',e=>{const b=e.target.closest('[data-kdel]');if(!b)return;if(b.dataset.sure){delCust(b.dataset.kdel);toast('Kunde gelöscht')}else{b.dataset.sure=1;b.textContent='Sicher?'}});
+renderKun();
+
 // ---- Daten & Sync ----
-$('#expBtn').onclick=()=>copy(JSON.stringify({leva:1,REQ,BOOK,P,ROOMS}));
+$('#expBtn').onclick=()=>copy(JSON.stringify({leva:1,REQ,BOOK,P,ROOMS,KUN}));
 $('#impBtn').onclick=async()=>{let d;try{d=JSON.parse($('#impTx').value)}catch(e){toast('Text nicht lesbar');return}if(!d||d.leva!==1){toast('Das ist kein Planer-Export');return}
  $('#impBtn').disabled=true;const R=d.REQ||[],B=d.BOOK||[];
+ for(const c of (d.KUN||[]))await putCust(c);
  if(db){for(const r of R)await put('requests',r);for(const b of B)await put('bookings',b);if(d.P){P={...P,...d.P};await db.doc('settings/prices').set({...P}).catch(()=>{})}if(d.ROOMS){applyRooms(d.ROOMS);await db.doc('settings/rooms').set({list:ROOMS}).catch(()=>{})}}
  else{for(const r of R){if(!REQ.some(x=>x.id===r.id))REQ.push(r)}for(const b of B){if(!BOOK.some(x=>x.id===b.id))BOOK.push(b)}if(d.P)P={...P,...d.P};if(d.ROOMS)applyRooms(d.ROOMS);lsSave()}
  $('#impBtn').disabled=false;$('#impTx').value='';renderPrices();renderRoomEd();renderAll();toast(R.length+' Anfragen und '+B.length+' Buchungen übernommen')};
@@ -737,6 +782,7 @@ function renderAll(){renderTasks();renderCal();renderOcc();renderCalc()}
 lsLoad();setTimeout(()=>{if(!db)cleanup()},12000);renderPrices();renderRoomEd();renderAll();
 (async()=>{const d=await claude.use('db');if(!d)return;db=d;
  const fail=e=>syncErr(e);const ok=()=>{if(!window.__syncState||/verbunden/.test(window.__syncState)){window.__syncState='Sync verbunden';const el=document.getElementById('syncSt');if(el)el.textContent=window.__syncState}};
+ db.collection('customers').onSnapshot(s=>{KUN=s.docs.map(x=>x.data());lsSave();renderKun()},fail);
  db.collection('requests').onSnapshot(s=>{ok();REQ=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache)setTimeout(cleanup,1500)},fail);
  db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first)gcSync()}},fail);
  db.doc('settings/gcal').onSnapshot(s=>{if(s.exists){GC={...GC,...s.data()};try{localStorage.setItem('levagc',JSON.stringify(GC))}catch(e){}renderGc()}},fail);
