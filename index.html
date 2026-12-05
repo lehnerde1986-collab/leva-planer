@@ -285,7 +285,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612050826';window.LV_VERSION=APP_V;
+ const APP_V='202612050832';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -844,7 +844,12 @@ function renderOcc(){const L=[];for(let i=0;i<21;i++)L.push(ds(add(wk,i)));
  let h='<table>'+CG+'<tr><th class="oh" colspan="2" style="border-bottom:0">Zimmer</th>'+L.map(d=>`<th style="border-bottom:0;${isSun(d)?'color:var(--bad)':''}">${['So','Mo','Di','Mi','Do','Fr','Sa'][pd(d).getDay()]}<br>${pd(d).getDate()}.</th>`).join('')+'</tr></table>';
  const SEC=[['Katzen Dottingen',r=>roomAni(r)==='katze'&&r.loc==='dottingen'],['Katzen Undingen',r=>roomAni(r)==='katze'&&r.loc==='undingen'],['Hunde',r=>roomAni(r)==='hund'],['Kleintiere',r=>roomAni(r)==='kleintier']];
  for(const[title,f]of SEC){const RS=ROOMS.filter(f);if(!RS.length)continue;h+='<table>'+CG;
- RS.forEach((r,ri)=>{h+=`<tr>${ri===0?`<td class="ogrp" rowspan="${RS.length}"><span>${esc(title)}</span></td>`:''}<td class="rc"><span class="rn" style="--c:${r.c}"><i></i><span><b>${esc(r.name)}</b><br><span class="small">${r.nocap?'ohne Höchstzahl':r.soft+'–'+r.max+' Plätze'}</span></span></span></td>`+L.map(d=>{const x=occ(r.id,d);const lv=!x.n?'':r.nocap?'lv1':x.ex||x.n>r.max?'lv3':x.n>r.soft?'lv2':'lv1';return`<td class="c ${lv}">${x.n||''}${x.ex?'<sup>E</sup>':''}</td>`}).join('')+'</tr>'});h+='</table>'
+ const ROWS=[];for(const r of RS){
+  if(roomAni(r)==='kleintier'){const bs=BOOK.filter(b=>b.room===r.id&&b.to>=L[0]&&b.from<=L[L.length-1]);const tars=[...new Set(bs.map(b=>b.tar||''))];
+   if(tars.length){tars.sort((a,b)=>String((TAR.find(t=>t.id===a)||{}).name||'').localeCompare(String((TAR.find(t=>t.id===b)||{}).name||''),'de'));
+    for(const tid of tars){const t=TAR.find(x=>x.id===tid);ROWS.push({r,name:t?t.name:'Kleintiere',sub:r.name,cnt:d=>({n:bs.filter(b=>(b.tar||'')===tid&&d>=b.from&&d<=b.to).reduce((a,b)=>a+(+b.count||0),0),ex:false})})}continue}}
+  ROWS.push({r,name:r.name,sub:r.nocap?'ohne Höchstzahl':r.soft+'–'+r.max+' Plätze',cnt:d=>occ(r.id,d)})}
+ ROWS.forEach((w,ri)=>{const r=w.r;h+=`<tr>${ri===0?`<td class="ogrp" rowspan="${ROWS.length}"><span>${esc(title)}</span></td>`:''}<td class="rc"><span class="rn" style="--c:${r.c}"><i></i><span><b>${esc(w.name)}</b><br><span class="small">${esc(w.sub)}</span></span></span></td>`+L.map(d=>{const x=w.cnt(d);const lv=!x.n?'':r.nocap?'lv1':x.ex||x.n>r.max?'lv3':x.n>r.soft?'lv2':'lv1';return`<td class="c ${lv}">${x.n||''}${x.ex?'<sup>E</sup>':''}</td>`}).join('')+'</tr>'});h+='</table>'
  }
  $('#occ').innerHTML=h}
 $('#wPrev').onclick=()=>{wk=add(wk,-7);renderOcc()};$('#wNext').onclick=()=>{wk=add(wk,7);renderOcc()};
