@@ -91,6 +91,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .occ th,.occ td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center;font-size:13px}
 .occ th:first-child,.occ td:first-child{text-align:left;padding-left:12px;position:sticky;left:0;background:var(--card);min-width:150px}
 .occ td.c{font-weight:700;font-variant-numeric:tabular-nums}
+.occ tr.osec th{text-align:left;position:sticky;left:0;background:var(--bg);font:600 17px 'Fira Sans';padding:14px 12px 6px;border-bottom:2px solid var(--line)}
 .lv1{background:color-mix(in srgb,var(--ok) 22%,transparent)}.lv2{background:color-mix(in srgb,var(--warn) 30%,transparent)}.lv3{background:color-mix(in srgb,var(--bad) 32%,transparent)}
 .rn{display:flex;align-items:center;gap:8px}.rn i{width:12px;height:28px;border-radius:4px;background:var(--c);flex:none}
 .modal{position:fixed;inset:0;background:rgba(10,20,14,.55);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:10px}
@@ -193,29 +194,40 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 
 <section class="view" id="v-belegung">
   <div class="calhead"><button class="navbtn" id="wPrev" aria-label="Woche zurück">‹</button><h2 id="wTitle" style="font-size:clamp(20px,3vw,28px)"></h2><button class="navbtn" id="wNext" aria-label="Woche vor">›</button></div>
-  <div class="seg" id="occSeg" style="margin-bottom:12px"><button data-x="cd" aria-pressed="true">Katzen Dottingen</button><button data-x="cu" aria-pressed="false">Katzen Undingen</button><button data-x="hund" aria-pressed="false">Hunde</button><button data-x="kleintier" aria-pressed="false">Kleintiere</button></div>
   <div class="occ"><table id="occ"></table></div>
   <div class="legend" id="occLeg"><span><i style="--c:var(--ok)"></i>Platz frei</span><span><i style="--c:var(--warn)"></i>Maximalanzahl bald erreicht</span><span><i style="--c:var(--bad)"></i>voll / überbelegt</span><span><b>E</b> = Einzelzimmer belegt</span></div>
 </section>
 
 <section class="view" id="v-preise">
   <div class="card" style="max-width:720px">
-    <h2 style="font-size:26px">Preise Katzenpension</h2>
+    <h2 style="font-size:26px">Preise Katzen</h2>
     <div class="prices" id="prices"></div>
-    <button class="btn big" id="saveP">Preise speichern</button>
-    <p class="small">Sonn- und Feiertagszuschlag gilt auf den Tagespreis. Feiertage Baden-Württemberg werden automatisch erkannt. Schulferien BW sind bis Sommer 2027 hinterlegt (für die Ferienpauschale).</p>
+    <button class="btn big psave">Preise speichern</button>
+    <p class="small">Schulferien BW sind bis Sommer 2027 hinterlegt (für die Ferienpauschale).</p>
+  </div>
+  <div class="card" style="max-width:720px;margin-top:18px">
+    <h2 style="font-size:26px">Preise Hunde</h2>
+    <div class="prices" id="pricesHund"></div>
+    <div id="tarHund"></div>
+    <button class="btn big psave">Preise speichern</button>
+  </div>
+  <div class="card" style="max-width:720px;margin-top:18px">
+    <h2 style="font-size:26px">Preise Kleintiere</h2>
+    <p class="note">„2. Tier“ = Aufpreis für jedes weitere Tier (leer = jedes Tier voller Preis). Preis 0 = noch nicht festgelegt.</p>
+    <div id="tarKlein"></div>
+    <button class="btn big psave">Preise speichern</button>
+  </div>
+  <div class="card" style="max-width:720px;margin-top:18px">
+    <h2 style="font-size:26px">Für alle Tiere</h2>
+    <div class="prices" id="pricesAll"></div>
+    <button class="btn big psave">Preise speichern</button>
+    <p class="small">Der Sonn- und Feiertagszuschlag gilt auf den Tagespreis. Feiertage in Baden-Württemberg erkennt die App automatisch.</p>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
     <h2 style="font-size:26px">Zimmer &amp; Farben</h2>
     <p class="note">Nach dem Streichen einfach Farbe und Namen anpassen – Kalender und Belegung übernehmen die neuen Farben sofort, bestehende Buchungen bleiben im richtigen Zimmer.</p>
     <div id="roomEd"></div>
     <button class="btn big" id="saveR">Zimmer speichern</button>
-  </div>
-  <div class="card" style="max-width:720px;margin-top:18px">
-    <h2 style="font-size:26px">Preise Hunde &amp; Kleintiere</h2>
-    <p class="note">Von der Webseite übernommen. „2. Tier“ = Aufpreis für jedes weitere Tier (leer = jedes Tier voller Preis). Preis 0 = noch nicht festgelegt.</p>
-    <div id="tarEd"></div>
-    <button class="btn big" id="saveT">Tarife speichern</button>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
     <h2 style="font-size:26px">WhatsApp-Texte Hunde &amp; Kleintiere</h2>
@@ -817,18 +829,23 @@ function editBooking(id){const b0=BOOK.find(x=>x.id===id);if(!b0)return;
 
 // ---- Belegungsraster ----
 let wk=add(new Date(),-((new Date().getDay()+6)%7));
-let occG='cd';$('#occSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;occG=b.dataset.x;setSeg('#occSeg',occG);renderOcc()});
 function renderOcc(){const L=[];for(let i=0;i<21;i++)L.push(ds(add(wk,i)));
  $('#wTitle').textContent=dmy(L[0])+' – '+dmy(L[20]);
  let h='<tr><th>Zimmer</th>'+L.map(d=>`<th style="${isSun(d)?'color:var(--bad)':''}">${['So','Mo','Di','Mi','Do','Fr','Sa'][pd(d).getDay()]}<br>${pd(d).getDate()}.</th>`).join('')+'</tr>';
- const RS=ROOMS.filter(r=>occG==='cd'?roomAni(r)==='katze'&&r.loc==='dottingen':occG==='cu'?roomAni(r)==='katze'&&r.loc==='undingen':roomAni(r)===occG);$('#occLeg').hidden=occG==='hund'||occG==='kleintier';
+ const SEC=[['Katzen · Pension Dottingen',r=>roomAni(r)==='katze'&&r.loc==='dottingen'],['Katzen · Pension Undingen',r=>roomAni(r)==='katze'&&r.loc==='undingen'],['Hunde',r=>roomAni(r)==='hund'],['Kleintiere',r=>roomAni(r)==='kleintier']];
+ for(const[title,f]of SEC){const RS=ROOMS.filter(f);if(!RS.length)continue;h+=`<tr class="osec"><th colspan="${L.length+1}">${esc(title)}</th></tr>`;
  for(const r of RS){h+=`<tr><td><span class="rn" style="--c:${r.c}"><i></i><span><b>${esc(r.name)}</b><br><span class="small">${LOCN[r.loc]}${r.nocap?'':' · '+r.soft+'–'+r.max}</span></span></span></td>`+L.map(d=>{const x=occ(r.id,d);const lv=!x.n?'':r.nocap?'lv1':x.ex||x.n>r.max?'lv3':x.n>r.soft?'lv2':'lv1';return`<td class="c ${lv}">${x.n||''}${x.ex?'<sup>E</sup>':''}</td>`}).join('')+'</tr>'}
+ }
  $('#occ').innerHTML=h}
 $('#wPrev').onclick=()=>{wk=add(wk,-7);renderOcc()};$('#wNext').onclick=()=>{wk=add(wk,7);renderOcc()};
 
 // ---- Preise ----
-function renderPrices(){$('#prices').innerHTML=Object.keys(PL).map(k=>`<div><label for="p-${k}">${PL[k]}</label><input type="number" step="0.5" min="0" id="p-${k}" value="${+P[k]}"></div>`).join('')}
-$('#saveP').onclick=async()=>{for(const k in PL){const v=parseFloat($('#p-'+k).value);if(!isNaN(v))P[k]=v}if(db){try{await db.doc('settings/prices').set({...P})}catch(e){toast('Speichern fehlgeschlagen');return}}else lsSave();toast('Preise gespeichert');renderCalc()};
+const PG={prices:['gruppe','einzel','weitere','ferien','energie'],pricesHund:['laeufig'],pricesAll:['zuschlag','medi']};
+function renderPrices(){for(const id in PG)$('#'+id).innerHTML=PG[id].map(k=>`<div><label for="p-${k}">${PL[k]}</label><input type="number" step="0.5" min="0" id="p-${k}" value="${+P[k]}"></div>`).join('')}
+async function savePrices(){for(const k in PL){const el=document.getElementById('p-'+k);if(!el)continue;const v=parseFloat(el.value);if(!isNaN(v))P[k]=v}readTarEd();lsSave();
+ if(db){try{await db.doc('settings/prices').set({...P});await db.doc('settings/tarife').set({list:[...TAR,...TAR0.filter(t=>!TAR.some(x=>x.id===t.id)).map(t=>({id:t.id,del:true}))]})}catch(e){toast('Speichern fehlgeschlagen');return}}
+ toast('Preise gespeichert');renderCalc();renderTasks()}
+document.querySelectorAll('.psave').forEach(b=>b.onclick=savePrices);
 
 // ---- Zimmer bearbeiten ----
 function renderRoomEd(){$('#roomEd').innerHTML=ROOMS.map((r,i)=>`<div class="re">${i===0||ROOMS[i-1].loc!==r.loc||!!ROOMS[i-1].nocap!==!!r.nocap||(r.nocap&&roomAni(ROOMS[i-1])!==roomAni(r))?`<span class="loc">${r.nocap?ANI[roomAni(r)].p+' · '+LOCN[r.loc]:LOCN[r.loc]}</span>`:''}<div><label for="rc-${i}">Farbe</label><input type="color" id="rc-${i}" value="${esc(r.c)}"></div><div><label for="rn-${i}">Name</label><input id="rn-${i}" value="${esc(r.name)}"></div>${r.nocap?'<p class="small" style="grid-column:3/-1;margin:0 0 12px">ohne Höchstzahl</p>':`<div><label for="rs-${i}">ab</label><input type="number" min="1" id="rs-${i}" value="${+r.soft}"></div><div><label for="rm-${i}">max.</label><input type="number" min="1" id="rm-${i}" value="${+r.max}"></div><label class="chk" style="grid-column:2/-1;margin:0"><input type="checkbox" id="rx-${i}" ${r.single?'checked':''}> auch als Einzelzimmer nutzbar</label>`}</div>`).join('')}
@@ -869,10 +886,9 @@ renderGc();
 
 // ---- Tarife & Texte ----
 function mergeTar(list){const out=list.filter(t=>t&&t.id&&(t.a==='hund'||t.a==='kleintier')).map(t=>({...(TAR0.find(x=>x.id===t.id)||{}),...t}));TAR0.forEach(t=>{if(!out.some(x=>x.id===t.id)&&!list.some(x=>x&&x.id===t.id&&x.del))out.push({...t})});return out.filter(t=>!t.del)}
-function renderTarEd(){$('#tarEd').innerHTML=['hund','kleintier'].map(a=>`<h3 style="font-size:18px;margin:14px 0 4px">${a==='hund'?'Hunde':'Kleintiere'}</h3>`+TAR.filter(t=>t.a===a).map(t=>`<div class="re" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px" data-tid="${esc(t.id)}"><div style="grid-column:1/-1"><label>Tarif</label><input class="tn" value="${esc(t.name)}"></div><div><label>€/Tag</label><input class="tp" inputmode="decimal" value="${String(+t.price||0).replace('.',',')}"></div><div><label>2. Tier</label><input class="ta" inputmode="decimal" placeholder="–" value="${t.add!=null&&t.add!==''?String(t.add).replace('.',','):''}"></div><div><button class="btn sec" data-tdel="${esc(t.id)}" aria-label="Tarif löschen" style="min-height:44px;padding:0 10px">✕</button></div></div>`).join('')+`<button class="btn sec" data-tadd="${a}" style="margin-top:8px">+ Tarif hinzufügen</button>`).join('')}
-function readTarEd(){document.querySelectorAll('#tarEd [data-tid]').forEach(row=>{const t=TAR.find(x=>x.id===row.dataset.tid);if(!t)return;const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x};t.name=row.querySelector('.tn').value.trim()||t.name;t.price=num(row.querySelector('.tp').value);const av=row.querySelector('.ta').value.trim();t.add=av===''?null:num(av)})}
-$('#tarEd').addEventListener('click',e=>{const a=e.target.closest('[data-tadd]'),d=e.target.closest('[data-tdel]');if(a){readTarEd();TAR.push({id:'t'+uid(),a:a.dataset.tadd,name:'Neuer Tarif',price:0,add:null,kw:''});renderTarEd()}if(d){readTarEd();TAR=TAR.filter(t=>t.id!==d.dataset.tdel);renderTarEd()}});
-$('#saveT').onclick=async()=>{readTarEd();const list=[...TAR,...TAR0.filter(t=>!TAR.some(x=>x.id===t.id)).map(t=>({id:t.id,del:true}))];lsSave();if(db){try{await db.doc('settings/tarife').set({list})}catch(e){syncErr(e)}}renderCalc();renderTasks();toast('Tarife gespeichert')};
+function renderTarEd(){[['hund','#tarHund'],['kleintier','#tarKlein']].forEach(([a,box])=>{$(box).innerHTML=`<h3 style="font-size:18px;margin:14px 0 4px">Tarife</h3>`+TAR.filter(t=>t.a===a).map(t=>`<div class="re" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px" data-tid="${esc(t.id)}"><div style="grid-column:1/-1"><label>Tarif</label><input class="tn" value="${esc(t.name)}"></div><div><label>€/Tag</label><input class="tp" inputmode="decimal" value="${String(+t.price||0).replace('.',',')}"></div><div><label>2. Tier</label><input class="ta" inputmode="decimal" placeholder="–" value="${t.add!=null&&t.add!==''?String(t.add).replace('.',','):''}"></div><div><button class="btn sec" data-tdel="${esc(t.id)}" aria-label="Tarif löschen" style="min-height:44px;padding:0 10px">✕</button></div></div>`).join('')+`<button class="btn sec" data-tadd="${a}" style="margin-top:8px">+ Tarif hinzufügen</button>`})}
+function readTarEd(){document.querySelectorAll('#tarHund [data-tid],#tarKlein [data-tid]').forEach(row=>{const t=TAR.find(x=>x.id===row.dataset.tid);if(!t)return;const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x};t.name=row.querySelector('.tn').value.trim()||t.name;t.price=num(row.querySelector('.tp').value);const av=row.querySelector('.ta').value.trim();t.add=av===''?null:num(av)})}
+['#tarHund','#tarKlein'].forEach(q=>$(q).addEventListener('click',e=>{const a=e.target.closest('[data-tadd]'),d=e.target.closest('[data-tdel]');if(a){readTarEd();TAR.push({id:'t'+uid(),a:a.dataset.tadd,name:'Neuer Tarif',price:0,add:null,kw:''});renderTarEd()}if(d){readTarEd();TAR=TAR.filter(t=>t.id!==d.dataset.tdel);renderTarEd()}}));
 function renderTx(){for(const[a,id]of[['hund','#txHund'],['kleintier','#txKlein']])if(document.activeElement!==$(id))$(id).value=TX[a]||TXD[a]}
 $('#saveTx').onclick=async()=>{TX={hund:$('#txHund').value,kleintier:$('#txKlein').value};lsSave();if(db){try{await db.doc('settings/texte').set({...TX})}catch(e){syncErr(e)}}toast('Texte gespeichert')};
 renderTarEd();renderTx();
