@@ -230,10 +230,9 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
     <button class="btn big" id="saveR">Zimmer speichern</button>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
-    <h2 style="font-size:26px">WhatsApp-Texte Hunde &amp; Kleintiere</h2>
-    <p class="note">Wird unter die Kostenaufstellung gesetzt. Bitte einmal von deiner Frau prüfen und anpassen lassen.</p>
-    <label for="txHund">Hunde</label><textarea id="txHund" style="min-height:220px"></textarea>
-    <label for="txKlein">Kleintiere</label><textarea id="txKlein" style="min-height:220px"></textarea>
+    <h2 style="font-size:26px">WhatsApp-Texte</h2>
+    <p class="note">Wird unter die Kostenaufstellung gesetzt. {energie} wird automatisch durch die Energiepauschale ersetzt.</p>
+    <div id="txEd"></div>
     <button class="btn big" id="saveTx">Texte speichern</button>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
@@ -298,6 +297,7 @@ let ROOMS=[
  {id:'d-blau',loc:'dottingen',name:'Blaues Zimmer',single:true,c:'#3a6fd8',soft:4,max:5},
  {id:'d-braun',loc:'dottingen',name:'Braunes Zimmer',c:'#8b5a2b',soft:5,max:6},
  {id:'u-gruppe',loc:'undingen',name:'Gruppenzimmer',c:'#eea0ba',soft:8,max:10},
+ {id:'u-einzel',loc:'undingen',name:'Einzelzimmer',single:true,c:'#f39c4a',soft:3,max:3},
  {id:'u-hund',loc:'undingen',animal:'hund',nocap:true,name:'Hundezimmer',c:'#9575cd',soft:0,max:0},
  {id:'u-klein',loc:'undingen',animal:'kleintier',nocap:true,name:'Kleintierbereich',c:'#4fc3c7',soft:0,max:0}];
 const roomAni=r=>r.animal||'katze';
@@ -393,7 +393,7 @@ Ps. Wir freuen uns auf neue Begegnungen ❤
 Liebe Grüße 
 
 Familie Lehner 🌺`};
-let TX={hund:'',kleintier:''};
+let TX={};
 const F={animal:'katze',count:1,type:'gruppe',loc:'undingen'};const tarOf=o=>TAR.find(t=>t.id===o.tar&&t.a===o.animal)||TAR.find(t=>t.a===o.animal)||null;
 let ferienTouched=false,energieTouched=false;
 
@@ -443,11 +443,7 @@ function waExt(o,c,paid){const offen=Math.max(0,c.total-paid);
  t+=`---------------------\nNeuer Gesamtpreis = ${eur(c.total)}\nBereits bezahlt = - ${eur(paid)}\n=====================\n*Noch offen: ${eur(offen)}*\n\n`;
  t+=offen>0?'Den offenen Betrag bitte bei Abholung in bar mitbringen. Rechnung stelle ich dann direkt aus.\n\n':'Es ist nichts mehr offen.\n\n';
  return t+'Liebe Grüße \n\nFamilie Lehner 🌺'}
-function waText(o,c){
- let t=costLines(o,c);
- t+=`---------------------\n  *${eur(c.total)}*\n\n`;
- if((o.animal||'katze')!=='katze')return t+(TX[o.animal]||TXD[o.animal]);
- t+=`Gerne das Geld in bar bei Anreise mitbringen. Rechnung stelle ich dann direkt aus.
+function catFooter(loc){let t=`Gerne das Geld in bar bei Anreise mitbringen. Rechnung stelle ich dann direkt aus.
 
 *Bitte mitbringen:*
 - Die Bezahlung in bar
@@ -471,7 +467,7 @@ Bei Abholung, melden Sie sich einfach rechtzeitig bei uns, wenn Sie wieder zurü
 
 *4.* Unabhängig von der Uhrzeit werden An- und Abreisetag voll berechnet.
 
-*5.* Von Oktober bis April erheben wir eine Energiekosten-Pauschale von ${eur(P.energie)}.
+*5.* Von Oktober bis April erheben wir eine Energiekosten-Pauschale von {energie}.
 
 *6.* Die tägliche Versorgung von Medikamenten, Spritzen oder anderen Sonderwünschen nach Absprache gegen Aufpreis.
 
@@ -491,7 +487,7 @@ Unsere Homepage lautet:
 *www.leva-tierbetreuung.de* dort finden Sie schöne und aktuelle Zimmerbilder
 
 `;
- if(o.loc==='dottingen')t+=`*Die Adresse lautet:*
+ if(loc==='dottingen')t+=`*Die Adresse lautet:*
 LeVa Katzenpension Dottingen
 Reutlinger Straße 47
 72525 Münsingen-Dottingen
@@ -512,6 +508,13 @@ Wichtiger Hinweis *parken* bitte vorne an der Straße (öffentlich) und dann mit
 Liebe Grüße
 
 Familie Lehner 🌺`;
+ return t}
+function waText(o,c){
+ let t=costLines(o,c);
+ t+=`---------------------\n  *${eur(c.total)}*\n\n`;
+ if((o.animal||'katze')!=='katze')return t+(TX[o.animal]||TXD[o.animal]);
+ const key='katze-'+(o.loc==='dottingen'?'d':'u')+'-'+(o.type==='einzel'?'einzel':'gruppe');
+ t+=(TX[key]||catFooter(o.loc==='dottingen'?'dottingen':'undingen')).replace(/\{energie\}/g,eur(P.energie));
  return t;
 }
 
@@ -674,7 +677,7 @@ Fehlt das Jahr, nimm das nächste Vorkommen ab heute. Unbekanntes als leeren Str
 
 // ---- Speichern ----
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function lsLoad(){try{const s=JSON.parse(localStorage.getItem('leva')||'{}');REQ=s.REQ||[];BOOK=s.BOOK||[];KUN=s.KUN||[];if(Array.isArray(s.TAR))TAR=mergeTar(s.TAR);if(s.TX)TX={...TX,...s.TX};if(s.P)P={...P,...s.P};if(s.ROOMS)applyRooms(s.ROOMS)}catch(e){}}
+function lsLoad(){try{const s=JSON.parse(localStorage.getItem('leva')||'{}');REQ=s.REQ||[];BOOK=s.BOOK||[];KUN=s.KUN||[];if(Array.isArray(s.TAR))TAR=mergeTar(s.TAR);if(s.TX)TX={...s.TX};if(s.P)P={...P,...s.P};if(s.ROOMS)applyRooms(s.ROOMS)}catch(e){}}
 function lsSave(){try{localStorage.setItem('leva',JSON.stringify({REQ,BOOK,P,ROOMS,KUN,TAR,TX}))}catch(e){}}
 let syncErrShown=false;function syncErr(e){const m=(e&&(e.code||e.message))||'unbekannt';window.__syncState='Sync-Fehler: '+m;const el=document.getElementById('syncSt');if(el)el.textContent=window.__syncState;if(!syncErrShown){syncErrShown=true;toast('Gespeichert nur auf diesem Gerät – Sync-Fehler ('+m+')')}}
 function localPut(col,o){const L=col==='requests'?REQ:BOOK;const i=L.findIndex(x=>x.id===o.id);i<0?L.push(o):L[i]=o;lsSave()}
@@ -889,8 +892,11 @@ function mergeTar(list){const out=list.filter(t=>t&&t.id&&(t.a==='hund'||t.a==='
 function renderTarEd(){[['hund','#tarHund'],['kleintier','#tarKlein']].forEach(([a,box])=>{$(box).innerHTML=`<h3 style="font-size:18px;margin:14px 0 4px">Tarife</h3>`+TAR.filter(t=>t.a===a).map(t=>`<div class="re" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px" data-tid="${esc(t.id)}"><div style="grid-column:1/-1"><label>Tarif</label><input class="tn" value="${esc(t.name)}"></div><div><label>€/Tag</label><input class="tp" inputmode="decimal" value="${String(+t.price||0).replace('.',',')}"></div><div><label>2. Tier</label><input class="ta" inputmode="decimal" placeholder="–" value="${t.add!=null&&t.add!==''?String(t.add).replace('.',','):''}"></div><div><button class="btn sec" data-tdel="${esc(t.id)}" aria-label="Tarif löschen" style="min-height:44px;padding:0 10px">✕</button></div></div>`).join('')+`<button class="btn sec" data-tadd="${a}" style="margin-top:8px">+ Tarif hinzufügen</button>`})}
 function readTarEd(){document.querySelectorAll('#tarHund [data-tid],#tarKlein [data-tid]').forEach(row=>{const t=TAR.find(x=>x.id===row.dataset.tid);if(!t)return;const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x};t.name=row.querySelector('.tn').value.trim()||t.name;t.price=num(row.querySelector('.tp').value);const av=row.querySelector('.ta').value.trim();t.add=av===''?null:num(av)})}
 ['#tarHund','#tarKlein'].forEach(q=>$(q).addEventListener('click',e=>{const a=e.target.closest('[data-tadd]'),d=e.target.closest('[data-tdel]');if(a){readTarEd();TAR.push({id:'t'+uid(),a:a.dataset.tadd,name:'Neuer Tarif',price:0,add:null,kw:''});renderTarEd()}if(d){readTarEd();TAR=TAR.filter(t=>t.id!==d.dataset.tdel);renderTarEd()}}));
-function renderTx(){for(const[a,id]of[['hund','#txHund'],['kleintier','#txKlein']])if(document.activeElement!==$(id))$(id).value=TX[a]||TXD[a]}
-$('#saveTx').onclick=async()=>{TX={hund:$('#txHund').value,kleintier:$('#txKlein').value};lsSave();if(db){try{await db.doc('settings/texte').set({...TX})}catch(e){syncErr(e)}}toast('Texte gespeichert')};
+const TXK=[['katze-d-gruppe','Katzen · Dottingen · Gruppenzimmer',()=>catFooter('dottingen')],['katze-d-einzel','Katzen · Dottingen · Einzelzimmer',()=>catFooter('dottingen')],['katze-u-gruppe','Katzen · Undingen · Gruppenzimmer',()=>catFooter('undingen')],['katze-u-einzel','Katzen · Undingen · Einzelzimmer',()=>catFooter('undingen')],['hund','Hunde',()=>TXD.hund],['kleintier','Kleintiere',()=>TXD.kleintier]];
+function renderTx(){const ed=$('#txEd');if(!ed.children.length)ed.innerHTML=TXK.map(([k,l],i)=>`<details class="wad"><summary>${esc(l)}</summary><textarea id="tx-${i}" style="min-height:260px"></textarea><button class="btn sec" data-txr="${i}" style="margin-top:6px">Auf Standardtext zurücksetzen</button></details>`).join('');
+ TXK.forEach(([k,,d],i)=>{const el=$('#tx-'+i);if(document.activeElement!==el)el.value=TX[k]||d()})}
+$('#txEd').addEventListener('click',e=>{const b=e.target.closest('[data-txr]');if(b){const i=+b.dataset.txr;$('#tx-'+i).value=TXK[i][2]()}});
+$('#saveTx').onclick=async()=>{TX={};TXK.forEach(([k,,d],i)=>{const v=$('#tx-'+i).value;if(v.trim()&&v!==d())TX[k]=v});lsSave();if(db){try{await db.doc('settings/texte').set({...TX})}catch(e){syncErr(e)}}toast('Texte gespeichert')};
 renderTarEd();renderTx();
 
 // ---- Kundenkartei Anzeige ----
@@ -919,7 +925,7 @@ lsLoad();renderTarEd();renderTx();renderKun();setTimeout(()=>{if(!db)cleanup()},
 (async()=>{const d=await claude.use('db');if(!d)return;db=d;
  const fail=e=>syncErr(e);const ok=()=>{if(!window.__syncState||/verbunden/.test(window.__syncState)){window.__syncState='Sync verbunden';const el=document.getElementById('syncSt');if(el)el.textContent=window.__syncState}};
  db.doc('settings/tarife').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)){TAR=mergeTar(s.data().list);lsSave();renderTarEd();renderCalc();renderTasks()}},fail);
- db.doc('settings/texte').onSnapshot(s=>{if(s.exists){TX={...TX,...s.data()};lsSave();renderTx()}},fail);
+ db.doc('settings/texte').onSnapshot(s=>{if(s.exists){TX={...s.data()};lsSave();renderTx()}},fail);
  db.collection('customers').onSnapshot(s=>{KUN=s.docs.map(x=>x.data());lsSave();renderKun()},fail);
  db.collection('requests').onSnapshot(s=>{ok();REQ=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache)setTimeout(cleanup,1500)},fail);
  db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first)gcSync()}},fail);
