@@ -86,14 +86,14 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 @media(max-width:600px){#legend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:13px;gap:8px 10px}.cal{gap:3px}.day{padding:4px;border-radius:8px}.dn{font-size:13px}.dow{font-size:12px}}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:14px}
 .legend span{display:flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;background:var(--c)}
-.occ{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.occ table{border-collapse:collapse;width:100%;min-width:760px}
+.occ{overflow-x:auto;padding-bottom:4px}
+.occ table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:820px;background:var(--card);border:1px solid var(--line);border-radius:16px;clip-path:inset(0 round 16px);margin-bottom:16px}
+.occ table:last-child{margin-bottom:0}.occ table tr:last-child td{border-bottom:0}
 .occ th,.occ td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center;font-size:13px}
-.occ th.oh{text-align:left;padding-left:12px;position:sticky;left:0;background:var(--card);z-index:3}
-.occ td.ogrp{position:sticky;left:0;z-index:3;width:30px;min-width:30px;max-width:30px;padding:8px 0;background:var(--bg);border-right:1px solid var(--line);border-bottom:2px solid var(--line);vertical-align:middle;text-align:center}
+.occ th.oh{text-align:left;padding-left:12px;position:sticky;left:0;background:var(--card);z-index:3;border-radius:16px 0 0 16px}
+.occ td.ogrp{position:sticky;left:0;z-index:3;border-radius:16px 0 0 16px;padding:8px 0;background:color-mix(in srgb,var(--acc) 14%,var(--card));border-right:1px solid var(--line);border-bottom:0;vertical-align:middle;text-align:center}
 .occ td.ogrp span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 13px 'Fira Sans';letter-spacing:.04em;white-space:nowrap;display:inline-block;color:var(--ink)}
-.occ td.rc{text-align:left;padding-left:10px;position:sticky;left:30px;z-index:2;background:var(--card);min-width:140px}
-.occ tr.last td{border-bottom:2px solid var(--line)}
+.occ td.rc{text-align:left;padding-left:10px;position:sticky;left:32px;z-index:2;background:var(--card)}
 .occ td.c{font-weight:700;font-variant-numeric:tabular-nums}
 .lv1{background:color-mix(in srgb,var(--ok) 22%,transparent)}.lv2{background:color-mix(in srgb,var(--warn) 30%,transparent)}.lv3{background:color-mix(in srgb,var(--bad) 32%,transparent)}
 .rn{display:flex;align-items:center;gap:8px}.rn i{width:12px;height:28px;border-radius:4px;background:var(--c);flex:none}
@@ -197,7 +197,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 
 <section class="view" id="v-belegung">
   <div class="calhead"><button class="navbtn" id="wPrev" aria-label="Woche zurück">‹</button><h2 id="wTitle" style="font-size:clamp(20px,3vw,28px)"></h2><button class="navbtn" id="wNext" aria-label="Woche vor">›</button></div>
-  <div class="occ"><table id="occ"></table></div>
+  <div class="occ"><div id="occ"></div></div>
   <div class="legend" id="occLeg"><span><i style="--c:var(--ok)"></i>Platz frei</span><span><i style="--c:var(--warn)"></i>Maximalanzahl bald erreicht</span><span><i style="--c:var(--bad)"></i>voll / überbelegt</span><span><b>E</b> = Einzelzimmer belegt</span></div>
 </section>
 
@@ -285,7 +285,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612050824';window.LV_VERSION=APP_V;
+ const APP_V='202612050826';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -840,10 +840,11 @@ function editBooking(id){const b0=BOOK.find(x=>x.id===id);if(!b0)return;
 let wk=add(new Date(),-((new Date().getDay()+6)%7));
 function renderOcc(){const L=[];for(let i=0;i<21;i++)L.push(ds(add(wk,i)));
  $('#wTitle').textContent=dmy(L[0])+' – '+dmy(L[20]);
- let h='<tr><th class="oh" colspan="2">Zimmer</th>'+L.map(d=>`<th style="${isSun(d)?'color:var(--bad)':''}">${['So','Mo','Di','Mi','Do','Fr','Sa'][pd(d).getDay()]}<br>${pd(d).getDate()}.</th>`).join('')+'</tr>';
+ const CG='<colgroup><col style="width:32px"><col style="width:150px">'+L.map(()=>'<col>').join('')+'</colgroup>';
+ let h='<table>'+CG+'<tr><th class="oh" colspan="2" style="border-bottom:0">Zimmer</th>'+L.map(d=>`<th style="border-bottom:0;${isSun(d)?'color:var(--bad)':''}">${['So','Mo','Di','Mi','Do','Fr','Sa'][pd(d).getDay()]}<br>${pd(d).getDate()}.</th>`).join('')+'</tr></table>';
  const SEC=[['Katzen Dottingen',r=>roomAni(r)==='katze'&&r.loc==='dottingen'],['Katzen Undingen',r=>roomAni(r)==='katze'&&r.loc==='undingen'],['Hunde',r=>roomAni(r)==='hund'],['Kleintiere',r=>roomAni(r)==='kleintier']];
- for(const[title,f]of SEC){const RS=ROOMS.filter(f);if(!RS.length)continue;
- RS.forEach((r,ri)=>{h+=`<tr${ri===RS.length-1?' class="last"':''}>${ri===0?`<td class="ogrp" rowspan="${RS.length}"><span>${esc(title)}</span></td>`:''}<td class="rc"><span class="rn" style="--c:${r.c}"><i></i><span><b>${esc(r.name)}</b><br><span class="small">${r.nocap?'ohne Höchstzahl':r.soft+'–'+r.max+' Plätze'}</span></span></span></td>`+L.map(d=>{const x=occ(r.id,d);const lv=!x.n?'':r.nocap?'lv1':x.ex||x.n>r.max?'lv3':x.n>r.soft?'lv2':'lv1';return`<td class="c ${lv}">${x.n||''}${x.ex?'<sup>E</sup>':''}</td>`}).join('')+'</tr>'})
+ for(const[title,f]of SEC){const RS=ROOMS.filter(f);if(!RS.length)continue;h+='<table>'+CG;
+ RS.forEach((r,ri)=>{h+=`<tr>${ri===0?`<td class="ogrp" rowspan="${RS.length}"><span>${esc(title)}</span></td>`:''}<td class="rc"><span class="rn" style="--c:${r.c}"><i></i><span><b>${esc(r.name)}</b><br><span class="small">${r.nocap?'ohne Höchstzahl':r.soft+'–'+r.max+' Plätze'}</span></span></span></td>`+L.map(d=>{const x=occ(r.id,d);const lv=!x.n?'':r.nocap?'lv1':x.ex||x.n>r.max?'lv3':x.n>r.soft?'lv2':'lv1';return`<td class="c ${lv}">${x.n||''}${x.ex?'<sup>E</sup>':''}</td>`}).join('')+'</tr>'});h+='</table>'
  }
  $('#occ').innerHTML=h}
 $('#wPrev').onclick=()=>{wk=add(wk,-7);renderOcc()};$('#wNext').onclick=()=>{wk=add(wk,7);renderOcc()};
