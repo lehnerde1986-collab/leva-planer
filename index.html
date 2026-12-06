@@ -88,7 +88,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .legend span{display:flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;background:var(--c)}
 .occ{overflow-x:auto;padding-bottom:4px}
 .occ table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:820px;background:var(--card);border:1px solid var(--line);border-radius:16px;clip-path:inset(0 round 16px);margin-bottom:16px}
-.occ table:last-child{margin-bottom:0}.occ table tr:last-child td{border-bottom:0}
+.occ table:last-child{margin-bottom:0}.occ table.omob{margin-top:30px;border-style:dashed}.occ table tr:last-child td{border-bottom:0}
 .occ th,.occ td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center;font-size:13px}
 .occ th.oh{text-align:left;padding-left:12px;position:sticky;left:0;background:var(--card);z-index:3;border-radius:16px 0 0 16px}
 .occ td.ogrp{position:sticky;left:0;z-index:3;border-radius:16px 0 0 16px;padding:8px 0;background:color-mix(in srgb,var(--acc) 14%,var(--card));border-right:1px solid var(--line);border-bottom:0;vertical-align:middle;text-align:center}
@@ -112,6 +112,13 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .alert.warn{background:color-mix(in srgb,var(--warn) 18%,transparent)}.alert.bad{background:color-mix(in srgb,var(--bad) 16%,transparent)}
 .alert.r9{background:color-mix(in srgb,#e5483d 50%,transparent);color:#fff}.alert.r9 .btn.sec{color:#fff;border-color:rgba(255,255,255,.7)}
 .alert.gok{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ink)}
+.pick{max-width:520px}.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pgrid button{border:0;border-radius:20px;min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 17px 'Fira Sans';color:#1f1f1f;background:linear-gradient(145deg,var(--g1),var(--g2));box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5);cursor:pointer;transition:transform .15s}
+.pgrid button span{font-size:46px;line-height:1}.pgrid button:active{transform:scale(.96)}
+.modal.on .pick{animation:popIn .28s ease-out}.pick.out{animation:popOut .32s ease-in forwards}
+@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}@keyframes popOut{to{transform:scale(1.08);opacity:0}}
+.flash{animation:flash 1s ease-out}@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 70%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+@media(prefers-reduced-motion:reduce){.modal.on .pick,.pick.out,.flash{animation:none}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -150,10 +157,17 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
       <div class="row"><div><label for="fName">Kunde</label><input id="fName" placeholder="Familie …"></div><div><label for="fPet">Name der Tiere</label><input id="fPet" placeholder="z. B. Azra"></div></div>
       <div class="row"><div><label for="fFrom">Anreise</label><input type="date" id="fFrom"></div><div><label for="fTo">Abreise</label><input type="date" id="fTo"></div></div>
       <label>Tierart</label>
-      <div class="seg" id="sAnimal"><button aria-pressed="true" data-x="katze">Katze</button><button aria-pressed="false" data-x="hund">Hund</button><button aria-pressed="false" data-x="kleintier">Kleintier</button></div>
+      <div class="seg" id="sAnimal"><button aria-pressed="true" data-x="katze">🐱 Katze</button><button aria-pressed="false" data-x="hund">🐶 Hund</button><button aria-pressed="false" data-x="kleintier">🐰 Kleintier</button><button aria-pressed="false" data-x="mobil">🚗 Mobil</button></div>
       <label id="lCount">Anzahl Katzen</label>
       <div class="seg" id="sCount"></div>
       <div id="tarBox" hidden><label for="fTar">Tarif</label><select id="fTar"></select><label class="chk" id="lfBox"><input type="checkbox" id="cLauf"> Läufige Hündin <span class="small" id="lfHint"></span></label><p class="small" id="tarNote" style="margin:6px 0 0"></p></div>
+      <div id="mobBox" hidden>
+        <label>Welche Tiere werden versorgt?</label><div class="seg" id="mSpec"></div>
+        <input id="mSpecX" placeholder="Andere Tierart, z. B. Schildkröte" style="margin-top:8px">
+        <label>Besuche pro Tag</label><div class="seg" id="mPer"><button data-x="1" aria-pressed="true">1×</button><button data-x="2" aria-pressed="false">2×</button><button data-x="3" aria-pressed="false">3×</button></div>
+        <div class="row"><div><label for="mPrice">Preis pro Besuch (€)</label><input id="mPrice" inputmode="decimal" placeholder="z. B. 15"></div><div><label for="mKm">Strecke je Besuch (km hin &amp; zurück)</label><input id="mKm" inputmode="decimal" placeholder="z. B. 12"></div></div>
+        <p class="small" id="mobSum" style="margin:6px 0 0"></p>
+      </div>
       <div id="catOnly"><label>Zimmerart</label>
       <div class="seg" id="sType"><button aria-pressed="true" data-x="gruppe">Gruppenzimmer</button><button aria-pressed="false" data-x="einzel">Einzelzimmer</button></div>
       <label>Standort</label>
@@ -170,7 +184,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
         <div class="mrow"><label for="mCats" class="ml" style="margin:0" id="lmCats">Für wie viele Katzen?</label><input id="mCats" type="number" inputmode="numeric" min="1" max="99" value="1" style="max-width:110px"></div>
         <p class="small" id="mSum" style="margin:6px 0 0"></p>
       </div>
-      <label class="chk"><input type="checkbox" id="cHol"> Hol- und Bringservice</label>
+      <label class="chk" id="lHol"><input type="checkbox" id="cHol"> Hol- und Bringservice</label>
       <div id="holBox" class="medi" hidden><label for="hBetrag" style="margin:0 0 4px">Pauschalbetrag für Holen und Bringen (€)</label><input id="hBetrag" inputmode="decimal" placeholder="z. B. 20"></div>
     </div>
   </div>
@@ -221,6 +235,12 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
     <button class="btn big psave">Preise speichern</button>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
+    <h2 style="font-size:26px">Preise Mobile Versorgung</h2>
+    <div class="prices" id="pricesMobil"></div>
+    <button class="btn big psave">Preise speichern</button>
+    <p class="small">Den Preis pro Besuch kann deine Frau bei jeder Anfrage individuell eintragen; hier steht nur der Vorschlag.</p>
+  </div>
+  <div class="card" style="max-width:720px;margin-top:18px">
     <h2 style="font-size:26px">Für alle Tiere</h2>
     <div class="prices" id="pricesAll"></div>
     <button class="btn big psave">Preise speichern</button>
@@ -265,6 +285,8 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 </main>
 
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="modal" id="pick"><div class="sheet pick"><h2 style="font-size:24px">Keine Tierart erkannt</h2><p class="note">Bitte wählen, worum es in der Anfrage geht:</p>
+<div class="pgrid"><button data-x="katze" style="--g1:#b5d9a5;--g2:#7fb87a"><span>🐱</span>Katze</button><button data-x="hund" style="--g1:#b9a2e8;--g2:#8a6fd0"><span>🐶</span>Hund</button><button data-x="kleintier" style="--g1:#9fe3e6;--g2:#4fb7bd"><span>🐰</span>Kleintiere</button><button data-x="mobil" style="--g1:#cfd8dc;--g2:#90a4ae"><span>🚗</span>Mobiler Einsatz</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -285,7 +307,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612050832';window.LV_VERSION=APP_V;
+ const APP_V='202612060953';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -305,15 +327,17 @@ let ROOMS=[
  {id:'u-gruppe',loc:'undingen',name:'Gruppenzimmer',c:'#eea0ba',soft:8,max:10},
  {id:'u-einzel',loc:'undingen',name:'Einzelzimmer',single:true,c:'#f39c4a',soft:3,max:3},
  {id:'u-hund',loc:'undingen',animal:'hund',nocap:true,name:'Hundezimmer',c:'#9575cd',soft:0,max:0},
- {id:'u-klein',loc:'undingen',animal:'kleintier',nocap:true,name:'Kleintierbereich',c:'#4fc3c7',soft:0,max:0}];
+ {id:'u-klein',loc:'undingen',animal:'kleintier',nocap:true,name:'Kleintierbereich',c:'#4fc3c7',soft:0,max:0},
+ {id:'m-mobil',loc:'mobil',animal:'mobil',nocap:true,name:'Mobile Versorgung',c:'#90a4ae',soft:0,max:0}];
 const roomAni=r=>r.animal||'katze';
-const ANI={katze:{s:'Katze',p:'Katzen',ab:'Kat.',room:'d-blau'},hund:{s:'Hund',p:'Hunde',ab:'Hd.',room:'u-hund'},kleintier:{s:'Tier',p:'Tiere',ab:'Tiere',room:'u-klein'}};
+const ANI={katze:{s:'Katze',p:'Katzen',ab:'Kat.',room:'d-blau'},hund:{s:'Hund',p:'Hunde',ab:'Hd.',room:'u-hund'},kleintier:{s:'Tier',p:'Tiere',ab:'Tiere',room:'u-klein'},mobil:{s:'Tier',p:'Tiere',ab:'Eins.',room:'m-mobil'}};
+const SPEC=[['katze','🐱','Katzen','katze|katzen|kater|mieze'],['hund','🐶','Hunde','hund|hunde|hündin|rüde'],['kaninchen','🐰','Kaninchen','kaninchen|hase|hasen'],['meerschwein','🐹','Meerschweinchen','meerschwein|meeris'],['ente','🦆','Enten','ente|enten'],['huhn','🐔','Hühner','huhn|hühner|hennen'],['vogel','🐦','Vögel','vogel|vögel|wellensittich|papagei'],['fisch','🐟','Fische','fisch|fische|aquarium|teich']];
 const aw=(a,n)=>(n>1?ANI[a||'katze'].p:ANI[a||'katze'].s);
-const LOCN={undingen:'Undingen',dottingen:'Dottingen'};
+const LOCN={undingen:'Undingen',dottingen:'Dottingen',mobil:'unterwegs'};
 const room=id=>ROOMS.find(r=>r.id===id)||{name:'?',c:'#999',soft:0,max:0,loc:''};
 const FERIEN=[['2025-12-22','2026-01-05'],['2026-03-30','2026-04-11'],['2026-05-26','2026-06-05'],['2026-07-30','2026-09-12'],['2026-10-26','2026-10-31'],['2026-12-23','2027-01-09'],['2027-03-25','2027-04-03'],['2027-05-18','2027-05-29'],['2027-07-29','2027-09-11'],['2025-07-31','2025-09-13'],['2025-10-27','2025-10-31']];
-let P={gruppe:11,einzel:16,weitere:10,zuschlag:50,ferien:15,energie:7,medi:3,laeufig:10};
-const PL={gruppe:'Gruppenzimmer €/Tag/Katze',einzel:'Einzelzimmer €/Tag (1. Katze)',weitere:'Einzelzimmer jede weitere €/Tag',zuschlag:'Sonn-/Feiertagszuschlag %',ferien:'Ferienpauschale € pro Katze',energie:'Energiepauschale € (Okt.–Apr.)',medi:'Medigabe € pro Gabe',laeufig:'Läufige Hündin € pro Tag'};
+let P={gruppe:11,einzel:16,weitere:10,zuschlag:50,ferien:15,energie:7,medi:3,laeufig:10,mobil:0,km:0.3};
+const PL={gruppe:'Gruppenzimmer €/Tag/Katze',einzel:'Einzelzimmer €/Tag (1. Katze)',weitere:'Einzelzimmer jede weitere €/Tag',zuschlag:'Sonn-/Feiertagszuschlag %',ferien:'Ferienpauschale € pro Katze',energie:'Energiepauschale € (Okt.–Apr.)',medi:'Medigabe € pro Gabe',laeufig:'Läufige Hündin € pro Tag',mobil:'Standardpreis pro Besuch €',km:'Kilometerpauschale € pro km'};
 
 // ---- Datum ----
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -399,21 +423,47 @@ Ps. Wir freuen uns auf neue Begegnungen ❤
 Liebe Grüße 
 
 Familie Lehner 🌺`};
+TXD.mobil=`Gerne das Geld in bar bei der Schlüsselübergabe bzw. beim ersten Besuch bereitlegen. Rechnung stelle ich dann direkt aus.
+
+*Bitte bereitlegen:*
+- Futter (und ggf. Streu, Heu, Einstreu)
+- Tabletten bzw. Medikamente (falls vorhanden)
+- Telefonnummer vom Tierarzt
+- Schlüssel (Übergabe nach Absprache)
+
+Bitte beachten:
+*1.* Bitte einen Tag vorher nochmal melden wegen der Schlüsselübergabe.
+*2.* Keine Rückerstattung bei vorzeitiger Rückkehr.
+*3.* Die Versorgung von Medikamenten oder anderen Sonderwünschen nach Absprache gegen Aufpreis.
+*4.* Storno: Es kann jederzeit und ohne Grund kostenfrei storniert werden.
+
+Unsere Homepage lautet:
+*www.leva-tierbetreuung.de*
+
+Ps. Wir freuen uns auf neue Begegnungen ❤
+
+Liebe Grüße 
+
+Familie Lehner 🌺`;
 let TX={};
-const F={animal:'katze',count:1,type:'gruppe',loc:'undingen'};const tarOf=o=>TAR.find(t=>t.id===o.tar&&t.a===o.animal)||TAR.find(t=>t.a===o.animal)||null;
+const F={animal:'katze',count:1,type:'gruppe',loc:'undingen'};let MB={species:[],perDay:1};const tarOf=o=>TAR.find(t=>t.id===o.tar&&t.a===o.animal)||TAR.find(t=>t.a===o.animal)||null;
 let ferienTouched=false,energieTouched=false;
 
 function medGaben(o,L){const m=o.medi;if(!m||!m.on||!L.length)return 0;const k=a=>(a||[]).filter(Boolean).length,cats=Math.max(1,+m.cats||1);
  if(L.length===1)return k(m.arr)*cats;return(k(m.arr)+k(m.dep)+(L.length-2)*k(m.reg))*cats}
 function calc(o){
- const ani=o.animal||'katze',L=days(o.from,o.to),n=o.count,t=ani==='katze'?null:tarOf(o),daily=ani!=='katze'?tarDaily(t,n):o.type==='gruppe'?P.gruppe*n:P.einzel+P.weitere*(n-1);
+ const ani=o.animal||'katze',L=days(o.from,o.to),n=o.count;
+ if(ani==='mobil'){const m=o.mob||{},per=Math.max(1,+m.perDay||1),pr=+m.price||0,km=+m.km||0,visits=L.length*per,pa=+o.pauschal>0?+o.pauschal:0,sunV=pa?0:L.filter(isSun).length*per;
+  const base=pa||visits*pr,sur=sunV*pr*P.zuschlag/100,kmc=visits*km*P.km,fer=o.ferien?P.ferien*n:0,en=o.energie?P.energie:0,mg=medGaben(o,L),med=mg*P.medi;
+  return{L,n,daily:per*pr,sun:sunV,base,sur,fer,en,pa,mg,med,hol:0,lf:0,t:null,ani,per,pr,km,visits,kmc,total:base+sur+fer+en+med+kmc}}
+ const t=ani==='katze'?null:tarOf(o),daily=ani!=='katze'?tarDaily(t,n):o.type==='gruppe'?P.gruppe*n:P.einzel+P.weitere*(n-1);
  const lf=ani==='hund'&&o.lauf?L.length*P.laeufig:0;
  const pa=+o.pauschal>0?+o.pauschal:0;
  const sun=pa?0:L.filter(isSun).length,base=pa||L.length*daily,sur=sun*daily*P.zuschlag/100;
  const fer=o.ferien?P.ferien*n:0,en=o.energie?P.energie:0,mg=medGaben(o,L),med=mg*P.medi,hol=o.hol&&o.hol.on?(+o.hol.betrag||0):0;
  return{L,n,daily,sun,base,sur,fer,en,pa,mg,med,hol,lf,t,ani,total:base+sur+fer+en+med+hol+lf};
 }
-function form(){return{name:$('#fName').value.trim(),pet:$('#fPet').value.trim(),from:$('#fFrom').value,to:$('#fTo').value,count:F.count,type:F.animal==='katze'?F.type:'gruppe',loc:F.animal==='katze'?F.loc:'undingen',animal:F.animal,ferien:$('#cFerien').checked,energie:$('#cEnergie').checked,medi:JSON.parse(JSON.stringify(M)),hol:{on:$('#cHol').checked,betrag:parseFloat(($('#hBetrag').value||'').replace(',','.'))||0},pauschal:parseFloat(($('#fPausch').value||'').replace(',','.'))||0,tar:F.animal==='katze'?'':$('#fTar').value,lauf:F.animal==='hund'&&$('#cLauf').checked}}
+function form(){return{name:$('#fName').value.trim(),pet:$('#fPet').value.trim(),from:$('#fFrom').value,to:$('#fTo').value,count:F.count,type:F.animal==='katze'?F.type:'gruppe',loc:F.animal==='katze'?F.loc:F.animal==='mobil'?'mobil':'undingen',animal:F.animal,ferien:$('#cFerien').checked,energie:$('#cEnergie').checked,medi:JSON.parse(JSON.stringify(M)),hol:{on:F.animal!=='mobil'&&$('#cHol').checked,betrag:parseFloat(($('#hBetrag').value||'').replace(',','.'))||0},pauschal:parseFloat(($('#fPausch').value||'').replace(',','.'))||0,mob:F.animal==='mobil'?{species:[...MB.species],extra:$('#mSpecX').value.trim(),perDay:MB.perDay,price:parseFloat(($('#mPrice').value||'').replace(',','.'))||0,km:parseFloat(($('#mKm').value||'').replace(',','.'))||0}:null,tar:F.animal==='katze'||F.animal==='mobil'?'':$('#fTar').value,lauf:F.animal==='hund'&&$('#cLauf').checked}}
 
 function costLines(o,c){
  if((o.animal||'katze')!=='katze')return costLinesX(o,c);
@@ -432,7 +482,18 @@ function costLines(o,c){
  if(c.hol)t+=`Hol- u. Bringservice = ${eur(c.hol)}\n`;
  return t;
 }
-function costLinesX(o,c){const a=o.animal,n=c.n,t=c.t||{name:'?',price:0},w=aw(a,n),hd=a==='hund'?['🐶','LeVa Hundepension Sonnenbühl']:['🐰','LeVa Kleintierpension Sonnenbühl'];
+function mobSpecs(m){const L=(m&&m.species||[]).map(k=>SPEC.find(x=>x[0]===k)).filter(Boolean);return{emo:L.map(x=>x[1]).join('')||'🐾',names:[...L.map(x=>x[2]),...(m&&m.extra?[m.extra]:[])].join(', ')}}
+function costLinesM(o,c){const sp=mobSpecs(o.mob),n=c.n;
+ let s=`${sp.emo} *LeVa mobile Tierbetreuung:* ${sp.emo}\nVersorgung bei Ihnen zu Hause${sp.names?': '+sp.names:''}${o.pet?' ('+o.pet+')':''}\n\n`;
+ s+=`*${dm(o.from)} - ${dmy(o.to).slice(0,6)}${o.to.slice(2,4)}*\n`;
+ s+=c.pa?`(${c.L.length} Tage) x ${c.per} ${c.per>1?'Besuche':'Besuch'} täglich – Pauschalbetrag = ${eur(c.base)}\n`:`(${c.L.length} Tage) x ${c.per} ${c.per>1?'Besuche':'Besuch'} = ${c.visits} Besuche x ${eur(c.pr)} = ${eur(c.base)}\n`;
+ if(c.sun)s+=`${c.sun} x Sonn.- u. Feiertagsbesuch = ${eur(c.sur)}\n`;
+ if(c.kmc)s+=`Kilometerpauschale: ${c.visits} x ${String(c.km).replace('.',',')} km x ${eur(P.km)} = ${eur(c.kmc)}\n`;
+ if(c.fer)s+=`Ferien-Pausch. = ${eur(c.fer)}\n`;
+ if(c.en)s+=`Energie-Pausch. = ${eur(c.en)}\n`;
+ if(c.med)s+=`Medigabe: ${c.mg} x ${eur(P.medi)} = ${eur(c.med)}\n`;
+ return s}
+function costLinesX(o,c){if(o.animal==='mobil')return costLinesM(o,c);const a=o.animal,n=c.n,t=c.t||{name:'?',price:0},w=aw(a,n),hd=a==='hund'?['🐶','LeVa Hundepension Sonnenbühl']:['🐰','LeVa Kleintierpension Sonnenbühl'];
  let s=`${hd[0]} *${hd[1]}:* ${hd[0]} ${t.name}:\n`;
  s+=c.pa?'Pauschalpreis\n\n':`${eur(+t.price)}/ Tag pro ${a==='hund'?'Hund':'Tier'}${t.add!=null&&t.add!==''&&n>1?`, jedes weitere ${eur(+t.add)}/ Tag`:''}\n\n`;
  s+=`*${dm(o.from)} - ${dmy(o.to).slice(0,6)}${o.to.slice(2,4)}*\n`;
@@ -539,15 +600,22 @@ function aloneDays(o,skip){const L=days(o.from,o.to);return L.filter(d=>!BOOK.so
 function rule9(){const o=form(),L=days(o.from,o.to);if((o.animal||'katze')!=='katze'||o.type!=='gruppe'||o.count!==1||!L.length){$('#r9').hidden=true;return}const a=aloneDays(o);if(!a){$('#r9').hidden=true;return}
  $('#r9').hidden=false;$('#r9t').textContent=a===L.length?`Hinweis Regel 9: Im gewählten Zeitraum ist aktuell keine andere Katze in ${LOCN[o.loc]} angemeldet. Azra wäre allein – dann wird ein Einzelzimmer berechnet.`.replace('Azra',o.pet||'Die Katze'):`Hinweis Regel 9: An ${a} von ${L.length} Tagen ist aktuell keine andere Katze in ${LOCN[o.loc]} angemeldet.`}
 $('#r9b').onclick=()=>{F.type='einzel';setSeg('#sType','einzel');renderCalc()};
-function animalUI(){const a=F.animal,cat=a==='katze';$('#catOnly').hidden=!cat;$('#tarBox').hidden=cat;$('#lfBox').hidden=a!=='hund';$('#lCount').textContent='Anzahl '+ANI[a].p;$('#lmCats').textContent='Für wie viele '+ANI[a].p+'?';$('#fCount').setAttribute('aria-label','Andere Anzahl '+ANI[a].p);
- if(!cat){const sel=$('#fTar'),cur=sel.value,L=TAR.filter(t=>t.a===a);if(sel.dataset.a!==a||sel.options.length!==L.length){sel.innerHTML=L.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} – ${+t.price?eur(+t.price)+'/Tag':'Preis fehlt'}</option>`).join('');sel.dataset.a=a;if(L.some(t=>t.id===cur))sel.value=cur}
+function animalUI(){const a=F.animal,cat=a==='katze',mob=a==='mobil';$('#catOnly').hidden=!cat;$('#tarBox').hidden=cat||mob;$('#mobBox').hidden=!mob;$('#lHol').hidden=mob;if(mob){$('#holBox').hidden=true;renderMob()}$('#lfBox').hidden=a!=='hund';$('#lCount').textContent='Anzahl '+ANI[a].p;$('#lmCats').textContent='Für wie viele '+ANI[a].p+'?';$('#fCount').setAttribute('aria-label','Andere Anzahl '+ANI[a].p);
+ if(!cat&&!mob){const sel=$('#fTar'),cur=sel.value,L=TAR.filter(t=>t.a===a);if(sel.dataset.a!==a||sel.options.length!==L.length){sel.innerHTML=L.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} – ${+t.price?eur(+t.price)+'/Tag':'Preis fehlt'}</option>`).join('');sel.dataset.a=a;if(L.some(t=>t.id===cur))sel.value=cur}
   const t=TAR.find(x=>x.id===sel.value);$('#tarNote').textContent=t&&!+t.price?'Für diesen Tarif ist noch kein Preis hinterlegt – bitte unter Einstellungen eintragen.':'';$('#lfHint').textContent='(+'+eur(P.laeufig)+'/Tag)'}}
+$('#mSpec').innerHTML=SPEC.map(x=>`<button data-x="${x[0]}" aria-pressed="false">${x[1]} ${x[2]}</button>`).join('');
+$('#mSpec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.x;MB.species=MB.species.includes(k)?MB.species.filter(x=>x!==k):[...MB.species,k];renderCalc()});
+$('#mPer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MB.perDay=+b.dataset.x;renderCalc()});
+['#mPrice','#mKm','#mSpecX'].forEach(q=>$(q).addEventListener('input',renderCalc));
+function renderMob(){$('#mSpec').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',MB.species.includes(b.dataset.x)));setSeg('#mPer',MB.perDay);
+ if(!$('#mPrice').value&&+P.mobil&&document.activeElement!==$('#mPrice'))$('#mPrice').value=String(P.mobil).replace('.',',');
+ const n=days($('#fFrom').value,$('#fTo').value).length;$('#mobSum').textContent=n?`${n} Tage × ${MB.perDay} = ${n*MB.perDay} Besuche`+(parseFloat(($('#mKm').value||'').replace(',','.'))?` · Kilometerpauschale ${eur(P.km)}/km`:''):''}
 function renderCalc(){animalUI();renderMedi();setTimeout(rule9);$('#holBox').hidden=!$('#cHol').checked;
  autoFlags();const o=form(),c=calc(o);
  if(!c.L.length){$('#lines').innerHTML='<p class="note">Bitte Anreise und Abreise eintragen.</p>';$('#total').textContent='0 €';return}
- const W=aw(o.animal,c.n);const rows=c.pa?[[`${c.L.length} Tage × ${c.n} ${W} – Pauschalbetrag`,c.base]]:o.animal!=='katze'?[[`${c.L.length} Tage × ${eur(c.daily)}${c.n>1?' ('+c.n+' '+W+')':''}`,c.base]]:[[`${c.L.length} Tage × ${o.type==='gruppe'?(c.n>1?c.n+' Katzen × ':'')+eur(P.gruppe):eur(c.daily)}`,c.base]];
- if(c.lf)rows.push(['Läufige Hündin',c.lf]);
- if(c.sun)rows.push([`${c.sun} × Sonn-/Feiertag`,c.sur]);
+ const W=aw(o.animal,c.n);const rows=o.animal==='mobil'?[[c.pa?`${c.L.length} Tage × ${c.per} Besuch(e) – Pauschalbetrag`:`${c.visits} Besuche × ${eur(c.pr)}`,c.base]]:c.pa?[[`${c.L.length} Tage × ${c.n} ${W} – Pauschalbetrag`,c.base]]:o.animal!=='katze'?[[`${c.L.length} Tage × ${eur(c.daily)}${c.n>1?' ('+c.n+' '+W+')':''}`,c.base]]:[[`${c.L.length} Tage × ${o.type==='gruppe'?(c.n>1?c.n+' Katzen × ':'')+eur(P.gruppe):eur(c.daily)}`,c.base]];
+ if(c.lf)rows.push(['Läufige Hündin',c.lf]);if(c.kmc)rows.push([`Kilometerpauschale (${c.visits} × ${String(c.km).replace('.',',')} km)`,c.kmc]);
+ if(c.sun)rows.push([`${c.sun} × Sonn-/Feiertag${o.animal==='mobil'?'sbesuch':''}`,c.sur]);
  if(c.fer)rows.push(['Ferienpauschale',c.fer]);if(c.en)rows.push(['Energiepauschale',c.en]);if(c.med)rows.push([`Medigabe (${c.mg} × ${eur(P.medi)})`,c.med]);if(c.hol)rows.push(['Hol- und Bringservice',c.hol]);
  $('#lines').innerHTML=rows.map(r=>`<div><span>${esc(r[0])}</span><span>${eur(r[1])}</span></div>`).join('')+(c.L.filter(isSun).length?`<p class="small">Zuschlagstage: ${c.L.filter(isSun).map(d=>dm(d)+(holName(d)?' '+holName(d):'')).map(esc).join(', ')}</p>`:'');
  $('#total').textContent=eur(c.total);
@@ -597,7 +665,10 @@ function parseLocal(raw,today){
   Object.assign(out,best)}
  const W={ein:1,eine:1,einer:1,meine:1,meiner:1,unsere:0,zwei:2,beiden:2,beide:2,drei:3,vier:4,'fünf':5,sechs:6,sieben:7,acht:8,neun:9,zehn:10};
  const AN='(katzen?|kater|hunde?|hündin|rüden?|welpen?|hasen?|kaninchen|meerschweinchen|meeris|hamster|vögel|vogel|wellensittiche?|wellis|papageien?|ratten?|mäuse|maus)';let c=low.match(new RegExp('(\\d{1,2})\\s*(?:x\\s*)?'+AN+'\\b'));if(c)out.anzahl=+c[1];else{c=low.match(new RegExp('\\b(ein|eine|einen|meine|meinen|unsere|unseren|zwei|beiden|beide|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\\s+(?:[a-zäöüß]+\\s+)?'+AN));if(c)out.anzahl=W[c[1]]||(/(katzen|hunde|hasen|vögel|mäuse|ratten|papageien|wellis|wellensittiche|welpen|rüden)$/.test(c[2])?2:1)}
- if(/\b(hund|hunde|hündin|rüde|welpe|junghund|hundepension|hundezimmer)\b/.test(low)&&!/katze/.test(low))out.tierart='hund';else if(/(kaninchen|\bhasen?\b|meerschwein|meeris|hamster|vogel|vögel|wellensittich|wellis|papagei|ratte|\bmaus\b|mäuse|kleintier)/.test(low)&&!/katze/.test(low))out.tierart='kleintier';else out.tierart='katze';
+ const mobKw=/(vorbei ?kommen|vorbeischauen|nach (?:dem rechten|den tieren|der katze|den katzen) (?:zu )?schauen|füttern kommen|zum füttern|zu uns nach hause|bei uns (?:zu ?hause|zuhause|daheim)|zu hause versorg|hausbesuch|mobile? (?:versorgung|betreuung)|katzensitting|schlüssel|\benten\b|hühner)/;
+ if(mobKw.test(low)&&!/pension|bringen|abholen|unterbring/.test(low))out.tierart='mobil';
+ else if(/\b(hund|hunde|hündin|rüde|welpe|junghund|hundepension|hundezimmer)\b/.test(low)&&!/katze/.test(low))out.tierart='hund';else if(/(kaninchen|\bhasen?\b|meerschwein|meeris|hamster|vogel|vögel|wellensittich|wellis|papagei|ratte|\bmaus\b|mäuse|kleintier)/.test(low)&&!/katze/.test(low))out.tierart='kleintier';else if(/katz|kater|mieze|katzenpension/.test(low))out.tierart='katze';
+ if(out.tierart==='mobil'){out.arten=SPEC.filter(x=>new RegExp('\\b('+x[3]+')').test(low)).map(x=>x[0]);const bv=low.match(/(\d|zwei|drei|ein)\s*(?:mal|x)\s*(?:am tag|täglich|pro tag)/);if(bv)out.besuche={ein:1,zwei:2,drei:3}[bv[1]]||+bv[1];else if(/morgens und abends|früh und abends/.test(low))out.besuche=2}
  const pn=t.match(/(?:Katzen?|Kater|Hunde?|Hündin|Rüden?|Hasen?|Kaninchen|Meerschweinchen|Hamster)\s+((?:[A-ZÄÖÜ][a-zäöüß]+)(?:\s*(?:,|und|&)\s*[A-ZÄÖÜ][a-zäöüß]+)*)/);if(pn&&!/^(Pension|Pensionsplaner|Gruppenzimmer|Einzelzimmer|Pauschalbetrag|Pauschalpreis|Pauschal)$/.test(pn[1]))out.tiere=pn[1].replace(/\s*(?:und|&)\s*/g,', ');
  const L5=t.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6);let nm=null,hdr='';
  for(const l of L5){const h=l.match(/(?:^|[^\wäöüß])P\s+([A-ZÄÖÜ][^\n]{1,40})/);if(h){hdr=h[1].replace(/\s*(?:\.{2,}|…).*$/,'').replace(/[^\wäöüßÄÖÜ .-]+$/,'').trim();if(hdr){nm=[0,hdr];break}}}
@@ -618,13 +689,14 @@ function findCust(j,text){const qs=[normN(j.roh),normN(j.kunde)].filter(q=>q.len
  for(const c of KUN){const al=[normN(c.name),...(c.aliases||[])].filter(Boolean);for(const q of qs)for(const a of al){if(a===q)return c;const mn=Math.min(a.length,q.length);if(mn>=5&&(a.startsWith(q)||q.startsWith(a)))return c}}
  const low=' '+String(text||'').toLowerCase().replace(/[^a-zäöüß]+/g,' ')+' ';const hit=KUN.filter(c=>String(c.pets||'').toLowerCase().split(/[^a-zäöüß]+/).some(p=>p.length>=3&&low.includes(' '+p+' ')));
  return hit.length===1?hit[0]:null}
-function applyCust(c,j){lastRead.cust=c.id;if(c.animal&&!j.tierart){F.animal=c.animal;setSeg('#sAnimal',F.animal);animalUI()}if(c.tar&&F.animal===c.animal&&F.animal!=='katze')$('#fTar').value=c.tar;$('#fName').value=c.name||$('#fName').value;if(c.pets)$('#fPet').value=c.pets;
+function applyCust(c,j){lastRead.cust=c.id;if(c.animal&&!j.tierart){F.animal=c.animal;setSeg('#sAnimal',F.animal);animalUI()}if(c.mob&&F.animal==='mobil'){MB={species:[...(c.mob.species||[])],perDay:c.mob.perDay||1};$('#mSpecX').value=c.mob.extra||'';if(c.mob.price)$('#mPrice').value=String(c.mob.price).replace('.',',');if(c.mob.km)$('#mKm').value=String(c.mob.km).replace('.',',')}if(c.tar&&F.animal===c.animal&&F.animal!=='katze')$('#fTar').value=c.tar;$('#fName').value=c.name||$('#fName').value;if(c.pets)$('#fPet').value=c.pets;
  if(!j.anzahl&&c.count)setCount(c.count);if(!j.zimmerart&&c.type){F.type=c.type;setSeg('#sType',F.type)}if(!j.standort&&c.loc){F.loc=c.loc;setSeg('#sLoc',F.loc)}
  if(c.medi&&c.medi.on){Object.assign(M,JSON.parse(JSON.stringify(c.medi)))}if(c.hol&&c.hol.on){$('#cHol').checked=true;$('#hBetrag').value=c.hol.betrag?String(c.hol.betrag).replace('.',','):''}renderCalc()}
 function custFromForm(o){const id=lastRead.cust||(KUN.find(c=>normN(c.name)===normN(o.name))||{}).id||uid();const old=KUN.find(c=>c.id===id)||{aliases:[]};
  const al=new Set(old.aliases||[]);[normN(o.name),normN(lastRead.roh)].forEach(a=>{if(a&&a.length>=3)al.add(a)});
- return{id,name:o.name,animal:o.animal,tar:o.tar||'',aliases:[...al].slice(-12),pets:o.pet||old.pets||'',count:o.count,type:o.type,loc:o.loc,medi:o.medi&&o.medi.on?o.medi:null,hol:o.hol&&o.hol.on?o.hol:null,visits:(old.visits||0)+1,updated:Date.now()}}
+ return{id,name:o.name,animal:o.animal,tar:o.tar||'',mob:o.mob||old.mob||null,aliases:[...al].slice(-12),pets:o.pet||old.pets||'',count:o.count,type:o.type,loc:o.loc,medi:o.medi&&o.medi.on?o.medi:null,hol:o.hol&&o.hol.on?o.hol:null,visits:(old.visits||0)+1,updated:Date.now()}}
 function applyRead(j,text){
+ if(j.tierart==='mobil'){F.animal='mobil';setSeg('#sAnimal','mobil');if(Array.isArray(j.arten))MB.species=j.arten.filter(k=>SPEC.some(x=>x[0]===k));if(+j.besuche)MB.perDay=Math.min(3,Math.max(1,+j.besuche));animalUI()}
  if(j.tierart==='hund'||j.tierart==='kleintier'||j.tierart==='katze'){F.animal=j.tierart;setSeg('#sAnimal',F.animal);animalUI();if(F.animal!=='katze'){const t=pickTar(F.animal,(text||'')+' '+(j.tierdetail||''));if(t)$('#fTar').value=t.id;if(F.animal==='hund'&&/läufig/i.test(text||''))$('#cLauf').checked=true}}
  if(j.kunde)$('#fName').value=j.kunde;if(j.tiere)$('#fPet').value=j.tiere;
  if(j.zimmerart==='gruppe'||j.zimmerart==='einzel'){F.type=j.zimmerart;setSeg('#sType',F.type)}
@@ -634,6 +706,9 @@ function applyRead(j,text){
  if(j.anzahl)setCount(j.anzahl);
  ferienTouched=energieTouched=false;renderCalc();
 }
+function askAnimal(){return new Promise(res=>{const m=$('#pick'),sh=m.querySelector('.pick');sh.classList.remove('out');m.classList.add('on');
+ m.querySelectorAll('.pgrid button').forEach(b=>b.onclick=()=>{sh.classList.add('out');setTimeout(()=>{m.classList.remove('on');sh.classList.remove('out');res(b.dataset.x)},matchMedia('(prefers-reduced-motion: reduce)').matches?0:300)})})}
+async function ensureAnimal(j,kc){if(j.tierart||(kc&&kc.animal))return;const a=await askAnimal();F.animal=a;setSeg('#sAnimal',a);ferienTouched=energieTouched=false;renderCalc();const c=$('#fName').closest('.card');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');c.scrollIntoView({behavior:'smooth',block:'start'})}
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function prepImg(blob){
  const bmp=await createImageBitmap(blob);const sc=bmp.width<1100?1.6:1;const W=Math.round(bmp.width*sc),H=Math.round(bmp.height*sc);
@@ -659,7 +734,7 @@ $('#readBtn').addEventListener('click',async()=>{
  if(!sample){
   try{let text=txt;
    if(imgBlob){if(!window.LVSA&&!txt)throw{code:'noimg'};if(window.LVSA)text=(await ocr(imgBlob))+'\n'+txt}
-   const j=parseLocal(text,TODAY);applyRead(j,text);lastRead={roh:j.roh||j.kunde||'',cust:null};const kc=findCust(j,text);if(kc)applyCust(kc,j);
+   const j=parseLocal(text,TODAY);applyRead(j,text);lastRead={roh:j.roh||j.kunde||'',cust:null};const kc=findCust(j,text);if(kc)applyCust(kc,j);await ensureAnimal(j,kc);
    const miss=[!j.kunde&&!kc&&'Kunde',!j.von&&'Datum',!j.anzahl&&!kc&&'Anzahl'].filter(Boolean);
    $('#readMsg').textContent=(kc?'Bekannter Kunde: '+kc.name+(kc.pets?' ('+kc.pets+')':'')+' – Angaben vom letzten Mal übernommen. ':'')+(miss.length?'Bitte ergänzen: '+miss.join(', ')+'.':'Bitte kurz prüfen.');
   }catch(e){$('#readMsg').textContent=e.code==='noimg'?'Automatisches Lesen von Bildern ist hier nicht verfügbar – bitte den Text einfügen.':'Konnte den Screenshot nicht lesen (Internet nötig beim ersten Mal) – bitte Angaben von Hand eintragen.'}
@@ -668,14 +743,14 @@ $('#readBtn').addEventListener('click',async()=>{
 Es kann eine Kundenanfrage sein ODER eine früher verschickte Kostenaufstellung der Pension (erkennbar an 'LeVa Katzenpension', 'Gruppenzimmer/Einzelzimmer', Zeitraum wie '*8.12. - 12.12.26*', 'Katzen'). Nimm dann diese Angaben; gibt der Kunde im Chat danach neue Daten an, haben die neuen Vorrang.
 WICHTIG: Lies nur die Nachrichten des Kunden (weiße bzw. graue Sprechblasen links). Grüne Sprechblasen rechts sind Antworten der Pension – ignorieren. Ist der Name im Chat-Kopf abgeschnitten ('…'), gib den sichtbaren Teil ohne '…' zurück. Ändert der Kunde in einer späteren Nachricht das Datum (z. B. 'dann bis zum 14.12.'), gilt das neue Datum.
 Nimm immer die NEUESTE Anfrage. Antworte NUR mit JSON ohne Erklärung:
-{"kunde":"Name des Kunden wie im Chat-Kopf oder in der Unterschrift, z.B. 'Familie Afandi' (ein vorangestelltes einzelnes 'P ' weglassen)","tiere":"Namen der Tiere, kommagetrennt, oder leer","tierart":"katze|hund|kleintier","tierdetail":"genaue Tierart/Rasse/Hinweise, z.B. Kaninchen, Meerschweinchen, Welpe, Hündin, läufig, Außenhaltung","anzahl":Zahl der Tiere,"von":"YYYY-MM-DD","bis":"YYYY-MM-DD","zimmerart":"gruppe|einzel|","standort":"undingen|dottingen|","pauschal":Pauschalbetrag in Euro oder 0}
+{"kunde":"Name des Kunden wie im Chat-Kopf oder in der Unterschrift, z.B. 'Familie Afandi' (ein vorangestelltes einzelnes 'P ' weglassen)","tiere":"Namen der Tiere, kommagetrennt, oder leer","tierart":"katze|hund|kleintier|mobil|unbekannt (mobil = Versorgung beim Kunden zu Hause, z. B. füttern kommen; unbekannt, wenn nicht erkennbar)","arten":["katze|hund|kaninchen|meerschwein|ente|huhn|vogel|fisch"],"besuche":Besuche pro Tag oder 0,"tierdetail":"genaue Tierart/Rasse/Hinweise, z.B. Kaninchen, Meerschweinchen, Welpe, Hündin, läufig, Außenhaltung","anzahl":Zahl der Tiere,"von":"YYYY-MM-DD","bis":"YYYY-MM-DD","zimmerart":"gruppe|einzel|","standort":"undingen|dottingen|","pauschal":Pauschalbetrag in Euro oder 0}
 (Standort: 'Sonnenbühl' oder 'Undingen' = undingen, 'Dottingen'/'Münsingen' = dottingen.)
 Fehlt das Jahr, nimm das nächste Vorkommen ab heute. Unbekanntes als leeren String bzw. anzahl 1.`+(txt?`\n\nText der Anfrage:\n${txt}`:'');
  try{
   let opts={modelTier:'default'};
   if(imgBlob){const lim=await sample.limits().catch(()=>null);if(lim&&lim.images)opts.images=[imgBlob];else if(!txt)throw{code:'noimg'}}
   const r=await sample(prompt,opts);const m=(r.text||'').match(/\{[\s\S]*\}/);if(!m)throw{code:'parse'};
-  const j=JSON.parse(m[0]);applyRead(j,(j.tierdetail||'')+' '+txt);lastRead={roh:j.kunde||'',cust:null};const kc=findCust(j,(j.tiere||'')+' '+txt);if(kc)applyCust(kc,j);
+  const j=JSON.parse(m[0]);applyRead(j,(j.tierdetail||'')+' '+txt);if(j.tierart==='unbekannt')j.tierart='';lastRead={roh:j.kunde||'',cust:null};const kc=findCust(j,(j.tiere||'')+' '+txt);if(kc)applyCust(kc,j);await ensureAnimal(j,kc);
   $('#readMsg').textContent=(kc?'Bekannter Kunde: '+kc.name+(kc.pets?' ('+kc.pets+')':'')+' – Angaben vom letzten Mal übernommen. ':'')+'Ausgelesen – bitte kurz prüfen.';
  }catch(e){if(txt){applyRead(parseLocal(txt,TODAY));$('#readMsg').textContent='Ohne KI ausgelesen – bitte genau prüfen.'}else $('#readMsg').textContent=e.code==='noimg'?'Bilder kann ich hier nicht lesen – bitte den Text einfügen.':e.code==='not_granted'?'Auslesen wurde nicht erlaubt – Angaben bitte von Hand eintragen.':e.code==='rate_limited'?'Gerade zu viele Anfragen – bitte gleich nochmal.':'Konnte die Anfrage nicht sicher lesen – bitte Angaben von Hand prüfen.'}
  $('#readBtn').disabled=false;
@@ -704,11 +779,11 @@ $('#mkBtn').addEventListener('click',()=>{
  toast(wasEdit?'Neu berechnet & kopiert':'Kopiert & Anfrage angelegt');
 });
 function setEditUI(){const r=editId&&REQ.find(x=>x.id===editId);$('#editBan').style.display=editId?'flex':'none';$('#editTxt').textContent=r?'Du bearbeitest die Anfrage von '+r.name+'.':'';$('#mkBtn').textContent=editId?'Änderungen speichern, neu berechnen & kopieren':'Kostenaufstellung erstellen & kopieren'}
-function clearForm(){lastRead={roh:'',cust:null};$('#cLauf').checked=false;$('#cHol').checked=false;$('#hBetrag').value='';Object.assign(M,{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});['#fName','#fPet','#fFrom','#fTo','#paste'].forEach(s=>$(s).value='');Object.assign(F,{animal:'katze',count:1,type:'gruppe',loc:'undingen'});setSeg('#sAnimal','katze');setCount(1);$('#fPausch').value='';setSeg('#sType','gruppe');setSeg('#sLoc','undingen');
+function clearForm(){lastRead={roh:'',cust:null};MB={species:[],perDay:1};['#mSpecX','#mPrice','#mKm'].forEach(q=>$(q).value='');$('#cLauf').checked=false;$('#cHol').checked=false;$('#hBetrag').value='';Object.assign(M,{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});['#fName','#fPet','#fFrom','#fTo','#paste'].forEach(s=>$(s).value='');Object.assign(F,{animal:'katze',count:1,type:'gruppe',loc:'undingen'});setSeg('#sAnimal','katze');setCount(1);$('#fPausch').value='';setSeg('#sType','gruppe');setSeg('#sLoc','undingen');
  imgBlob=null;$('#file').value='';$('#drop').classList.remove('has');$('#dropTxt').textContent='WhatsApp-Screenshot hier antippen oder hineinziehen';$('#readMsg').textContent='';ferienTouched=energieTouched=false;editId=null;setEditUI();renderCalc()}
 function editReq(id){const r=REQ.find(x=>x.id===id);if(!r)return;clearForm();editId=id;
  $('#fName').value=r.name||'';$('#fPet').value=r.pet||'';$('#fFrom').value=r.from;$('#fTo').value=r.to;
- Object.assign(F,{animal:r.animal||'katze',count:r.count||1,type:r.type||'gruppe',loc:r.loc||'undingen'});setSeg('#sAnimal',F.animal);animalUI();if(r.tar)$('#fTar').value=r.tar;$('#cLauf').checked=!!r.lauf;setCount(F.count);$('#fPausch').value=r.pauschal?String(r.pauschal).replace('.',','):'';setSeg('#sType',F.type);setSeg('#sLoc',F.loc);
+ Object.assign(F,{animal:r.animal||'katze',count:r.count||1,type:r.type||'gruppe',loc:r.loc||'undingen'});setSeg('#sAnimal',F.animal);if(r.mob){MB={species:[...(r.mob.species||[])],perDay:r.mob.perDay||1};$('#mSpecX').value=r.mob.extra||'';$('#mPrice').value=r.mob.price?String(r.mob.price).replace('.',','):'';$('#mKm').value=r.mob.km?String(r.mob.km).replace('.',','):''}animalUI();if(r.tar)$('#fTar').value=r.tar;$('#cLauf').checked=!!r.lauf;setCount(F.count);$('#fPausch').value=r.pauschal?String(r.pauschal).replace('.',','):'';setSeg('#sType',F.type);setSeg('#sLoc',F.loc);
  ferienTouched=!!r.fT;energieTouched=!!r.eT;if(r.medi)Object.assign(M,JSON.parse(JSON.stringify(r.medi)));if(r.hol){$('#cHol').checked=!!r.hol.on;$('#hBetrag').value=r.hol.betrag?String(r.hol.betrag).replace('.',','):''}$('#cFerien').checked=!!r.ferien;$('#cEnergie').checked=!!r.energie;
  setEditUI();renderCalc();show('anfrage');window.scrollTo(0,0)}
 $('#editCancel').onclick=()=>{clearForm();show('aufgaben')};
@@ -726,10 +801,10 @@ const EXP=21*864e5;const expDate=r=>new Date((+r.created||Date.now())+EXP);
 let cleaned=false;function cleanup(){if(cleaned)return;cleaned=true;const old=REQ.filter(r=>r.created&&Date.now()-r.created>EXP);old.forEach(r=>del('requests',r.id))}
 function renderTasks(){
  const L=REQ.filter(r=>!(r.created&&Date.now()-r.created>EXP)).sort((a,b)=>(+b.created||0)-(+a.created||0));
- const G=[['katze','Katzen','d-blau'],['hund','Hunde','u-hund'],['kleintier','Kleintiere','u-klein']];
+ const G=[['katze','Katzen','d-blau'],['hund','Hunde','u-hund'],['kleintier','Kleintiere','u-klein'],['mobil','Mobile Einsätze','m-mobil']];
  const left=r=>Math.max(0,Math.ceil((expDate(r)-Date.now())/864e5));
  const card=(r,gc)=>`<div class="card task" style="border:2px solid ${gc};border-left-width:10px"><div class="note-it${left(r)<=5?' late':''}" aria-label="Erstellt am ${new Date(+r.created||Date.now()).toLocaleDateString('de-DE')}"><small>Erstellt</small><b>${new Date(+r.created||Date.now()).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}</b><small>noch ${left(r)} ${left(r)===1?'Tag':'Tage'}</small></div>${r.id===lastId?'<p class="small" style="margin:0 0 6px;color:var(--acc);font-weight:700">Gerade erstellt und kopiert</p>':''}<h3>${esc(r.name)}</h3>
- <div class="small" style="margin-top:2px;padding-right:96px">Ohne Bestätigung gelöscht am ${expDate(r).toLocaleDateString('de-DE')}</div><div class="meta">${esc(dmy(r.from))} – ${esc(dmy(r.to))} · ${r.days} Tage<br>${r.count} ${aw(r.animal,r.count)}${r.pet?' ('+esc(r.pet)+')':''} · ${(r.animal||'katze')==='katze'?(r.type==='gruppe'?'Gruppenzimmer':'Einzelzimmer')+' · '+esc(LOCN[r.loc]||''):esc((TAR.find(t=>t.id===r.tar)||{name:''}).name)}</div>
+ <div class="small" style="margin-top:2px;padding-right:96px">Ohne Bestätigung gelöscht am ${expDate(r).toLocaleDateString('de-DE')}</div><div class="meta">${esc(dmy(r.from))} – ${esc(dmy(r.to))} · ${r.days} Tage<br>${r.count} ${aw(r.animal,r.count)}${r.pet?' ('+esc(r.pet)+')':''} · ${(r.animal||'katze')==='katze'?(r.type==='gruppe'?'Gruppenzimmer':'Einzelzimmer')+' · '+esc(LOCN[r.loc]||''):r.animal==='mobil'?'Mobil · '+esc(mobSpecs(r.mob).names||'')+' · '+((r.mob&&r.mob.perDay)||1)+'× täglich':esc((TAR.find(t=>t.id===r.tar)||{name:''}).name)}</div>
  <div class="total" style="margin-top:0"><span>Angebot</span><b style="font-size:30px">${eur(+r.total||0)}</b></div>
  <div class="acts"><button class="btn" data-ok="${esc(r.id)}">Bestätigen</button><button class="btn bad" data-no="${esc(r.id)}">Absagen</button><button class="btn sec" data-ed="${esc(r.id)}">Bearbeiten</button><button class="btn sec" data-cp="${esc(r.id)}">Text kopieren</button></div><details class="wad"><summary>WhatsApp-Text lesen</summary><pre class="wa" style="max-height:none">${esc(r.text)}</pre></details></div>`;
  $('#tasks').innerHTML=L.length?G.map(([k,t,rid])=>{const g=L.filter(r=>(r.animal||'katze')===k);if(!g.length)return'';const gc=room(rid).c;return`<h3 class="grp" style="--c:${gc}"><i></i>${t} <span class="small">${g.length} ${g.length>1?'Anfragen':'Anfrage'}</span></h3><div class="tasks">${g.map(r=>card(r,gc)).join('')}</div>`}).join(''):'<div class="card empty">Keine offenen Anfragen. Neue Anfragen entstehen, sobald du eine Kostenaufstellung erstellst.</div>';
@@ -757,17 +832,17 @@ function confirmFlow(id){const r0=REQ.find(x=>x.id===id);if(!r0)return;const r=J
   if(cur&&cur.ck.lv==='bad')al+=`<label class="chk"><input type="checkbox" id="over" ${st.over?'checked':''}> ${cur.ck.ex?'Ja, trotzdem in das belegte Einzelzimmer eintragen':'Überbelegung bewusst eintragen'}</label>`;
   const al9=aloneDays(r),nd=days(r.from,r.to).length;
   if((r.animal||'katze')==='katze'&&st.type==='gruppe'&&r.count===1&&al9)al+=`<div class="alert r9">${al9===nd?'Im ganzen Zeitraum ist aktuell keine andere Katze':'An '+al9+' von '+nd+' Tagen ist aktuell keine andere Katze'} in ${LOCN[r.loc]} angemeldet. ${r.type==='einzel'?' Der Preis ist bereits als Einzelzimmer berechnet.':' Laut Regel 9 wird dann ein Einzelzimmer berechnet.'}${r.type==='gruppe'?'<br><button class="btn sec" id="cnvE" style="margin-top:8px">Auf Einzelzimmer umrechnen &amp; Text kopieren</button>':''}</div>`;
-  const grp=loc=>!list.some(x=>x.rm.loc===loc)?'':`<h3 style="font-size:18px;margin-top:14px">${LOCN[loc]}</h3><div class="rooms">`+list.filter(x=>x.rm.loc===loc).map(x=>`<button class="room" style="--c:${x.rm.c}" data-room="${x.rm.id}" aria-pressed="${x.rm.id===st.room}"${x.ck.lv==='lock'?' disabled':''}><i></i><span><b>${esc(x.rm.name)}</b>${x.rm.id===best?'<span class="tag">Vorschlag</span>':''}<br><span class="small">${x.rm.nocap?'Belegung entscheidet ihr selbst':'Platz für '+x.rm.soft+'–'+x.rm.max}${x.rm.single?' · auch Einzelzimmer':''}</span></span><span class="st ${x.ck.lv}">${esc(x.ck.t)}</span></button>`).join('')+'</div>';
+  const grp=loc=>!list.some(x=>x.rm.loc===loc)?'':`<h3 style="font-size:18px;margin-top:14px">${LOCN[loc]}</h3><div class="rooms">`+list.filter(x=>x.rm.loc===loc).map(x=>`<button class="room" style="--c:${x.rm.c}" data-room="${x.rm.id}" aria-pressed="${x.rm.id===st.room}"${x.ck.lv==='lock'?' disabled':''}><i></i><span><b>${esc(x.rm.name)}</b>${x.rm.id===best?'<span class="tag">Vorschlag</span>':''}<br><span class="small">${x.rm.loc==='mobil'?'Einsatz beim Kunden zu Hause':x.rm.nocap?'Belegung entscheidet ihr selbst':'Platz für '+x.rm.soft+'–'+x.rm.max}${x.rm.single?' · auch Einzelzimmer':''}</span></span><span class="st ${x.ck.lv}">${esc(x.ck.t)}</span></button>`).join('')+'</div>';
   openSheet(`<h2 style="font-size:24px">Buchung bestätigen</h2><p class="note">${esc(r.name)} · ${esc(dmy(r.from))} – ${esc(dmy(r.to))} · ${r.count} ${aw(ani,r.count)}</p>
   <label${ani!=='katze'?' hidden':''}>Zimmerart</label><div class="seg" id="cType"${ani!=='katze'?' hidden':''}><button data-x="gruppe" aria-pressed="${st.type==='gruppe'}">Gruppenzimmer</button><button data-x="einzel" aria-pressed="${st.type==='einzel'}">Einzelzimmer</button></div>
-  <label>Zimmer</label>${grp('dottingen')}${grp('undingen')}${al}
+  <label>Zimmer</label>${grp('dottingen')}${grp('undingen')}${grp('mobil')}${al}
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn sec" data-close style="flex:1">Abbrechen</button><button class="btn" id="doBook" style="flex:2">In Kalender eintragen</button></div>`);
   if($('#cnvE'))$('#cnvE').onclick=async()=>{const o={...r,type:'einzel'},c=calc(o),text=waText(o,c);copy(text);Object.assign(r,{type:'einzel',total:c.total,text});await put('requests',{...r});toast('Auf Einzelzimmer umgerechnet & kopiert');draw()};
   $('#cType').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.type=b.dataset.x;st.room=null;st.over=false;draw()};
   $('#sheet').querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{st.room=b.dataset.room;st.over=false;draw()});
   if($('#over'))$('#over').onchange=e=>{st.over=e.target.checked};
   $('#doBook').onclick=async()=>{const c=list.find(x=>x.rm.id===st.room);if(!c||c.ck.lv==='lock'){toast('Bitte ein freies Zimmer wählen');return}if(c.ck.lv==='bad'&&!st.over){toast(c.ck.ex?'Achtung, Einzelzimmer belegt – bitte erst bestätigen':'Überbelegung bitte bestätigen');return}
-   const bk={id:r.id,name:r.name,pet:r.pet||'',count:r.count,from:r.from,to:r.to,room:st.room,type:st.type,total:r.total,text:r.text,created:Date.now(),loc:r.loc,animal:ani,tar:r.tar||'',lauf:!!r.lauf,medi:r.medi||null,hol:r.hol||null,ferien:!!r.ferien,energie:!!r.energie,pauschal:r.pauschal||0,fT:!!r.fT,eT:!!r.eT};
+   const bk={id:r.id,name:r.name,pet:r.pet||'',count:r.count,from:r.from,to:r.to,room:st.room,type:st.type,total:r.total,text:r.text,created:Date.now(),loc:r.loc,animal:ani,mob:r.mob||null,tar:r.tar||'',lauf:!!r.lauf,medi:r.medi||null,hol:r.hol||null,ferien:!!r.ferien,energie:!!r.energie,pauschal:r.pauschal||0,fT:!!r.fT,eT:!!r.eT};
    closeSheet();await put('bookings',bk);await del('requests',r.id);toast('Eingetragen: '+room(st.room).name);cal=pd(r.from);cal.setDate(1);renderAll();show('kalender')};
  };draw()}
 
@@ -785,8 +860,8 @@ function renderCal(){
  const first=new Date(cal),off=(first.getDay()+6)%7,start=add(first,-off);
  let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="dow">${d}</div>`).join('');
  for(let i=0;i<42;i++){const d=add(start,i),s=ds(d);if(i>=35&&d.getMonth()!==cal.getMonth())break;
-  const bs=BOOK.filter(b=>s>=b.from&&s<=b.to).sort((a,b)=>a.room<b.room?-1:1);const tot=bs.reduce((a,b)=>a+b.count,0);const ta={katze:0,hund:0,kleintier:0};bs.forEach(b=>ta[b.animal||'katze']+=b.count);const pc={katze:'var(--acc)',hund:room('u-hund').c,kleintier:room('u-klein').c};const hn=holName(s);
-  h+=`<button class="day${d.getMonth()!==cal.getMonth()?' out':''}${s===TODAY?' today':''}${isSun(s)?' sun':''}" data-d="${s}" aria-label="${d.getDate()}. ${MON[d.getMonth()]}${['katze','hund','kleintier'].filter(a=>ta[a]).map(a=>', '+ta[a]+' '+aw(a,ta[a])).join('')}"><span class="dn">${d.getDate()}</span>${hn?`<span class="hol">${esc(hn)}</span>`:''}<span class="bars">${bs.slice(0,3).map(b=>`<span class="chip" style="--c:${room(b.room).c}">${esc(b.name.replace(/^Familie /,''))} · ${b.count}</span>`).join('')}</span>${bs.length>3?`<span class="more">+${bs.length-3}</span>`:''}${tot?`<span class="cnts">${['katze','hund','kleintier'].filter(a=>ta[a]).map(a=>`<span class="cnt" style="--pc:${pc[a]}">${ta[a]}<span class="s"> ${ANI[a].ab}</span><span class="l"> ${aw(a,ta[a])}</span></span>`).join('')}</span>`:''}</button>`}
+  const bs=BOOK.filter(b=>s>=b.from&&s<=b.to).sort((a,b)=>a.room<b.room?-1:1);const tot=bs.reduce((a,b)=>a+b.count,0);const ta={katze:0,hund:0,kleintier:0,mobil:0};bs.forEach(b=>ta[b.animal||'katze']+=(b.animal==='mobil'?1:b.count));const pc={katze:'var(--acc)',hund:room('u-hund').c,kleintier:room('u-klein').c,mobil:room('m-mobil').c};const CW={mobil:['Einsatz','Einsätze']};const cw=(a,n)=>CW[a]?CW[a][n>1?1:0]:aw(a,n);const hn=holName(s);
+  h+=`<button class="day${d.getMonth()!==cal.getMonth()?' out':''}${s===TODAY?' today':''}${isSun(s)?' sun':''}" data-d="${s}" aria-label="${d.getDate()}. ${MON[d.getMonth()]}${['katze','hund','kleintier','mobil'].filter(a=>ta[a]).map(a=>', '+ta[a]+' '+cw(a,ta[a])).join('')}"><span class="dn">${d.getDate()}</span>${hn?`<span class="hol">${esc(hn)}</span>`:''}<span class="bars">${bs.slice(0,3).map(b=>`<span class="chip" style="--c:${room(b.room).c}">${esc(b.name.replace(/^Familie /,''))} · ${b.count}</span>`).join('')}</span>${bs.length>3?`<span class="more">+${bs.length-3}</span>`:''}${tot?`<span class="cnts">${['katze','hund','kleintier','mobil'].filter(a=>ta[a]).map(a=>`<span class="cnt" style="--pc:${pc[a]}">${ta[a]}<span class="s"> ${ANI[a].ab}</span><span class="l"> ${cw(a,ta[a])}</span></span>`).join('')}</span>`:''}</button>`}
  $('#cal').innerHTML=h;
  $('#legend').innerHTML=ROOMS.map(r=>`<span style="--c:${r.c}"><i></i>${esc(r.name)} (${LOCN[r.loc]})</span>`).join('');
 }
@@ -842,20 +917,22 @@ function renderOcc(){const L=[];for(let i=0;i<21;i++)L.push(ds(add(wk,i)));
  $('#wTitle').textContent=dmy(L[0])+' – '+dmy(L[20]);
  const CG='<colgroup><col style="width:32px"><col style="width:150px">'+L.map(()=>'<col>').join('')+'</colgroup>';
  let h='<table>'+CG+'<tr><th class="oh" colspan="2" style="border-bottom:0">Zimmer</th>'+L.map(d=>`<th style="border-bottom:0;${isSun(d)?'color:var(--bad)':''}">${['So','Mo','Di','Mi','Do','Fr','Sa'][pd(d).getDay()]}<br>${pd(d).getDate()}.</th>`).join('')+'</tr></table>';
- const SEC=[['Katzen Dottingen',r=>roomAni(r)==='katze'&&r.loc==='dottingen'],['Katzen Undingen',r=>roomAni(r)==='katze'&&r.loc==='undingen'],['Hunde',r=>roomAni(r)==='hund'],['Kleintiere',r=>roomAni(r)==='kleintier']];
- for(const[title,f]of SEC){const RS=ROOMS.filter(f);if(!RS.length)continue;h+='<table>'+CG;
+ const SEC=[['Katzen Dottingen',r=>roomAni(r)==='katze'&&r.loc==='dottingen'],['Katzen Undingen',r=>roomAni(r)==='katze'&&r.loc==='undingen'],['Hunde',r=>roomAni(r)==='hund'],['Kleintiere',r=>roomAni(r)==='kleintier'],['Mobile Einsätze',r=>roomAni(r)==='mobil']];
+ for(const[title,f]of SEC){const RS=ROOMS.filter(f);if(!RS.length)continue;h+=(title==='Mobile Einsätze'?'<table class="omob">':'<table>')+CG;
  const ROWS=[];for(const r of RS){
   if(roomAni(r)==='kleintier'){const bs=BOOK.filter(b=>b.room===r.id&&b.to>=L[0]&&b.from<=L[L.length-1]);const tars=[...new Set(bs.map(b=>b.tar||''))];
    if(tars.length){tars.sort((a,b)=>String((TAR.find(t=>t.id===a)||{}).name||'').localeCompare(String((TAR.find(t=>t.id===b)||{}).name||''),'de'));
     for(const tid of tars){const t=TAR.find(x=>x.id===tid);ROWS.push({r,name:t?t.name:'Kleintiere',sub:r.name,cnt:d=>({n:bs.filter(b=>(b.tar||'')===tid&&d>=b.from&&d<=b.to).reduce((a,b)=>a+(+b.count||0),0),ex:false})})}continue}}
+  if(roomAni(r)==='mobil'){const bs=BOOK.filter(b=>b.room===r.id&&b.to>=L[0]&&b.from<=L[L.length-1]).sort((a,b)=>a.from<b.from?-1:1);
+   if(bs.length){for(const b of bs){const per=(b.mob&&b.mob.perDay)||1;ROWS.push({r,name:String(b.name||'').replace(/^Familie /,''),sub:(mobSpecs(b.mob).names||'Mobile Versorgung')+' · '+per+'× tägl.',lbl:per+'×',cnt:d=>({n:d>=b.from&&d<=b.to?1:0,ex:false})})}}else ROWS.push({r,name:'Keine Einsätze',sub:'im angezeigten Zeitraum',cnt:()=>({n:0})});continue}
   ROWS.push({r,name:r.name,sub:r.nocap?'ohne Höchstzahl':r.soft+'–'+r.max+' Plätze',cnt:d=>occ(r.id,d)})}
- ROWS.forEach((w,ri)=>{const r=w.r;h+=`<tr>${ri===0?`<td class="ogrp" rowspan="${ROWS.length}"><span>${esc(title)}</span></td>`:''}<td class="rc"><span class="rn" style="--c:${r.c}"><i></i><span><b>${esc(w.name)}</b><br><span class="small">${esc(w.sub)}</span></span></span></td>`+L.map(d=>{const x=w.cnt(d);const lv=!x.n?'':r.nocap?'lv1':x.ex||x.n>r.max?'lv3':x.n>r.soft?'lv2':'lv1';return`<td class="c ${lv}">${x.n||''}${x.ex?'<sup>E</sup>':''}</td>`}).join('')+'</tr>'});h+='</table>'
+ ROWS.forEach((w,ri)=>{const r=w.r;h+=`<tr>${ri===0?`<td class="ogrp" rowspan="${ROWS.length}"><span>${esc(title)}</span></td>`:''}<td class="rc"><span class="rn" style="--c:${r.c}"><i></i><span><b>${esc(w.name)}</b><br><span class="small">${esc(w.sub)}</span></span></span></td>`+L.map(d=>{const x=w.cnt(d);const lv=!x.n?'':r.nocap?'lv1':x.ex||x.n>r.max?'lv3':x.n>r.soft?'lv2':'lv1';return`<td class="c ${lv}">${x.n?(w.lbl||x.n):''}${x.ex?'<sup>E</sup>':''}</td>`}).join('')+'</tr>'});h+='</table>'
  }
  $('#occ').innerHTML=h}
 $('#wPrev').onclick=()=>{wk=add(wk,-7);renderOcc()};$('#wNext').onclick=()=>{wk=add(wk,7);renderOcc()};
 
 // ---- Preise ----
-const PG={prices:['gruppe','einzel','weitere','ferien','energie'],pricesAll:['zuschlag','medi']};
+const PG={prices:['gruppe','einzel','weitere','ferien','energie'],pricesMobil:['mobil','km'],pricesAll:['zuschlag','medi']};
 function renderPrices(){for(const id in PG)$('#'+id).innerHTML=PG[id].map(k=>`<div><label for="p-${k}">${PL[k]}</label><input type="number" step="0.5" min="0" id="p-${k}" value="${+P[k]}"></div>`).join('')}
 async function savePrices(){for(const k in PL){const el=document.getElementById('p-'+k);if(!el)continue;const v=parseFloat(el.value);if(!isNaN(v))P[k]=v}readTarEd();lsSave();
  if(db){try{await db.doc('settings/prices').set({...P});await db.doc('settings/tarife').set({list:[...TAR,...TAR0.filter(t=>!TAR.some(x=>x.id===t.id)).map(t=>({id:t.id,del:true}))]})}catch(e){toast('Speichern fehlgeschlagen');return}}
@@ -863,7 +940,7 @@ async function savePrices(){for(const k in PL){const el=document.getElementById(
 document.querySelectorAll('.psave').forEach(b=>b.onclick=savePrices);
 
 // ---- Zimmer bearbeiten ----
-function renderRoomEd(){$('#roomEd').innerHTML=ROOMS.map((r,i)=>`<div class="re">${i===0||ROOMS[i-1].loc!==r.loc||!!ROOMS[i-1].nocap!==!!r.nocap||(r.nocap&&roomAni(ROOMS[i-1])!==roomAni(r))?`<span class="loc">${r.nocap?ANI[roomAni(r)].p+' · '+LOCN[r.loc]:LOCN[r.loc]}</span>`:''}<div><label for="rc-${i}">Farbe</label><input type="color" id="rc-${i}" value="${esc(r.c)}"></div><div><label for="rn-${i}">Name</label><input id="rn-${i}" value="${esc(r.name)}"></div>${r.nocap?'<p class="small" style="grid-column:3/-1;margin:0 0 12px">ohne Höchstzahl</p>':`<div><label for="rs-${i}">ab</label><input type="number" min="1" id="rs-${i}" value="${+r.soft}"></div><div><label for="rm-${i}">max.</label><input type="number" min="1" id="rm-${i}" value="${+r.max}"></div><label class="chk" style="grid-column:2/-1;margin:0"><input type="checkbox" id="rx-${i}" ${r.single?'checked':''}> auch als Einzelzimmer nutzbar</label>`}</div>`).join('')}
+function renderRoomEd(){$('#roomEd').innerHTML=ROOMS.map((r,i)=>`<div class="re">${i===0||ROOMS[i-1].loc!==r.loc||!!ROOMS[i-1].nocap!==!!r.nocap||(r.nocap&&roomAni(ROOMS[i-1])!==roomAni(r))?`<span class="loc">${r.nocap?({hund:'Hunde',kleintier:'Kleintiere',mobil:'Mobile Versorgung'}[roomAni(r)])+(r.loc==='mobil'?'':' · '+LOCN[r.loc]):LOCN[r.loc]}</span>`:''}<div><label for="rc-${i}">Farbe</label><input type="color" id="rc-${i}" value="${esc(r.c)}"></div><div><label for="rn-${i}">Name</label><input id="rn-${i}" value="${esc(r.name)}"></div>${r.nocap?'<p class="small" style="grid-column:3/-1;margin:0 0 12px">ohne Höchstzahl</p>':`<div><label for="rs-${i}">ab</label><input type="number" min="1" id="rs-${i}" value="${+r.soft}"></div><div><label for="rm-${i}">max.</label><input type="number" min="1" id="rm-${i}" value="${+r.max}"></div><label class="chk" style="grid-column:2/-1;margin:0"><input type="checkbox" id="rx-${i}" ${r.single?'checked':''}> auch als Einzelzimmer nutzbar</label>`}</div>`).join('')}
 $('#saveR').onclick=async()=>{const next=ROOMS.map((r,i)=>{if(r.nocap)return{...r,c:/^#[0-9a-f]{6}$/i.test($('#rc-'+i).value)?$('#rc-'+i).value:r.c,name:$('#rn-'+i).value.trim()||r.name};const soft=Math.max(1,parseInt($('#rs-'+i).value)||r.soft),max=Math.max(soft,parseInt($('#rm-'+i).value)||r.max);return{...r,c:/^#[0-9a-f]{6}$/i.test($('#rc-'+i).value)?$('#rc-'+i).value:r.c,name:$('#rn-'+i).value.trim()||r.name,soft,max,single:$('#rx-'+i).checked}});
  ROOMS=next;if(db){try{await db.doc('settings/rooms').set({list:ROOMS})}catch(e){toast('Speichern fehlgeschlagen');return}}else lsSave();renderRoomEd();renderAll();gcSync();toast('Zimmer gespeichert')};
 function applyRooms(list){if(!Array.isArray(list))return;ROOMS=ROOMS.map(r=>{const x=list.find(y=>y&&y.id===r.id);return x?{...r,name:String(x.name||r.name),c:/^#[0-9a-f]{6}$/i.test(x.c)&&!(x.id==='u-gruppe'&&['#2f8f8a','#e8729a'].includes(x.c.toLowerCase()))?x.c:r.c,soft:+x.soft||r.soft,max:+x.max||r.max,single:typeof x.single==='boolean'?x.single:!!r.single}:r})}
@@ -878,7 +955,7 @@ function gcSlots(){const L=[...BOOK].sort((a,b)=>a.from<b.from?-1:a.from>b.from?
  for(const b of L){const used=new Set(act.filter(x=>x.to>=b.from).map(x=>slot[x.id]));let k=0;while(used.has(k))k++;slot[b.id]=k;act.push(b)}return slot}
 function gcPayload(){const SL=gcSlots();return BOOK.map(b=>{const r=room(b.room);const n=b.count||1;const lines=[`${dmy(b.from)} – ${dmy(b.to)}`,`${n} ${aw(b.animal,n)}${b.pet?' ('+b.pet+')':''}`,`${r.name} (${LOCN[r.loc]||''})${(b.animal||'katze')==='katze'?' · '+(b.type==='einzel'?'Einzelzimmer':'Gruppenzimmer'):''}`,`Preis: ${eur(+b.total||0)}`+(b.offen>0?` · noch offen: ${eur(b.offen)}`:'')];
  if(b.medi&&b.medi.on)lines.push('Medigabe: ja');if(b.hol&&b.hol.on)lines.push('Hol- und Bringservice');
- return{id:b.id,from:b.from,to:b.to,title:`${String(b.name||'').replace(/^Familie /,'')} · ${n} ${aw(b.animal,n)} · ${r.name}`,desc:lines.join('\n'),color:gColor(r.c),hour:8+(SL[b.id]%12)}})}
+ return{id:b.id,from:b.from,to:b.to,title:b.animal==='mobil'?`${String(b.name||'').replace(/^Familie /,'')} · Mobile Versorgung · ${((b.mob&&b.mob.perDay)||1)}× tägl.`:`${String(b.name||'').replace(/^Familie /,'')} · ${n} ${aw(b.animal,n)} · ${r.name}`,desc:lines.join('\n'),color:gColor(r.c),hour:8+(SL[b.id]%12)}})}
 function gcSt(t){const e=document.getElementById('gcSt');if(e)e.textContent=t}
 function gcRes(ok,title,txt){const e=document.getElementById('gcRes');if(!e)return;e.hidden=false;e.className='alert '+(ok?'gok':'bad');e.innerHTML=`<b>${esc(title)}</b><br>${esc(txt)}`}
 async function gcSend(manual){gcSt('Übertrage an Google Kalender …');if(manual){const e=$('#gcRes');e.hidden=false;e.className='alert';e.textContent='Übertrage …'}
@@ -905,7 +982,7 @@ function renderTarEd(){
  $('#pricesHund').innerHTML=TAR.some(t=>t.id==='h-huendin')?'':`<div><label for="p-laeufig">${PL.laeufig}</label><input type="number" step="0.5" min="0" id="p-laeufig" value="${+P.laeufig}"></div>`;[['hund','#tarHund'],['kleintier','#tarKlein']].forEach(([a,box])=>{$(box).innerHTML=`<h3 style="font-size:18px;margin:14px 0 4px">Tarife</h3>`+TAR.filter(t=>t.a===a).map(t=>`<div class="re" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px" data-tid="${esc(t.id)}"><div style="grid-column:1/-1"><label>Tarif</label><input class="tn" value="${esc(t.name)}"></div><div><label>€/Tag</label><input class="tp" inputmode="decimal" value="${String(+t.price||0).replace('.',',')}"></div><div><label>2. Tier</label><input class="ta" inputmode="decimal" placeholder="–" value="${t.add!=null&&t.add!==''?String(t.add).replace('.',','):''}"></div><div><button class="btn sec" data-tdel="${esc(t.id)}" aria-label="Tarif löschen" style="min-height:44px;padding:0 10px">✕</button></div>${t.id==='h-huendin'?`<div style="grid-column:1/-1"><label for="p-laeufig">Läufige Hündin – Aufpreis €/Tag</label><input type="number" step="0.5" min="0" id="p-laeufig" value="${+P.laeufig}"></div>`:''}</div>`).join('')+`<button class="btn sec" data-tadd="${a}" style="margin-top:8px">+ Tarif hinzufügen</button>`})}
 function readTarEd(){const lv=document.getElementById('p-laeufig');if(lv){const v=parseFloat(lv.value);if(!isNaN(v))P.laeufig=v}document.querySelectorAll('#tarHund [data-tid],#tarKlein [data-tid]').forEach(row=>{const t=TAR.find(x=>x.id===row.dataset.tid);if(!t)return;const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x};t.name=row.querySelector('.tn').value.trim()||t.name;t.price=num(row.querySelector('.tp').value);const av=row.querySelector('.ta').value.trim();t.add=av===''?null:num(av)})}
 ['#tarHund','#tarKlein'].forEach(q=>$(q).addEventListener('click',e=>{const a=e.target.closest('[data-tadd]'),d=e.target.closest('[data-tdel]');if(a){readTarEd();TAR.push({id:'t'+uid(),a:a.dataset.tadd,name:'Neuer Tarif',price:0,add:null,kw:''});renderTarEd()}if(d){readTarEd();TAR=TAR.filter(t=>t.id!==d.dataset.tdel);renderTarEd()}}));
-const TXK=[['katze-d-gruppe','Katzen · Dottingen · Gruppenzimmer',()=>catFooter('dottingen')],['katze-d-einzel','Katzen · Dottingen · Einzelzimmer',()=>catFooter('dottingen')],['katze-u-gruppe','Katzen · Undingen · Gruppenzimmer',()=>catFooter('undingen')],['katze-u-einzel','Katzen · Undingen · Einzelzimmer',()=>catFooter('undingen')],['hund','Hunde',()=>TXD.hund],['kleintier','Kleintiere',()=>TXD.kleintier]];
+const TXK=[['katze-d-gruppe','Katzen · Dottingen · Gruppenzimmer',()=>catFooter('dottingen')],['katze-d-einzel','Katzen · Dottingen · Einzelzimmer',()=>catFooter('dottingen')],['katze-u-gruppe','Katzen · Undingen · Gruppenzimmer',()=>catFooter('undingen')],['katze-u-einzel','Katzen · Undingen · Einzelzimmer',()=>catFooter('undingen')],['hund','Hunde',()=>TXD.hund],['kleintier','Kleintiere',()=>TXD.kleintier],['mobil','Mobile Versorgung',()=>TXD.mobil]];
 function renderTx(){const ed=$('#txEd');if(!ed.children.length)ed.innerHTML=TXK.map(([k,l],i)=>`<details class="wad"><summary>${esc(l)}</summary><textarea id="tx-${i}" style="min-height:260px"></textarea><button class="btn sec" data-txr="${i}" style="margin-top:6px">Auf Standardtext zurücksetzen</button></details>`).join('');
  TXK.forEach(([k,,d],i)=>{const el=$('#tx-'+i);if(document.activeElement!==el)el.value=TX[k]||d()})}
 $('#txEd').addEventListener('click',e=>{const b=e.target.closest('[data-txr]');if(b){const i=+b.dataset.txr;$('#tx-'+i).value=TXK[i][2]()}});
