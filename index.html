@@ -221,7 +221,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .dpd.k-rs.k-r0,.dpd.k-re.k-l0{background:none}
 .dpd.k-st span,.dpd.k-en span{background:var(--pine);color:#1f2a1c;font-weight:800;box-shadow:none}
 .dpd:focus-visible span{outline:2px solid var(--pine);outline-offset:2px}
-.dpb{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:-14px;background:var(--card);padding:8px 0 2px}.dpb .btn{flex:1}.dpb .btn:last-child{flex:1.4}
+.dpb{display:flex;gap:8px;margin:14px -14px -14px;position:sticky;bottom:-14px;z-index:5;background:var(--card);padding:10px 14px 14px;border-top:1px solid var(--line);box-shadow:0 -10px 14px -8px rgba(0,0,0,.45)}.dpb .btn{flex:1}.dpb .btn:last-child{flex:1.4}
 .dpb .btn[disabled]{opacity:.45}
 input[type=date][readonly]{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.dpd span{transition:none}}
@@ -466,7 +466,7 @@ input[type=date][readonly]{cursor:pointer}
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612081126';window.LV_VERSION=APP_V;
+ const APP_V='202612081128';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
