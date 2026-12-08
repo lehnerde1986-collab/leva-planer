@@ -155,6 +155,12 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .task .pr .btn{flex:0 0 auto}.task .pr .btn.bad{padding:10px 14px}
 .task .row2{display:flex;gap:8px;margin-top:8px}.task .row2 .btn{flex:1}
 @media(prefers-reduced-motion:reduce){.tile,.tile svg,.tile .k,.tile .n,.tin{transition:none}}
+.krow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.ktx{min-width:0;overflow-wrap:anywhere;line-height:1.35}.ktx .small{margin-top:3px}
+.kdel{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 11px;border-radius:14px;border:1px solid var(--line);color:var(--mut);transition:background .15s,color .15s,border-color .15s}
+.kdel .bi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kdel:hover{color:var(--bad);border-color:var(--bad)}.kdel:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+.kdel.sure{background:var(--bad);border-color:var(--bad);color:#fff;font:700 14px "Fira Sans"}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -344,7 +350,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612080948';window.LV_VERSION=APP_V;
+ const APP_V='202612080950';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1041,9 +1047,11 @@ renderTarEd();renderTx();
 
 // ---- Kundenkartei Anzeige ----
 function renderKun(){const el=document.getElementById('kunList');if(!el)return;const q=normN($('#kunQ').value);const L=[...KUN].filter(c=>!q||normN(c.name+' '+(c.pets||'')).includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'de'));
- el.innerHTML=L.length?L.map(c=>`<div class="lines"><div><span><b>${esc(c.name)}</b>${c.pets?' · '+esc(c.pets):''}<br><span class="small">${c.count||1} ${aw(c.animal,c.count||1)} · ${(c.animal||'katze')==='katze'?(c.type==='einzel'?'Einzelzimmer':'Gruppenzimmer')+' · '+esc(LOCN[c.loc]||''):esc((TAR.find(t=>t.id===c.tar)||{name:''}).name)}${c.medi?' · Medigabe':''}${c.hol?' · Hol-/Bringservice':''}</span></span><span><button class="btn sec" data-kdel="${esc(c.id)}" style="min-height:40px;padding:6px 12px">Löschen</button></span></div></div>`).join(''):'<p class="note">Noch keine Kunden gespeichert.</p>'}
+ const TR='<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>';
+ const det=c=>[`${c.count||1} ${aw(c.animal,c.count||1)}`,...((c.animal||'katze')==='katze'?[c.type==='einzel'?'Einzelzimmer':'Gruppenzimmer',LOCN[c.loc]||'']:[(TAR.find(t=>t.id===c.tar)||{name:''}).name]),c.medi?'Medigabe':'',c.hol?'Hol-/Bringservice':''].filter(Boolean).map(esc).join(' · ');
+ el.innerHTML=L.length?L.map(c=>`<div class="krow"><div class="ktx"><b>${esc(c.name)}</b>${c.pets?' · '+esc(c.pets):''}<div class="small">${det(c)}</div></div><button class="kdel" data-kdel="${esc(c.id)}" aria-label="${esc(c.name)} löschen" title="Löschen">${TR}</button></div>`).join(''):'<p class="note">Noch keine Kunden gespeichert.</p>'}
 $('#kunQ').addEventListener('input',renderKun);
-$('#kunList').addEventListener('click',e=>{const b=e.target.closest('[data-kdel]');if(!b)return;if(b.dataset.sure){delCust(b.dataset.kdel);toast('Kunde gelöscht')}else{b.dataset.sure=1;b.textContent='Sicher?'}});
+$('#kunList').addEventListener('click',e=>{const b=e.target.closest('[data-kdel]');if(!b)return;if(b.dataset.sure){delCust(b.dataset.kdel);toast('Kunde gelöscht')}else{b.dataset.sure=1;b.classList.add('sure');b.setAttribute('aria-label','Wirklich löschen? Nochmal tippen');b.insertAdjacentHTML('beforeend','<span>Sicher?</span>');setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.classList.remove('sure');b.querySelector('span')?.remove()}},4000)}});
 renderKun();
 
 // ---- Daten & Sync ----
