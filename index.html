@@ -175,6 +175,10 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .sbar.nocap{background:repeating-linear-gradient(90deg,#5a5a5a 0 6px,transparent 6px 10px)}
 .sfree{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;color:var(--mut);font-size:13px}.sfree i{width:11px;height:11px;border-radius:50%;opacity:.5;display:inline-block}
 @media(prefers-reduced-motion:reduce){.sbar i{transition:none}}
+.cst{align-items:center}.cst .scol{align-self:stretch}.cst .cnm{font-size:15px}.cst .cm{color:var(--ink);font-size:14px}.cst .cu{opacity:.85}
+.spk{display:flex;align-items:flex-end;gap:2px;height:28px;flex:none}.spk span{width:6px;border-radius:2px;background:#5a5a5a}
+.spkm{display:flex;justify-content:flex-end;gap:2px;padding-right:10px;margin-top:2px}.spkm span{width:6px;font-size:8.5px;text-align:center;color:var(--mut)}.spkm span.on{color:var(--ink);font-weight:700}
+@media(min-width:700px){.spk span,.spkm span{width:9px}.spk{gap:3px;height:32px}.spkm{gap:3px}}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -308,7 +312,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 <section class="view" id="v-kalender">
   <div class="calhead"><button class="navbtn" id="mPrev" aria-label="Vormonat">‹</button><h2 id="mTitle"></h2><button class="navbtn" id="mNext" aria-label="Nächster Monat">›</button></div>
   <div class="cal" id="cal"></div>
-  <div class="legend" id="legend"></div>
+  <div class="card osum" id="calStat"></div>
 </section>
 
 <section class="view" id="v-belegung">
@@ -410,7 +414,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612081101';window.LV_VERSION=APP_V;
+ const APP_V='202612081108';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -972,8 +976,18 @@ function renderCal(){
   const bs=BOOK.filter(b=>s>=b.from&&s<=b.to).sort((a,b)=>a.room<b.room?-1:1);const tot=bs.reduce((a,b)=>a+b.count,0);const ta={katze:0,hund:0,kleintier:0,mobil:0};bs.forEach(b=>ta[b.animal||'katze']+=(b.animal==='mobil'?1:b.count));const pc={katze:'var(--acc)',hund:room('u-hund').c,kleintier:room('u-klein').c,mobil:room('m-mobil').c};const CW={mobil:['Einsatz','Einsätze']};const cw=(a,n)=>CW[a]?CW[a][n>1?1:0]:aw(a,n);const hn=holName(s);
   h+=`<button class="day${d.getMonth()!==cal.getMonth()?' out':''}${s===TODAY?' today':''}${isSun(s)?' sun':''}" data-d="${s}" aria-label="${d.getDate()}. ${MON[d.getMonth()]}${['katze','hund','kleintier','mobil'].filter(a=>ta[a]).map(a=>', '+ta[a]+' '+cw(a,ta[a])).join('')}"><span class="dn">${d.getDate()}</span>${hn?`<span class="hol">${esc(hn)}</span>`:''}<span class="bars">${bs.slice(0,3).map(b=>`<span class="chip" style="--c:${room(b.room).c}">${esc(b.name.replace(/^Familie /,''))} · ${b.count}</span>`).join('')}</span>${bs.length>3?`<span class="more">+${bs.length-3}</span>`:''}${tot?`<span class="cnts">${['katze','hund','kleintier','mobil'].filter(a=>ta[a]).map(a=>`<span class="cnt" style="--pc:${pc[a]}">${ta[a]}<span class="s"> ${ANI[a].ab}</span><span class="l"> ${cw(a,ta[a])}</span></span>`).join('')}</span>`:''}</button>`}
  $('#cal').innerHTML=h;
- $('#legend').innerHTML=ROOMS.map(r=>`<span style="--c:${r.c}"><i></i>${esc(r.name)} (${LOCN[r.loc]})</span>`).join('');
+ renderCalStat();
 }
+function renderCalStat(){const el=$('#calStat');if(!el)return;const Y=cal.getFullYear(),M=cal.getMonth(),p2=n=>String(n).padStart(2,'0');
+ const rng=m=>[`${Y}-${p2(m+1)}-01`,ds(new Date(Y,m+1,0))];const yA=`${Y}-01-01`,yB=`${Y}-12-31`;
+ const MS=['J','F','M','A','M','J','J','A','S','O','N','D'];
+ const cnt=(r,a,b)=>{const bs=BOOK.filter(x=>x.room===r.id&&x.to>=a&&x.from<=b);return roomAni(r)==='mobil'?bs.length:bs.reduce((s,x)=>s+(+x.count||0),0)};
+ const unit=(r,n)=>{const a=roomAni(r);return a==='mobil'?(n===1?'Einsatz':'Einsätze'):aw(a,n===1?1:2)};
+ const rows=ROOMS.map(r=>{const mo=MS.map((_,i)=>cnt(r,...rng(i)));return{r,m:mo[M],y:cnt(r,yA,yB),mo}});
+ el.innerHTML=`<div class="shd"><b>Statistik ${MON[M]} ${Y}</b><span class="small">Monat · Jahr</span></div>`+rows.map(x=>{const mx=Math.max(...x.mo,1);
+  return`<div class="srow cst"><span class="scol" style="background:${x.r.c}"></span><div class="sin"><b class="cnm">${esc(x.r.name)}</b><div class="small"><b class="cm">${x.m}</b> ${unit(x.r,x.m)} im ${MON[M].slice(0,3)}. · ${x.y} im Jahr</div></div>`+
+  `<div class="spk" role="img" aria-label="Jahresverlauf ${esc(x.r.name)}: ${x.mo.join(', ')}">${x.mo.map((v,i)=>`<span style="height:${v?Math.max(3,Math.round(v/mx*26)):2}px;${i===M?'background:'+x.r.c:''}${v?'':';opacity:.5'}"></span>`).join('')}</div></div>`}).join('')+
+  `<div class="spkm" aria-hidden="true">${MS.map((m,i)=>`<span${i===M?' class="on"':''}>${m}</span>`).join('')}</div>`}
 $('#mPrev').onclick=()=>{cal.setMonth(cal.getMonth()-1);renderCal()};$('#mNext').onclick=()=>{cal.setMonth(cal.getMonth()+1);renderCal()};
 $('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)dayDetail(b.dataset.d)});
 function dayDetail(s){const bs=BOOK.filter(b=>s>=b.from&&s<=b.to);
