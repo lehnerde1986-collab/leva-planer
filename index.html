@@ -98,6 +98,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .occ td.ogrp span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 13px 'Fira Sans';letter-spacing:.04em;white-space:nowrap;display:inline-block;color:var(--ink)}
 .occ td.rc{text-align:left;padding-left:10px;position:sticky;left:32px;z-index:2;background:var(--card)}
 .occ td.c{font-weight:700;font-variant-numeric:tabular-nums}
+.occ sup.pp{font-size:11px;font-weight:700;margin-left:2px;padding:0 3px;border-radius:6px}.occ sup.pa{color:#f2b648}.occ sup.pr{color:#fff;background:var(--bad)}.occ td[data-pk]{cursor:pointer}
 .lv1{background:color-mix(in srgb,var(--ok) 22%,transparent)}.lv2{background:color-mix(in srgb,var(--warn) 30%,transparent)}.lv3{background:color-mix(in srgb,var(--bad) 32%,transparent)}
 .rn{display:flex;align-items:center;gap:8px}.rn i{width:12px;height:28px;border-radius:4px;background:var(--c);flex:none}
 .modal{position:fixed;inset:0;background:rgba(10,20,14,.55);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:10px}
@@ -215,7 +216,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 <section class="view" id="v-belegung">
   <div class="calhead"><button class="navbtn" id="wPrev" aria-label="Woche zurück">‹</button><h2 id="wTitle" style="font-size:clamp(20px,3vw,28px)"></h2><button class="navbtn" id="wNext" aria-label="Woche vor">›</button></div>
   <div class="occ"><div id="occ"></div></div>
-  <div class="legend" id="occLeg"><span><i style="--c:var(--ok)"></i>Platz frei</span><span><i style="--c:var(--warn)"></i>Maximalanzahl bald erreicht</span><span><i style="--c:var(--bad)"></i>voll / überbelegt</span><span><b>E</b> = Einzelzimmer belegt</span></div>
+  <div class="legend" id="occLeg"><span><i style="--c:var(--ok)"></i>Platz frei</span><span><i style="--c:var(--warn)"></i>Maximalanzahl bald erreicht</span><span><i style="--c:var(--bad)"></i>voll / überbelegt</span><span><b>E</b> = Einzelzimmer belegt</span><span><b style="color:#f2b648">+2</b> = offene Anfragen (rot: würde überbelegen)</span></div>
 </section>
 
 <section class="view" id="v-preise">
@@ -310,7 +311,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612080909';window.LV_VERSION=APP_V;
+ const APP_V='202612080915';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -916,22 +917,29 @@ function editBooking(id){const b0=BOOK.find(x=>x.id===id);if(!b0)return;
 
 // ---- Belegungsraster ----
 let wk=add(new Date(),-((new Date().getDay()+6)%7));
-function renderOcc(){const L=[];for(let i=0;i<21;i++)L.push(ds(add(wk,i)));
+function suggestRoom(r){const ani=r.animal||'katze';const type=ani==='katze'?(r.type==='einzel'&&!ROOMS.some(x=>x.loc===r.loc&&x.single)?'gruppe':r.type||'gruppe'):'gruppe';const o={...r,type};
+ const list=ROOMS.filter(rm=>roomAni(rm)===ani).map(rm=>({rm,ck:check(rm,o)}));const rank=x=>(x.ck.lv==='ok'?0:x.ck.lv==='warn'?10:20)+(x.rm.loc===r.loc?0:5)-(type==='gruppe'?x.ck.peak/100:-x.rm.max/100);
+ const good=list.filter(x=>x.ck.lv==='ok'||x.ck.lv==='warn').sort((a,b)=>rank(a)-rank(b));const all=list.filter(x=>x.ck.lv!=='lock').sort((a,b)=>rank(a)-rank(b));return(good[0]||all[0]||list[0]||{}).rm}
+function pendingMap(){const m={};for(const r of REQ){if(r.created&&Date.now()-r.created>EXP)continue;if((r.animal||'katze')==='mobil')continue;const rm=suggestRoom(r);if(!rm)continue;
+ for(const d of days(r.from,r.to)){const k=rm.id+'|'+(roomAni(rm)==='kleintier'?(r.tar||''):'')+'|'+d;(m[k]=m[k]||{n:0,reqs:[]}).n+=(+r.count||1);m[k].reqs.push(r)}}return m}
+function renderOcc(){const L=[];const PM=pendingMap();for(let i=0;i<21;i++)L.push(ds(add(wk,i)));
  $('#wTitle').textContent=dmy(L[0])+' – '+dmy(L[20]);
  const CG='<colgroup><col style="width:32px"><col style="width:150px">'+L.map(()=>'<col>').join('')+'</colgroup>';
  let h='<table>'+CG+'<tr><th class="oh" colspan="2" style="border-bottom:0">Zimmer</th>'+L.map(d=>`<th style="border-bottom:0;${isSun(d)?'color:var(--bad)':''}">${['So','Mo','Di','Mi','Do','Fr','Sa'][pd(d).getDay()]}<br>${pd(d).getDate()}.</th>`).join('')+'</tr></table>';
  const SEC=[['Katzen Dottingen',r=>roomAni(r)==='katze'&&r.loc==='dottingen'],['Katzen Undingen',r=>roomAni(r)==='katze'&&r.loc==='undingen'],['Hunde',r=>roomAni(r)==='hund'],['Kleintiere',r=>roomAni(r)==='kleintier'],['Mobile Einsätze',r=>roomAni(r)==='mobil']];
  for(const[title,f]of SEC){const RS=ROOMS.filter(f);if(!RS.length)continue;h+=(title==='Mobile Einsätze'?'<table class="omob">':'<table>')+CG;
  const ROWS=[];for(const r of RS){
-  if(roomAni(r)==='kleintier'){const bs=BOOK.filter(b=>b.room===r.id&&b.to>=L[0]&&b.from<=L[L.length-1]);const tars=[...new Set(bs.map(b=>b.tar||''))];
+  if(roomAni(r)==='kleintier'){const bs=BOOK.filter(b=>b.room===r.id&&b.to>=L[0]&&b.from<=L[L.length-1]);const tars=[...new Set([...bs.map(b=>b.tar||''),...REQ.filter(q=>(q.animal||'')==='kleintier'&&!(q.created&&Date.now()-q.created>EXP)&&q.to>=L[0]&&q.from<=L[L.length-1]).map(q=>q.tar||'')])];
    if(tars.length){tars.sort((a,b)=>String((TAR.find(t=>t.id===a)||{}).name||'').localeCompare(String((TAR.find(t=>t.id===b)||{}).name||''),'de'));
-    for(const tid of tars){const t=TAR.find(x=>x.id===tid);ROWS.push({r,name:t?t.name:'Kleintiere',sub:r.name,cnt:d=>({n:bs.filter(b=>(b.tar||'')===tid&&d>=b.from&&d<=b.to).reduce((a,b)=>a+(+b.count||0),0),ex:false})})}continue}}
+    for(const tid of tars){const t=TAR.find(x=>x.id===tid);ROWS.push({r,pk:tid,name:t?t.name:'Kleintiere',sub:r.name,cnt:d=>({n:bs.filter(b=>(b.tar||'')===tid&&d>=b.from&&d<=b.to).reduce((a,b)=>a+(+b.count||0),0),ex:false})})}continue}}
   if(roomAni(r)==='mobil'){const bs=BOOK.filter(b=>b.room===r.id&&b.to>=L[0]&&b.from<=L[L.length-1]).sort((a,b)=>a.from<b.from?-1:1);
    if(bs.length){for(const b of bs){const per=(b.mob&&b.mob.perDay)||1;ROWS.push({r,name:String(b.name||'').replace(/^Familie /,''),sub:(mobSpecs(b.mob).names||'Mobile Versorgung')+' · '+per+'× tägl.',lbl:per+'×',cnt:d=>({n:d>=b.from&&d<=b.to?1:0,ex:false})})}}else ROWS.push({r,name:'Keine Einsätze',sub:'im angezeigten Zeitraum',cnt:()=>({n:0})});continue}
   ROWS.push({r,name:r.name,sub:r.nocap?'ohne Höchstzahl':r.soft+'–'+r.max+' Plätze',cnt:d=>occ(r.id,d)})}
- ROWS.forEach((w,ri)=>{const r=w.r;h+=`<tr>${ri===0?`<td class="ogrp" rowspan="${ROWS.length}"><span>${esc(title)}</span></td>`:''}<td class="rc"><span class="rn" style="--c:${r.c}"><i></i><span><b>${esc(w.name)}</b><br><span class="small">${esc(w.sub)}</span></span></span></td>`+L.map(d=>{const x=w.cnt(d);const lv=!x.n?'':r.nocap?'lv1':x.ex||x.n>r.max?'lv3':x.n>r.soft?'lv2':'lv1';return`<td class="c ${lv}">${x.n?(w.lbl||x.n):''}${x.ex?'<sup>E</sup>':''}</td>`}).join('')+'</tr>'});h+='</table>'
+ ROWS.forEach((w,ri)=>{const r=w.r;h+=`<tr>${ri===0?`<td class="ogrp" rowspan="${ROWS.length}"><span>${esc(title)}</span></td>`:''}<td class="rc"><span class="rn" style="--c:${r.c}"><i></i><span><b>${esc(w.name)}</b><br><span class="small">${esc(w.sub)}</span></span></span></td>`+L.map(d=>{const x=w.cnt(d);const lv=!x.n?'':r.nocap?'lv1':x.ex||x.n>r.max?'lv3':x.n>r.soft?'lv2':'lv1';const pk=r.id+'|'+(w.pk!==undefined?w.pk:'')+'|'+d,pp=roomAni(r)==='mobil'||w.name==='Keine Einsätze'&&roomAni(r)==='mobil'?null:PM[pk];const pc=pp?(!r.nocap&&(x.ex||(x.n+pp.n)>r.max)?'pr':'pa'):'';return`<td class="c ${lv}"${pp?` data-pk="${esc(pk)}"`:''}>${x.n?(w.lbl||x.n):''}${x.ex?'<sup>E</sup>':''}${pp?`<sup class="pp ${pc}">+${pp.n}</sup>`:''}</td>`}).join('')+'</tr>'});h+='</table>'
  }
- $('#occ').innerHTML=h}
+ $('#occ').innerHTML=h;window.__PM=PM}
+$('#occ').addEventListener('click',e=>{const td=e.target.closest('[data-pk]');if(!td)return;const p=(window.__PM||{})[td.dataset.pk];if(!p)return;const [rid,,d]=td.dataset.pk.split('|');
+ openSheet(`<h2 style="font-size:22px">Offene Anfragen</h2><p class="note">${esc(room(rid).name)} · ${esc(dmy(d))} · vorgeschlagenes Zimmer</p>`+p.reqs.map(q=>`<div class="card" style="margin-top:10px"><b>${esc(q.name)}</b><div class="note">${q.count} ${aw(q.animal,q.count)} · ${esc(dmy(q.from))} – ${esc(dmy(q.to))}</div></div>`).join('')+`<button class="btn big" id="toReq">Zu den Anfragen</button><button class="btn sec big" data-close>Schließen</button>`);$('#toReq').onclick=()=>{closeSheet();show('aufgaben');window.scrollTo(0,0)}});
 $('#wPrev').onclick=()=>{wk=add(wk,-7);renderOcc()};$('#wNext').onclick=()=>{wk=add(wk,7);renderOcc()};
 
 // ---- Preise ----
