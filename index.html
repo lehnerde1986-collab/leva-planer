@@ -123,6 +123,10 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 @keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}@keyframes popOut{to{transform:scale(1.08);opacity:0}}
 .flash{animation:flash 1s ease-out}@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 70%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
 @media(prefers-reduced-motion:reduce){.modal.on .pick,.pick.out,.flash{animation:none}}
+.fold>h2{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;user-select:none;margin:0;min-height:44px}
+.fold>h2::after{content:"";width:10px;height:10px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:rotate(45deg);transition:transform .2s;flex:none;margin-right:6px}
+.fold.open>h2::after{transform:rotate(225deg)}.fold>.cbody{margin-top:10px}
+@media(prefers-reduced-motion:reduce){.fold>h2::after{transition:none}}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -311,7 +315,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612080915';window.LV_VERSION=APP_V;
+ const APP_V='202612080919';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1016,6 +1020,11 @@ $('#impBtn').onclick=async()=>{let d;try{d=JSON.parse($('#impTx').value)}catch(e
  else{for(const r of R){if(!REQ.some(x=>x.id===r.id))REQ.push(r)}for(const b of B){if(!BOOK.some(x=>x.id===b.id))BOOK.push(b)}if(d.P)P={...P,...d.P};if(d.ROOMS)applyRooms(d.ROOMS);lsSave()}
  $('#impBtn').disabled=false;$('#impTx').value='';renderPrices();renderRoomEd();renderAll();toast(R.length+' Anfragen und '+B.length+' Buchungen übernommen')};
 if(window.LVSA){$('#syncBox').hidden=false;setTimeout(()=>{if(!db&&!window.__syncState){window.__syncState='Kein Sync – Daten nur auf diesem Gerät';$('#syncSt').textContent=window.__syncState}},12000);$('#syncCode').textContent=LVSA.code();$('#syncSet').onclick=()=>{openSheet(`<h2 style="font-size:24px">Sync-Code eingeben</h2><p class="note">Code vom anderen Gerät eingeben. Danach lädt der Planer neu und holt die Daten.</p><input id="scIn" autocomplete="off" autocapitalize="characters" placeholder="LV-XXXX-XXXX"><div style="display:flex;gap:8px;margin-top:14px"><button class="btn sec" data-close style="flex:1">Abbrechen</button><button class="btn" id="scOk" style="flex:1">Übernehmen</button></div>`);$('#scOk').onclick=()=>{const v=$('#scIn').value.trim().toUpperCase();if(v.length<11){toast('Code zu kurz');return}LVSA.setCode(v)}}}
+
+// ---- Einstellungen einklappbar ----
+document.querySelectorAll('#v-preise .card').forEach(c=>{const h=c.querySelector('h2');if(!h)return;const b=document.createElement('div');b.className='cbody';b.hidden=true;[...c.childNodes].filter(n=>n!==h).forEach(n=>b.appendChild(n));c.appendChild(b);c.classList.add('fold');
+ h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');const t=()=>{const o=b.hidden;b.hidden=!o;c.classList.toggle('open',o);h.setAttribute('aria-expanded',String(o))};h.addEventListener('click',t);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})});
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>60000){document.querySelectorAll('#v-preise .fold.open').forEach(c=>{c.classList.remove('open');c.querySelector('.cbody').hidden=true;c.querySelector('h2').setAttribute('aria-expanded','false')})}});
 
 // ---- Navigation ----
 function show(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v))}
