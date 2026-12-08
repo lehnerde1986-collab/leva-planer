@@ -94,6 +94,11 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:14px}
 .legend span{display:flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;background:var(--c)}
 .occ{overflow-x:auto;padding-bottom:4px}
+.occhead{position:sticky;top:0;z-index:8;overflow-x:auto;scrollbar-width:none;background:var(--bg);padding:6px 0 8px;margin-bottom:8px;box-shadow:0 8px 10px -8px rgba(0,0,0,.6)}
+.occhead::-webkit-scrollbar{display:none}
+.occhead table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:820px;background:var(--card);border:1px solid var(--line);border-radius:16px;clip-path:inset(0 round 16px)}
+.occhead th{padding:6px 4px;text-align:center;font-size:13px}
+.occhead th.oh{text-align:left;padding-left:12px;position:sticky;left:0;background:var(--card);z-index:3;border-radius:16px 0 0 16px}
 .occ table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:820px;background:var(--card);border:1px solid var(--line);border-radius:16px;clip-path:inset(0 round 16px);margin-bottom:16px}
 .occ table:last-child{margin-bottom:0}.occ table.omob{margin-top:30px;border-style:dashed}.occ table tr:last-child td{border-bottom:0}
 .occ th,.occ td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center;font-size:13px}
@@ -299,7 +304,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 
 <section class="view" id="v-belegung">
   <div class="calhead"><button class="navbtn" id="wPrev" aria-label="Woche zurück">‹</button><h2 id="wTitle" style="font-size:clamp(20px,3vw,28px)"></h2><button class="navbtn" id="wNext" aria-label="Woche vor">›</button></div>
-  <div class="occ"><div id="occ"></div></div>
+  <div class="occhead" id="occHW"><div id="occH"></div></div><div class="occ" id="occW"><div id="occ"></div></div>
   <div class="legend" id="occLeg"><span><i style="--c:var(--ok)"></i>Platz frei</span><span><i style="--c:var(--warn)"></i>Maximalanzahl bald erreicht</span><span><i style="--c:var(--bad)"></i>voll / überbelegt</span><span><b>E</b> = Einzelzimmer belegt</span><span><b style="color:#f2b648">+2</b> = offene Anfragen (rot: würde überbelegen)</span></div>
 </section>
 
@@ -395,7 +400,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612080953';window.LV_VERSION=APP_V;
+ const APP_V='202612081015';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1015,7 +1020,7 @@ function pendingMap(){const m={};for(const r of REQ){if(r.created&&Date.now()-r.
 function renderOcc(){const L=[];const PM=pendingMap();for(let i=0;i<21;i++)L.push(ds(add(wk,i)));
  $('#wTitle').textContent=dmy(L[0])+' – '+dmy(L[20]);
  const CG='<colgroup><col style="width:32px"><col style="width:150px">'+L.map(()=>'<col>').join('')+'</colgroup>';
- let h='<table>'+CG+'<tr><th class="oh" colspan="2" style="border-bottom:0">Zimmer</th>'+L.map(d=>`<th style="border-bottom:0;${isSun(d)?'color:var(--bad)':''}">${['So','Mo','Di','Mi','Do','Fr','Sa'][pd(d).getDay()]}<br>${pd(d).getDate()}.</th>`).join('')+'</tr></table>';
+ let h='<table>'+CG+'<tr><th class="oh" colspan="2" style="border-bottom:0">Zimmer</th>'+L.map(d=>`<th style="border-bottom:0;${isSun(d)?'color:var(--bad)':''}">${['So','Mo','Di','Mi','Do','Fr','Sa'][pd(d).getDay()]}<br>${pd(d).getDate()}.</th>`).join('')+'</tr></table>';$('#occH').innerHTML=h;h='';
  const SEC=[['Katzen Dottingen',r=>roomAni(r)==='katze'&&r.loc==='dottingen'],['Katzen Undingen',r=>roomAni(r)==='katze'&&r.loc==='undingen'],['Hunde',r=>roomAni(r)==='hund'],['Kleintiere',r=>roomAni(r)==='kleintier'],['Mobile Einsätze',r=>roomAni(r)==='mobil']];
  for(const[title,f]of SEC){const RS=ROOMS.filter(f);if(!RS.length)continue;h+=(title==='Mobile Einsätze'?'<table class="omob">':'<table>')+CG;
  const ROWS=[];for(const r of RS){
@@ -1027,7 +1032,8 @@ function renderOcc(){const L=[];const PM=pendingMap();for(let i=0;i<21;i++)L.pus
   ROWS.push({r,name:r.name,sub:r.nocap?'ohne Höchstzahl':r.soft+'–'+r.max+' Plätze',cnt:d=>occ(r.id,d)})}
  ROWS.forEach((w,ri)=>{const r=w.r;h+=`<tr>${ri===0?`<td class="ogrp" rowspan="${ROWS.length}"><span>${esc(title)}</span></td>`:''}<td class="rc"><span class="rn" style="--c:${r.c}"><i></i><span><b>${esc(w.name)}</b><br><span class="small">${esc(w.sub)}</span></span></span></td>`+L.map(d=>{const x=w.cnt(d);const lv=!x.n?'':r.nocap?'lv1':x.ex||x.n>r.max?'lv3':x.n>r.soft?'lv2':'lv1';const pk=r.id+'|'+(w.pk!==undefined?w.pk:'')+'|'+d,pp=roomAni(r)==='mobil'||w.name==='Keine Einsätze'&&roomAni(r)==='mobil'?null:PM[pk];const pc=pp?(!r.nocap&&(x.ex||(x.n+pp.n)>r.max)?'pr':'pa'):'';return`<td class="c ${lv}"${pp?` data-pk="${esc(pk)}"`:''}>${x.n?(w.lbl||x.n):''}${x.ex?'<sup>E</sup>':''}${pp?`<sup class="pp ${pc}">+${pp.n}</sup>`:''}</td>`}).join('')+'</tr>'});h+='</table>'
  }
- $('#occ').innerHTML=h;window.__PM=PM}
+ $('#occ').innerHTML=h;window.__PM=PM;$('#occHW').scrollLeft=$('#occW').scrollLeft}
+(()=>{const a=$('#occW'),b=$('#occHW');let src=null;const sync=(f,t)=>()=>{if(src&&src!==f)return;src=f;t.scrollLeft=f.scrollLeft;cancelAnimationFrame(sync.r);sync.r=requestAnimationFrame(()=>{src=null})};a.addEventListener('scroll',sync(a,b),{passive:true});b.addEventListener('scroll',sync(b,a),{passive:true})})();
 $('#occ').addEventListener('click',e=>{const td=e.target.closest('[data-pk]');if(!td)return;const p=(window.__PM||{})[td.dataset.pk];if(!p)return;const [rid,,d]=td.dataset.pk.split('|');
  openSheet(`<h2 class="h2m">Offene Anfragen</h2><p class="note">${esc(room(rid).name)} · ${esc(dmy(d))} · vorgeschlagenes Zimmer</p>`+p.reqs.map(q=>`<div class="card" style="margin-top:10px"><b>${esc(q.name)}</b><div class="note">${q.count} ${aw(q.animal,q.count)} · ${esc(dmy(q.from))} – ${esc(dmy(q.to))}</div></div>`).join('')+`<button class="btn big" id="toReq">Zu den Anfragen</button><button class="btn sec big" data-close>Schließen</button>`);$('#toReq').onclick=()=>{closeSheet();show('aufgaben');window.scrollTo(0,0)}});
 $('#wPrev').onclick=()=>{wk=add(wk,-7);renderOcc()};$('#wNext').onclick=()=>{wk=add(wk,7);renderOcc()};
