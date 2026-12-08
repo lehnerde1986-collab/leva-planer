@@ -193,6 +193,38 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .acts3 .btn .bi{width:20px;height:20px}
 .btn{hyphens:auto;-webkit-hyphens:auto}
 @media(max-width:360px){.btn{padding-left:10px;padding-right:10px;font-size:15px;gap:6px}.acts3 .btn{font-size:12.5px;padding:8px 2px}}
+.dpm{position:fixed;inset:0;z-index:40;background:rgba(10,20,14,.6);display:none;align-items:flex-end;justify-content:center;padding:8px}
+.dpm.on{display:flex}
+@media(min-width:700px){.dpm{align-items:center}}
+.dps{background:var(--card);border-radius:22px;width:100%;max-width:760px;max-height:94vh;overflow:auto;padding:16px 14px 14px;border:1px solid var(--line)}
+.dph{display:flex;align-items:stretch;gap:8px}
+.dpf{all:unset;box-sizing:border-box;flex:1;min-width:0;cursor:pointer;border-radius:14px;border:2px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:1px;background:var(--bg)}
+.dpf small{font-size:12px;font-weight:600;color:var(--mut)}.dpf b{font:700 17px "Fira Sans";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dpf.on{border-color:var(--pine);background:rgba(181,217,165,.1)}.dpf.on small{color:var(--pine)}
+.dpf:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+.dpa{align-self:center;color:var(--mut);font-size:18px}
+.dpi{text-align:center;margin:10px 0 2px;color:var(--mut);font-size:14px;min-height:20px}.dpi b{color:var(--pine);font-size:16px}
+.dpn{display:flex;justify-content:space-between;margin:-4px 0 -30px;position:relative;z-index:1;pointer-events:none}.dpn .navbtn{pointer-events:auto}
+.dpms{display:grid;gap:14px}.dpms.two{grid-template-columns:1fr 1fr;gap:22px}
+.dpmt{text-align:center;font:700 17px "Fira Sans";line-height:44px;margin-bottom:2px}
+.dpg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px}
+.dpw{text-align:center;font-size:12px;color:var(--mut);font-weight:600;padding:2px 0 4px}
+.dpd{all:unset;box-sizing:border-box;cursor:pointer;height:42px;display:flex;align-items:center;justify-content:center;position:relative;-webkit-tap-highlight-color:transparent}
+.dpd span{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 15px "Fira Sans";position:relative;z-index:1;transition:background .12s}
+.dpd:hover span{background:#424242}
+.dpd.k-sun span{color:var(--bad)}
+.dpd.k-td span{box-shadow:inset 0 0 0 1.5px var(--mut)}
+.dpd.k-in{background:rgba(181,217,165,.2)}
+.dpd.k-in.k-l0{border-radius:12px 0 0 12px}.dpd.k-in.k-r0{border-radius:0 12px 12px 0}.dpd.k-in.k-l0.k-r0{border-radius:12px}
+.dpd.k-rs{background:linear-gradient(90deg,transparent 50%,rgba(181,217,165,.2) 50%)}
+.dpd.k-re{background:linear-gradient(90deg,rgba(181,217,165,.2) 50%,transparent 50%)}
+.dpd.k-rs.k-r0,.dpd.k-re.k-l0{background:none}
+.dpd.k-st span,.dpd.k-en span{background:var(--pine);color:#1f2a1c;font-weight:800;box-shadow:none}
+.dpd:focus-visible span{outline:2px solid var(--pine);outline-offset:2px}
+.dpb{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:-14px;background:var(--card);padding:8px 0 2px}.dpb .btn{flex:1}.dpb .btn:last-child{flex:1.4}
+.dpb .btn[disabled]{opacity:.45}
+input[type=date][readonly]{cursor:pointer}
+@media(prefers-reduced-motion:reduce){.dpd span{transition:none}}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -274,7 +306,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
     <div class="card">
       <h2 class="h2s">2. Angaben prüfen</h2>
       <div class="row"><div><label for="fName">Kunde</label><input id="fName" placeholder="Familie …"></div><div><label for="fPet">Name der Tiere</label><input id="fPet" placeholder="z. B. Azra"></div></div>
-      <div class="row"><div><label for="fFrom">Anreise</label><input type="date" id="fFrom"></div><div><label for="fTo">Abreise</label><input type="date" id="fTo"></div></div>
+      <div class="row"><div><label for="fFrom">Anreise</label><input type="date" id="fFrom" readonly></div><div><label for="fTo">Abreise</label><input type="date" id="fTo" readonly></div></div>
       <label>Tierart</label>
       <div class="seg" id="sAnimal"><button aria-pressed="true" data-x="katze">🐱 Katze</button><button aria-pressed="false" data-x="hund">🐶 Hund</button><button aria-pressed="false" data-x="kleintier">🐰 Kleintier</button><button aria-pressed="false" data-x="mobil">🚗 Mobil</button></div>
       <label id="lCount">Anzahl Katzen</label>
@@ -434,7 +466,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612081118';window.LV_VERSION=APP_V;
+ const APP_V='202612081126';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1029,7 +1061,7 @@ function editBooking(id){const b0=BOOK.find(x=>x.id===id);if(!b0)return;
   const mode=st.mode||(c&&c.total>old?'neu':'alt');
   const ck=L.length?check(room(st.room),o):{lv:'ok',t:''};
   openSheet(`<h2 class="h2m">Buchung bearbeiten</h2><p class="note">${esc(b0.name)}${b0.pet?' ('+esc(b0.pet)+')':''}</p>
-  <div class="row"><div><label for="eFrom">Anreise</label><input type="date" id="eFrom" value="${esc(st.from)}"></div><div><label for="eTo">Abreise</label><input type="date" id="eTo" value="${esc(st.to)}"></div></div>
+  <div class="row"><div><label for="eFrom">Anreise</label><input type="date" id="eFrom" value="${esc(st.from)}" readonly></div><div><label for="eTo">Abreise</label><input type="date" id="eTo" value="${esc(st.to)}" readonly></div></div>
   <div class="row"><div><label for="eCount">Anzahl ${ANI[ani].p}</label><input type="number" inputmode="numeric" min="1" max="99" id="eCount" value="${st.count}"></div><div><label for="ePa">Pauschalbetrag</label><input id="ePa" inputmode="decimal" placeholder="leer = normal" value="${st.pauschal?String(st.pauschal).replace('.',','):''}"></div></div>
   <label${ani!=='katze'?' hidden':''}>Zimmerart</label><div class="seg" id="eType"${ani!=='katze'?' hidden':''}><button data-x="gruppe" aria-pressed="${st.type==='gruppe'}">Gruppenzimmer</button><button data-x="einzel" aria-pressed="${st.type==='einzel'}">Einzelzimmer</button></div>
   <label for="eRoom">Zimmer</label><select id="eRoom">${ROOMS.filter(r=>roomAni(r)===ani).map(r=>{const k=L.length?check(r,o):{t:''};return`<option value="${r.id}" ${r.id===st.room?'selected':''}>${esc(r.name)} (${LOCN[r.loc]})${k.t?' – '+esc(k.t):''}</option>`}).join('')}</select>
@@ -1192,6 +1224,46 @@ let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.vis
   let any=false;bar.querySelectorAll('.tile').forEach(t=>{const o=stuck&&t.dataset.go===cur;t.classList.toggle('on',o);any=any||o});$('#tiles').classList.toggle('has-on',any)},{passive:true});
  $('#tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const g=document.getElementById('grp-'+t.dataset.go);if(!g){toast('Keine offenen Anfragen');return}
   fix();jump=Date.now()+900;setC(true);g.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+})();
+
+// ---- Zeitraum-Kalender ----
+(()=>{const PAIR={fFrom:['fFrom','fTo'],fTo:['fFrom','fTo'],eFrom:['eFrom','eTo'],eTo:['eFrom','eTo']};
+ const wrap=document.createElement('div');wrap.className='dpm';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label','Zeitraum wählen');document.body.appendChild(wrap);
+ const MN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+ let ids,A,B,act,view,ret;const TD=()=>ds(new Date());
+ const fmt=d=>{if(!d)return'–';const x=pd(d);return ['So','Mo','Di','Mi','Do','Fr','Sa'][x.getDay()]+', '+x.getDate()+'. '+MN[x.getMonth()].slice(0,3)+'.'};
+ const nDays=()=>A&&B?Math.round((pd(B)-pd(A))/864e5)+1:0;
+ function month(y,m){const f=new Date(y,m,1),off=(f.getDay()+6)%7,last=new Date(y,m+1,0).getDate();let h=`<div class="dpmo"><div class="dpmt">${MN[m]} ${y}</div><div class="dpg">`+['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<span class="dpw">${d}</span>`).join('');
+  for(let i=0;i<off;i++)h+='<span></span>';
+  for(let d=1;d<=last;d++){const s=ds(new Date(y,m,d)),dow=(off+d-1)%7;const inR=A&&B&&s>A&&s<B,st=s===A,en=s===B;
+   const cl=['dpd'];if(inR)cl.push('k-in');if(st)cl.push('k-st');if(en)cl.push('k-en');if(st&&B&&B!==A)cl.push('k-rs');if(en&&A&&A!==B)cl.push('k-re');if(dow===0||d===1)cl.push('k-l0');if(dow===6||d===last)cl.push('k-r0');if(s===TD())cl.push('k-td');if(isSun(s))cl.push('k-sun');
+   h+=`<button type="button" class="${cl.join(' ')}" data-dd="${s}" aria-label="${fmt(s)}${st?' (Anreise)':''}${en?' (Abreise)':''}" aria-pressed="${st||en}"><span>${d}</span></button>`}
+  return h+'</div></div>'}
+ function draw(){const n=nDays();const two=innerWidth>=700;
+  wrap.innerHTML=`<div class="dps"><div class="dph"><button type="button" class="dpf${act==='A'?' on':''}" data-act="A"><small>Anreise</small><b>${fmt(A)}</b></button><span class="dpa" aria-hidden="true">→</span><button type="button" class="dpf${act==='B'?' on':''}" data-act="B"><small>Abreise</small><b>${fmt(B)}</b></button></div>
+  <div class="dpi">${A&&B?`<b>${n} ${n===1?'Tag':'Tage'}</b>`:act==='A'?'Tippe auf den Anreisetag':'Tippe auf den Abreisetag'}</div>
+  <div class="dpn"><button type="button" class="navbtn" data-mv="-1" aria-label="Monat zurück">‹</button><button type="button" class="navbtn" data-mv="1" aria-label="Monat vor">›</button></div>
+  <div class="dpms${two?' two':''}">${month(view.getFullYear(),view.getMonth())}${month(new Date(view.getFullYear(),view.getMonth()+1,1).getFullYear(),new Date(view.getFullYear(),view.getMonth()+1,1).getMonth())}</div>
+  <div class="dpb"><button type="button" class="btn sec" data-x="no">Abbrechen</button><button type="button" class="btn" data-x="ok"${A&&B?'':' disabled'}>Übernehmen</button></div></div>`;
+ }
+ function open(id){ids=PAIR[id];const a=$('#'+ids[0]),b=$('#'+ids[1]);A=a.value||'';B=b.value||'';if(B&&A&&B<A)B='';act=(id===ids[1]&&A)?'B':'A';
+  const base=pd((act==='B'?B||A:A)||TD());view=new Date(base.getFullYear(),base.getMonth(),1);ret=document.activeElement;draw();wrap.classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>{const x=wrap.querySelector('.dpd.k-st,.dpd.k-td');(x||wrap.querySelector('.dpf.on')).focus({preventScroll:true})},30)}
+ function close(){wrap.classList.remove('on');document.body.style.overflow='';if(ret&&ret.isConnected)ret.focus({preventScroll:true})}
+ function apply(){const a=$('#'+ids[0]),b=$('#'+ids[1]);if(!a||!b){close();return}a.value=A;b.value=B;close();
+  for(const el of [b,a]){if(!el.isConnected)continue;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}}
+ wrap.addEventListener('click',e=>{if(e.target===wrap){close();return}const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.act){act=t.dataset.act==='B'&&!A?'A':t.dataset.act;draw();return}
+  if(t.dataset.mv){view=new Date(view.getFullYear(),view.getMonth()+(+t.dataset.mv),1);draw();return}
+  if(t.dataset.x==='no'){close();return}if(t.dataset.x==='ok'){if(A&&B)apply();return}
+  const d=t.dataset.dd;if(!d)return;
+  if(act==='A'){A=d;if(B&&B<A)B='';act='B'}else{if(!A||d<A){A=d;B=''}else B=d}
+  draw();const f=wrap.querySelector(`[data-dd="${d}"]`);if(f)f.focus({preventScroll:true})});
+ wrap.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return}const t=e.target.closest('.dpd');if(!t)return;const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!k)return;e.preventDefault();
+  const n=ds(add(pd(t.dataset.dd),k));let f=wrap.querySelector(`[data-dd="${n}"]`);if(!f){view=new Date(view.getFullYear(),view.getMonth()+(k>0?1:-1),1);draw();f=wrap.querySelector(`[data-dd="${n}"]`)}if(f)f.focus()});
+ const hit=e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&PAIR[t.id]){e.preventDefault();open(t.id)}};
+ document.addEventListener('click',hit,true);
+ document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&PAIR[t.id]&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();open(t.id)}},true);
+ window.openRange=open;
 })();
 
 // ---- Icons ----
