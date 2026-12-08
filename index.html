@@ -140,7 +140,10 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .tile svg{width:20px;height:20px;color:var(--pine);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:width .28s,height .28s}
 .tile .k{font:700 22px/1.15 "Fira Sans";transition:font-size .28s}
 .tile .n{font-size:12px;color:var(--mut);max-height:18px;opacity:1;overflow:hidden;transition:max-height .28s,opacity .2s}
-.tile.on{background:#3d4a39}.tile.empty{opacity:.45}
+.tile{position:relative;transition:padding .28s ease,background .2s,opacity .2s,transform .1s}
+.tiles.has-on .tile:not(.on){opacity:.4}
+.tile.on{background:#3a3a3a;opacity:1}
+.tile.on::after{content:"";position:absolute;left:28%;right:28%;bottom:-7px;height:4px;border-radius:2px;background:var(--c)}.tile.empty{opacity:.45}
 .compact .tile{flex-direction:row;justify-content:center;gap:7px;padding:6px 4px}
 .compact .tile svg{width:18px;height:18px}.compact .tile .k{font-size:17px}.compact .tile .n{max-height:0;opacity:0}
 .grp{scroll-margin-top:70px}
@@ -341,7 +344,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612080945';window.LV_VERSION=APP_V;
+ const APP_V='202612080948';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1065,7 +1068,7 @@ let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.vis
  addEventListener('scroll',()=>{const y=scrollY;if(!bar.offsetParent){lastY=y;return}fix();const stuck=bar.getBoundingClientRect().top<=0.5;
   if(!stuck)setC(false);else if(Date.now()>jump&&Date.now()>lock){if(y>lastY+4)setC(true);else if(y<lastY-4)setC(false)}lastY=y;
   let cur=null;document.querySelectorAll('#tasks .grp').forEach(e=>{if(e.getBoundingClientRect().top<140)cur=e.id.slice(4)});
-  bar.querySelectorAll('.tile').forEach(t=>t.classList.toggle('on',stuck&&t.dataset.go===cur))},{passive:true});
+  let any=false;bar.querySelectorAll('.tile').forEach(t=>{const o=stuck&&t.dataset.go===cur;t.classList.toggle('on',o);any=any||o});$('#tiles').classList.toggle('has-on',any)},{passive:true});
  $('#tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const g=document.getElementById('grp-'+t.dataset.go);if(!g){toast('Keine offenen Anfragen');return}
   fix();jump=Date.now()+900;setC(true);g.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
 })();
