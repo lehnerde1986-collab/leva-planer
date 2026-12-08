@@ -166,6 +166,15 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .kdel .bi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .kdel:hover{color:var(--bad);border-color:var(--bad)}.kdel:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
 .kdel.sure{background:var(--bad);border-color:var(--bad);color:#fff;font:700 14px "Fira Sans"}
+.osum{margin-top:14px;padding:14px}
+.osum .shd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}.osum .shd b{font-size:18px}
+.srow{display:flex;gap:10px;background:var(--bg);border-radius:12px;padding:9px 10px;margin-bottom:6px}
+.scol{width:6px;border-radius:3px;flex:none}.sin{flex:1;min-width:0}
+.stop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.stop b{font-size:15px}.stop .small{white-space:nowrap}
+.sbar{height:8px;border-radius:4px;background:#454545;margin:6px 0 4px;overflow:hidden}.sbar i{display:block;height:100%;border-radius:4px;transition:width .25s}
+.sbar.nocap{background:repeating-linear-gradient(90deg,#5a5a5a 0 6px,transparent 6px 10px)}
+.sfree{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;color:var(--mut);font-size:13px}.sfree i{width:11px;height:11px;border-radius:50%;opacity:.5;display:inline-block}
+@media(prefers-reduced-motion:reduce){.sbar i{transition:none}}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -305,6 +314,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 <section class="view" id="v-belegung">
   <div class="calhead"><button class="navbtn" id="wPrev" aria-label="Woche zurück">‹</button><h2 id="wTitle" style="font-size:clamp(20px,3vw,28px)"></h2><button class="navbtn" id="wNext" aria-label="Woche vor">›</button></div>
   <div class="occhead" id="occHW"><div id="occH"></div></div><div class="occ" id="occW"><div id="occ"></div></div>
+  <div class="card osum" id="occSum"></div>
   <div class="legend" id="occLeg"><span><i style="--c:var(--ok)"></i>Platz frei</span><span><i style="--c:var(--warn)"></i>Maximalanzahl bald erreicht</span><span><i style="--c:var(--bad)"></i>voll / überbelegt</span><span><b>E</b> = Einzelzimmer belegt</span><span><b style="color:#f2b648">+2</b> = offene Anfragen (rot: würde überbelegen)</span></div>
 </section>
 
@@ -400,7 +410,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612081015';window.LV_VERSION=APP_V;
+ const APP_V='202612081101';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1032,7 +1042,24 @@ function renderOcc(){const L=[];const PM=pendingMap();for(let i=0;i<21;i++)L.pus
   ROWS.push({r,name:r.name,sub:r.nocap?'ohne Höchstzahl':r.soft+'–'+r.max+' Plätze',cnt:d=>occ(r.id,d)})}
  ROWS.forEach((w,ri)=>{const r=w.r;h+=`<tr>${ri===0?`<td class="ogrp" rowspan="${ROWS.length}"><span>${esc(title)}</span></td>`:''}<td class="rc"><span class="rn" style="--c:${r.c}"><i></i><span><b>${esc(w.name)}</b><br><span class="small">${esc(w.sub)}</span></span></span></td>`+L.map(d=>{const x=w.cnt(d);const lv=!x.n?'':r.nocap?'lv1':x.ex||x.n>r.max?'lv3':x.n>r.soft?'lv2':'lv1';const pk=r.id+'|'+(w.pk!==undefined?w.pk:'')+'|'+d,pp=roomAni(r)==='mobil'||w.name==='Keine Einsätze'&&roomAni(r)==='mobil'?null:PM[pk];const pc=pp?(!r.nocap&&(x.ex||(x.n+pp.n)>r.max)?'pr':'pa'):'';return`<td class="c ${lv}"${pp?` data-pk="${esc(pk)}"`:''}>${x.n?(w.lbl||x.n):''}${x.ex?'<sup>E</sup>':''}${pp?`<sup class="pp ${pc}">+${pp.n}</sup>`:''}</td>`}).join('')+'</tr>'});h+='</table>'
  }
- $('#occ').innerHTML=h;window.__PM=PM;$('#occHW').scrollLeft=$('#occW').scrollLeft}
+ $('#occ').innerHTML=h;window.__PM=PM;window.__OL=L;$('#occHW').scrollLeft=$('#occW').scrollLeft;renderOccSum()}
+function visDays(){const L=window.__OL||[];const w=$('#occW'),t=w&&w.querySelector('table');if(!t||!L.length||!t.offsetWidth)return L;const lab=182,dw=(t.offsetWidth-lab)/L.length,sl=w.scrollLeft,vw=w.clientWidth-lab;
+ let a=Math.max(0,Math.floor(sl/dw+0.35)),b=Math.min(L.length-1,Math.ceil((sl+vw)/dw-0.35)-1);if(b<a)b=a;return L.slice(a,b+1)}
+function renderOccSum(){const el=$('#occSum');if(!el)return;const V=visDays();if(!V.length){el.innerHTML='';return}const f=V[0],l=V[V.length-1];
+ const dd=d=>{const x=pd(d);return x.getDate()+'.'+(x.getMonth()+1)+'.'};
+ const busy=[],free=[];
+ for(const r of ROOMS){const bs=BOOK.filter(b=>b.room===r.id&&b.to>=f&&b.from<=l);if(!bs.length){free.push(r);continue}
+  const ani=roomAni(r);let peak=0,ex=false;for(const d of V){const o=occ(r.id,d);if(o.n>peak)peak=o.n;if(o.ex)ex=true}
+  const from=bs.reduce((a,b)=>b.from<a?b.from:a,bs[0].from),to=bs.reduce((a,b)=>b.to>a?b.to:a,bs[0].to);
+  busy.push({r,ani,peak,ex,n:bs.length,from,to})}
+ const col=x=>x.r.nocap?'var(--pine)':(x.ex||x.peak>=x.r.max)?'var(--bad)':(x.r.soft&&x.peak>=x.r.soft)?'var(--warn)':'var(--ok)';
+ const line=x=>{if(x.ani==='mobil')return`${x.n} ${x.n===1?'Einsatz':'Einsätze'}`;const u=aw(x.ani==='katze'?'katze':x.ani,x.peak||2);
+  if(x.r.nocap)return`${x.peak} ${u} · ohne Höchstzahl`;if(x.ex)return`Einzelzimmer belegt · voll`;const fr=x.r.max-x.peak;return`${x.peak} von ${x.r.max} ${u} · ${fr>0?'noch '+fr+' frei':fr===0?'voll':Math.abs(fr)+' zu viel'}`};
+ const bar=x=>x.r.nocap?'<div class="sbar nocap"></div>':`<div class="sbar"><i style="width:${x.ex?100:Math.min(100,Math.round(x.peak/x.r.max*100))}%;background:${col(x)}"></i></div>`;
+ el.innerHTML=`<div class="shd"><b>Belegt</b><span class="small">${dd(f)} – ${dd(l)}${V.length<(window.__OL||[]).length?' · sichtbare Tage':''}</span></div>`+
+  (busy.length?busy.map(x=>`<div class="srow"><span class="scol" style="background:${x.r.c}"></span><div class="sin"><div class="stop"><b>${esc(x.r.name)}</b><span class="small">${dd(x.from)} – ${dd(x.to)}</span></div>${bar(x)}<div class="small" style="color:${col(x)}">${line(x)}</div></div></div>`).join(''):'<p class="small" style="margin:6px 0">In diesen Tagen ist kein Zimmer belegt.</p>')+
+  (free.length?`<div class="sfree"><span>Frei:</span>${free.map(r=>`<i style="background:${r.c}" title="${esc(r.name)}"></i>`).join('')}<span>${free.length} ${free.length===1?'Zimmer':'Zimmer'}</span></div>`:'')}
+(()=>{let sr=0;$('#occW').addEventListener('scroll',()=>{cancelAnimationFrame(sr);sr=requestAnimationFrame(renderOccSum)},{passive:true});addEventListener('resize',()=>{cancelAnimationFrame(sr);sr=requestAnimationFrame(renderOccSum)})})();
 (()=>{const a=$('#occW'),b=$('#occHW');let src=null;const sync=(f,t)=>()=>{if(src&&src!==f)return;src=f;t.scrollLeft=f.scrollLeft;cancelAnimationFrame(sync.r);sync.r=requestAnimationFrame(()=>{src=null})};a.addEventListener('scroll',sync(a,b),{passive:true});b.addEventListener('scroll',sync(b,a),{passive:true})})();
 $('#occ').addEventListener('click',e=>{const td=e.target.closest('[data-pk]');if(!td)return;const p=(window.__PM||{})[td.dataset.pk];if(!p)return;const [rid,,d]=td.dataset.pk.split('|');
  openSheet(`<h2 class="h2m">Offene Anfragen</h2><p class="note">${esc(room(rid).name)} · ${esc(dmy(d))} · vorgeschlagenes Zimmer</p>`+p.reqs.map(q=>`<div class="card" style="margin-top:10px"><b>${esc(q.name)}</b><div class="note">${q.count} ${aw(q.animal,q.count)} · ${esc(dmy(q.from))} – ${esc(dmy(q.to))}</div></div>`).join('')+`<button class="btn big" id="toReq">Zu den Anfragen</button><button class="btn sec big" data-close>Schließen</button>`);$('#toReq').onclick=()=>{closeSheet();show('aufgaben');window.scrollTo(0,0)}});
@@ -1144,7 +1171,7 @@ function decorate(root){
 decorate(document);let decQ=false;new MutationObserver(()=>{if(decQ)return;decQ=true;requestAnimationFrame(()=>{decQ=false;decorate(document)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 
 // ---- Navigation ----
-function show(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v))}
+function show(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='belegung')requestAnimationFrame(()=>{$('#occHW').scrollLeft=$('#occW').scrollLeft;renderOccSum()})}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 function renderAll(){renderTasks();renderCal();renderOcc();renderCalc()}
 
