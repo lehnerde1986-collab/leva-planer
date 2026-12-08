@@ -168,6 +168,51 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .medi{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.mrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}.mrow .seg button{padding:8px 6px;font-size:14px}.ml{font-size:14px;font-weight:700;color:var(--mut)}
 @media(max-width:420px){.mrow{grid-template-columns:minmax(0,1fr)}}
 .prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px}
+
+/* ---- Responsiv: Handy / Tablet / Querformat ---- */
+.h2l{font-size:clamp(26px,3.6vw + 12px,38px)}
+.h2s{font-size:clamp(21px,1.6vw + 15px,28px)}
+.h2m{font-size:clamp(20px,1.2vw + 15px,26px)}
+@media(max-width:600px){
+ header{padding:12px 14px 12px}
+ .brand{gap:6px 12px}
+ .brand img{height:40px;padding:3px 9px}
+ .brand h1{font-size:25px}
+ .brand span{flex-basis:100%;font-size:13px}
+ main{padding-top:14px}
+ .card{padding:16px}
+}
+@media(max-width:360px){
+ .brand img{height:34px}.brand h1{font-size:22px}
+ .card{padding:14px}
+ .task .pr>b{font-size:24px}.task .pr .btn{padding:0 12px}
+ .tiles{gap:6px}.tile .n{font-size:11px}
+}
+@media(min-width:700px){
+ body{font-size:17px}
+ input,select,textarea{font-size:17px;min-height:48px}
+ .small{font-size:14px}
+ label{font-size:15px}
+ .btn{min-height:50px;font-size:17px}
+ .btn.big{min-height:58px;font-size:18px}
+ .seg button{min-height:48px;font-size:16px}
+ .tiles{max-width:none}
+ .tile{padding:10px 6px 9px}.tile svg{width:24px;height:24px}.tile .k{font-size:26px}.tile .n{font-size:13.5px}
+ .compact .tile{padding:8px 6px}.compact .tile .k{font-size:19px}
+ .rows{font-size:16px}
+ .task h3{font-size:24px}
+ nav{justify-content:center;gap:clamp(8px,3vw,40px)}
+ nav button{flex:0 1 128px;font-size:13px;min-height:62px}
+ nav .ic{width:64px;height:34px}
+ nav .ic svg{width:24px;height:24px}
+ #v-preise>.card{max-width:780px!important;margin-left:auto!important;margin-right:auto!important}
+ .toast{font-size:16px}
+}
+@media(min-width:1100px){
+ #v-preise{columns:2;column-gap:18px}
+ #v-preise>.card{max-width:none!important;display:inline-block;width:100%;margin:0 0 18px!important;break-inside:avoid}
+ .tasks{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -187,7 +232,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   <div class="alert warn" id="editBan" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 16px"><span id="editTxt"></span><button class="btn sec" id="editCancel">Bearbeiten abbrechen</button></div>
   <div class="grid2">
     <div class="card">
-      <h2 style="font-size:26px">1. Anfrage einlesen</h2>
+      <h2 class="h2s">1. Anfrage einlesen</h2>
       <label class="drop" id="drop"><input type="file" id="file" accept="image/*"><span id="dropTxt">WhatsApp-Screenshot hier antippen oder hineinziehen</span></label>
       <label for="paste">… oder den Anfragetext einfügen</label><p class="small" style="margin:0 0 6px">Fragt jemand später nochmal an, einfach die alte Kostenaufstellung aus WhatsApp hier einlesen und Datum anpassen.</p>
       <textarea id="paste" placeholder="z. B. „Ich würde meine Katze Azra gerne vom 8. bis zum 12. Dezember …“"></textarea>
@@ -195,7 +240,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
       <p class="small" id="readMsg"></p>
     </div>
     <div class="card">
-      <h2 style="font-size:26px">2. Angaben prüfen</h2>
+      <h2 class="h2s">2. Angaben prüfen</h2>
       <div class="row"><div><label for="fName">Kunde</label><input id="fName" placeholder="Familie …"></div><div><label for="fPet">Name der Tiere</label><input id="fPet" placeholder="z. B. Azra"></div></div>
       <div class="row"><div><label for="fFrom">Anreise</label><input type="date" id="fFrom"></div><div><label for="fTo">Abreise</label><input type="date" id="fTo"></div></div>
       <label>Tierart</label>
@@ -231,7 +276,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
     </div>
   </div>
   <div class="card" style="margin-top:18px">
-    <h2 style="font-size:26px">3. Kostenaufstellung</h2>
+    <h2 class="h2s">3. Kostenaufstellung</h2>
     <div class="lines" id="lines"></div>
     <div class="total"><span>Gesamt</span><b id="total">0 €</b></div>
     <div class="alert r9" id="r9" hidden><span id="r9t"></span><br><button class="btn sec" id="r9b" style="margin-top:8px">Als Einzelzimmer berechnen</button></div>
@@ -241,7 +286,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 </section>
 
 <section class="view" id="v-aufgaben">
-  <h2 style="font-size:32px;margin-bottom:6px">Offene Anfragen</h2>
+  <h2 class="h2l" style="margin-bottom:6px">Offene Anfragen</h2>
   <div class="tbar" id="tbar" hidden><div class="tin"><div class="tiles" id="tiles"></div></div></div>
   <div id="tasks"></div>
 </section>
@@ -260,55 +305,55 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 
 <section class="view" id="v-preise">
   <div class="card" style="max-width:720px">
-    <h2 style="font-size:26px">Preise Katzen</h2>
+    <h2 class="h2s">Preise Katzen</h2>
     <div class="prices" id="prices"></div>
     <button class="btn big psave">Preise speichern</button>
     <p class="small">Schulferien BW sind bis Sommer 2027 hinterlegt (für die Ferienpauschale).</p>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
-    <h2 style="font-size:26px">Preise Hunde</h2>
+    <h2 class="h2s">Preise Hunde</h2>
     <div class="prices" id="pricesHund"></div>
     <div id="tarHund"></div>
     <button class="btn big psave">Preise speichern</button>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
-    <h2 style="font-size:26px">Preise Kleintiere</h2>
+    <h2 class="h2s">Preise Kleintiere</h2>
     <p class="note">„2. Tier“ = Aufpreis für jedes weitere Tier (leer = jedes Tier voller Preis). Preis 0 = noch nicht festgelegt.</p>
     <div id="tarKlein"></div>
     <button class="btn big psave">Preise speichern</button>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
-    <h2 style="font-size:26px">Preise Mobile Versorgung</h2>
+    <h2 class="h2s">Preise Mobile Versorgung</h2>
     <div class="prices" id="pricesMobil"></div>
     <button class="btn big psave">Preise speichern</button>
     <p class="small">Den Preis pro Besuch kann deine Frau bei jeder Anfrage individuell eintragen; hier steht nur der Vorschlag.</p>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
-    <h2 style="font-size:26px">Für alle Tiere</h2>
+    <h2 class="h2s">Für alle Tiere</h2>
     <div class="prices" id="pricesAll"></div>
     <button class="btn big psave">Preise speichern</button>
     <p class="small">Der Sonn- und Feiertagszuschlag gilt auf den Tagespreis. Feiertage in Baden-Württemberg erkennt die App automatisch.</p>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
-    <h2 style="font-size:26px">Zimmer &amp; Farben</h2>
+    <h2 class="h2s">Zimmer &amp; Farben</h2>
     <p class="note">Nach dem Streichen einfach Farbe und Namen anpassen – Kalender und Belegung übernehmen die neuen Farben sofort, bestehende Buchungen bleiben im richtigen Zimmer.</p>
     <div id="roomEd"></div>
     <button class="btn big" id="saveR">Zimmer speichern</button>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
-    <h2 style="font-size:26px">WhatsApp-Texte</h2>
+    <h2 class="h2s">WhatsApp-Texte</h2>
     <p class="note">Wird unter die Kostenaufstellung gesetzt. {energie} wird automatisch durch die Energiepauschale ersetzt.</p>
     <div id="txEd"></div>
     <button class="btn big" id="saveTx">Texte speichern</button>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
-    <h2 style="font-size:26px">Kundenkartei</h2>
+    <h2 class="h2s">Kundenkartei</h2>
     <p class="note">Wird automatisch gefüllt, sobald du eine Kostenaufstellung erstellst. Erkennt die App einen Kunden wieder (auch bei abgeschnittenem Namen oder am Tiernamen), übernimmt sie Name, Tiere, Anzahl, Zimmer, Medigabe und Hol-/Bringservice vom letzten Mal.</p>
     <input id="kunQ" placeholder="Kunde oder Tier suchen" style="margin:6px 0 8px">
     <div id="kunList"></div>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px" id="gcalCard" hidden>
-    <h2 style="font-size:26px">Google Kalender (Business Calendar)</h2>
+    <h2 class="h2s">Google Kalender (Business Calendar)</h2>
     <p class="small" id="gcSt" style="font-weight:700"></p>
     <p class="note">Bestätigte Buchungen erscheinen automatisch im eigenen Google-Kalender „Pensionsplaner“ – mit Name, Anzahl Katzen, Zimmer und Zimmerfarbe. Änderungen und Stornos werden mitgezogen.</p>
     <button class="btn sec big" id="gcScript">1. Skript kopieren</button>
@@ -317,7 +362,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
     <div id="gcRes" class="alert" hidden aria-live="polite"></div>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px" id="dataCard">
-    <h2 style="font-size:26px">Daten &amp; Sync</h2>
+    <h2 class="h2s">Daten &amp; Sync</h2>
     <div id="syncBox" hidden><p class="note">Sync-Code dieses Geräts – auf dem zweiten Handy denselben Code eingeben, dann seht ihr beide dieselben Anfragen und Buchungen:</p><p class="small" id="syncSt" style="text-align:center;margin:0 0 6px">Sync wird verbunden …</p><div id="syncCode" style="font:700 26px 'Fira Sans';letter-spacing:2px;text-align:center;background:var(--bg);border-radius:12px;padding:12px;user-select:all"></div><button class="btn sec big" id="syncSet">Code von anderem Gerät eingeben</button></div>
     <p class="note">Alle Anfragen, Buchungen, Preise und Zimmer als Text sichern oder in eine andere Version des Planers übernehmen.</p>
     <button class="btn sec big" id="expBtn">Daten exportieren (kopieren)</button>
@@ -328,7 +373,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 </main>
 
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
-<div class="modal" id="pick"><div class="sheet pick"><h2 style="font-size:24px">Keine Tierart erkannt</h2><p class="note">Bitte wählen, worum es in der Anfrage geht:</p>
+<div class="modal" id="pick"><div class="sheet pick"><h2 class="h2m">Keine Tierart erkannt</h2><p class="note">Bitte wählen, worum es in der Anfrage geht:</p>
 <div class="pgrid"><button data-x="katze" style="--g1:#b5d9a5;--g2:#7fb87a"><span>🐱</span>Katze</button><button data-x="hund" style="--g1:#b9a2e8;--g2:#8a6fd0"><span>🐶</span>Hund</button><button data-x="kleintier" style="--g1:#9fe3e6;--g2:#4fb7bd"><span>🐰</span>Kleintiere</button><button data-x="mobil" style="--g1:#cfd8dc;--g2:#90a4ae"><span>🚗</span>Mobiler Einsatz</button></div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -350,7 +395,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612080950';window.LV_VERSION=APP_V;
+ const APP_V='202612080953';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -861,7 +906,7 @@ function renderTasks(){
 $('#tasks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.ed)editReq(b.dataset.ed);
  if(b.dataset.cp){const r=REQ.find(x=>x.id===b.dataset.cp);if(r)copy(r.text)}
- if(b.dataset.no){const r=REQ.find(x=>x.id===b.dataset.no);if(!r)return;openSheet(`<h2 style="font-size:24px">Anfrage absagen?</h2><p>Die Anfrage von <b>${esc(r.name)}</b> wird endgültig gelöscht und kann nicht wiederhergestellt werden.</p><div class="acts" style="display:flex;gap:8px"><button class="btn sec" data-close style="flex:1">Abbrechen</button><button class="btn bad" id="reallyNo" style="flex:1">Endgültig absagen</button></div>`);$('#reallyNo').onclick=()=>{del('requests',r.id);closeSheet();toast('Anfrage gelöscht')}}
+ if(b.dataset.no){const r=REQ.find(x=>x.id===b.dataset.no);if(!r)return;openSheet(`<h2 class="h2m">Anfrage absagen?</h2><p>Die Anfrage von <b>${esc(r.name)}</b> wird endgültig gelöscht und kann nicht wiederhergestellt werden.</p><div class="acts" style="display:flex;gap:8px"><button class="btn sec" data-close style="flex:1">Abbrechen</button><button class="btn bad" id="reallyNo" style="flex:1">Endgültig absagen</button></div>`);$('#reallyNo').onclick=()=>{del('requests',r.id);closeSheet();toast('Anfrage gelöscht')}}
  if(b.dataset.ok)confirmFlow(b.dataset.ok);
 });
 
@@ -882,7 +927,7 @@ function confirmFlow(id){const r0=REQ.find(x=>x.id===id);if(!r0)return;const r=J
   const al9=aloneDays(r),nd=days(r.from,r.to).length;
   if((r.animal||'katze')==='katze'&&st.type==='gruppe'&&r.count===1&&al9)al+=`<div class="alert r9">${al9===nd?'Im ganzen Zeitraum ist aktuell keine andere Katze':'An '+al9+' von '+nd+' Tagen ist aktuell keine andere Katze'} in ${LOCN[r.loc]} angemeldet. ${r.type==='einzel'?' Der Preis ist bereits als Einzelzimmer berechnet.':' Laut Regel 9 wird dann ein Einzelzimmer berechnet.'}${r.type==='gruppe'?'<br><button class="btn sec" id="cnvE" style="margin-top:8px">Auf Einzelzimmer umrechnen &amp; Text kopieren</button>':''}</div>`;
   const grp=loc=>!list.some(x=>x.rm.loc===loc)?'':`<h3 style="font-size:18px;margin-top:14px">${LOCN[loc]}</h3><div class="rooms">`+list.filter(x=>x.rm.loc===loc).map(x=>`<button class="room" style="--c:${x.rm.c}" data-room="${x.rm.id}" aria-pressed="${x.rm.id===st.room}"${x.ck.lv==='lock'?' disabled':''}><i></i><span><b>${esc(x.rm.name)}</b>${x.rm.id===best?'<span class="tag">Vorschlag</span>':''}<br><span class="small">${x.rm.loc==='mobil'?'Einsatz beim Kunden zu Hause':x.rm.nocap?'Belegung entscheidet ihr selbst':'Platz für '+x.rm.soft+'–'+x.rm.max}${x.rm.single?' · auch Einzelzimmer':''}</span></span><span class="st ${x.ck.lv}">${esc(x.ck.t)}</span></button>`).join('')+'</div>';
-  openSheet(`<h2 style="font-size:24px">Buchung bestätigen</h2><p class="note">${esc(r.name)} · ${esc(dmy(r.from))} – ${esc(dmy(r.to))} · ${r.count} ${aw(ani,r.count)}</p>
+  openSheet(`<h2 class="h2m">Buchung bestätigen</h2><p class="note">${esc(r.name)} · ${esc(dmy(r.from))} – ${esc(dmy(r.to))} · ${r.count} ${aw(ani,r.count)}</p>
   <label${ani!=='katze'?' hidden':''}>Zimmerart</label><div class="seg" id="cType"${ani!=='katze'?' hidden':''}><button data-x="gruppe" aria-pressed="${st.type==='gruppe'}">Gruppenzimmer</button><button data-x="einzel" aria-pressed="${st.type==='einzel'}">Einzelzimmer</button></div>
   <label>Zimmer</label>${grp('dottingen')}${grp('undingen')}${grp('mobil')}${al}
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn sec" data-close style="flex:1">Abbrechen</button><button class="btn" id="doBook" style="flex:2">In Kalender eintragen</button></div>`);
@@ -918,7 +963,7 @@ $('#mPrev').onclick=()=>{cal.setMonth(cal.getMonth()-1);renderCal()};$('#mNext')
 $('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)dayDetail(b.dataset.d)});
 function dayDetail(s){const bs=BOOK.filter(b=>s>=b.from&&s<=b.to);
  const rs=ROOMS.map(r=>{const x=occ(r.id,s);return x.n?`<span style="--c:${r.c}"><i></i>${esc(r.name)}: ${x.n}${r.nocap?'':'/'+r.max}${x.ex?' (E)':''}</span>`:''}).join('');
- openSheet(`<h2 style="font-size:24px">${pd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</h2>${holName(s)?`<p class="note">${esc(holName(s))}</p>`:''}
+ openSheet(`<h2 class="h2m">${pd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</h2>${holName(s)?`<p class="note">${esc(holName(s))}</p>`:''}
  ${bs.length?`<div class="legend">${rs}</div>`+bs.map(b=>`<div class="card" style="margin-top:10px;border-left:8px solid ${room(b.room).c}"><b style="font-size:18px">${esc(b.name)}</b><div class="note">${b.count} ${aw(b.animal,b.count)}${b.pet?' ('+esc(b.pet)+')':''} · ${esc(room(b.room).name)}, ${esc(LOCN[room(b.room).loc])}${(b.animal||'katze')==='katze'?' · '+(b.type==='einzel'?'Einzelzimmer':'Gruppe'):''}<br>${esc(dmy(b.from))} – ${esc(dmy(b.to))} · ${eur(+b.total||0)}${b.offen>0?` <b style="color:var(--warn)">(noch offen: ${eur(b.offen)})</b>`:''}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec" data-bcp="${esc(b.id)}" style="flex:1">Text kopieren</button><button class="btn sec" data-bed="${esc(b.id)}" style="flex:1">Bearbeiten</button><button class="btn sec" data-bdel="${esc(b.id)}" style="flex:1">Stornieren</button></div></div>`).join(''):'<p class="note">An diesem Tag ist keine Katze gebucht.</p>'}
  <button class="btn sec big" data-close>Schließen</button>`);
  $('#sheet').querySelectorAll('[data-bcp]').forEach(x=>x.onclick=()=>{const b=BOOK.find(y=>y.id===x.dataset.bcp);if(b)copy(b.text||'')});
@@ -934,7 +979,7 @@ function editBooking(id){const b0=BOOK.find(x=>x.id===id);if(!b0)return;
   const o={...b0,...st,loc:room(st.room).loc||b0.loc||'undingen',skip:b0.id};const c=L.length?calc(o):null;const old=+b0.total||0;
   const mode=st.mode||(c&&c.total>old?'neu':'alt');
   const ck=L.length?check(room(st.room),o):{lv:'ok',t:''};
-  openSheet(`<h2 style="font-size:24px">Buchung bearbeiten</h2><p class="note">${esc(b0.name)}${b0.pet?' ('+esc(b0.pet)+')':''}</p>
+  openSheet(`<h2 class="h2m">Buchung bearbeiten</h2><p class="note">${esc(b0.name)}${b0.pet?' ('+esc(b0.pet)+')':''}</p>
   <div class="row"><div><label for="eFrom">Anreise</label><input type="date" id="eFrom" value="${esc(st.from)}"></div><div><label for="eTo">Abreise</label><input type="date" id="eTo" value="${esc(st.to)}"></div></div>
   <div class="row"><div><label for="eCount">Anzahl ${ANI[ani].p}</label><input type="number" inputmode="numeric" min="1" max="99" id="eCount" value="${st.count}"></div><div><label for="ePa">Pauschalbetrag</label><input id="ePa" inputmode="decimal" placeholder="leer = normal" value="${st.pauschal?String(st.pauschal).replace('.',','):''}"></div></div>
   <label${ani!=='katze'?' hidden':''}>Zimmerart</label><div class="seg" id="eType"${ani!=='katze'?' hidden':''}><button data-x="gruppe" aria-pressed="${st.type==='gruppe'}">Gruppenzimmer</button><button data-x="einzel" aria-pressed="${st.type==='einzel'}">Einzelzimmer</button></div>
@@ -984,7 +1029,7 @@ function renderOcc(){const L=[];const PM=pendingMap();for(let i=0;i<21;i++)L.pus
  }
  $('#occ').innerHTML=h;window.__PM=PM}
 $('#occ').addEventListener('click',e=>{const td=e.target.closest('[data-pk]');if(!td)return;const p=(window.__PM||{})[td.dataset.pk];if(!p)return;const [rid,,d]=td.dataset.pk.split('|');
- openSheet(`<h2 style="font-size:22px">Offene Anfragen</h2><p class="note">${esc(room(rid).name)} · ${esc(dmy(d))} · vorgeschlagenes Zimmer</p>`+p.reqs.map(q=>`<div class="card" style="margin-top:10px"><b>${esc(q.name)}</b><div class="note">${q.count} ${aw(q.animal,q.count)} · ${esc(dmy(q.from))} – ${esc(dmy(q.to))}</div></div>`).join('')+`<button class="btn big" id="toReq">Zu den Anfragen</button><button class="btn sec big" data-close>Schließen</button>`);$('#toReq').onclick=()=>{closeSheet();show('aufgaben');window.scrollTo(0,0)}});
+ openSheet(`<h2 class="h2m">Offene Anfragen</h2><p class="note">${esc(room(rid).name)} · ${esc(dmy(d))} · vorgeschlagenes Zimmer</p>`+p.reqs.map(q=>`<div class="card" style="margin-top:10px"><b>${esc(q.name)}</b><div class="note">${q.count} ${aw(q.animal,q.count)} · ${esc(dmy(q.from))} – ${esc(dmy(q.to))}</div></div>`).join('')+`<button class="btn big" id="toReq">Zu den Anfragen</button><button class="btn sec big" data-close>Schließen</button>`);$('#toReq').onclick=()=>{closeSheet();show('aufgaben');window.scrollTo(0,0)}});
 $('#wPrev').onclick=()=>{wk=add(wk,-7);renderOcc()};$('#wNext').onclick=()=>{wk=add(wk,7);renderOcc()};
 
 // ---- Preise ----
@@ -1062,7 +1107,7 @@ $('#impBtn').onclick=async()=>{let d;try{d=JSON.parse($('#impTx').value)}catch(e
  if(db){for(const r of R)await put('requests',r);for(const b of B)await put('bookings',b);if(d.P){P={...P,...d.P};await db.doc('settings/prices').set({...P}).catch(()=>{})}if(d.ROOMS){applyRooms(d.ROOMS);await db.doc('settings/rooms').set({list:ROOMS}).catch(()=>{})}}
  else{for(const r of R){if(!REQ.some(x=>x.id===r.id))REQ.push(r)}for(const b of B){if(!BOOK.some(x=>x.id===b.id))BOOK.push(b)}if(d.P)P={...P,...d.P};if(d.ROOMS)applyRooms(d.ROOMS);lsSave()}
  $('#impBtn').disabled=false;$('#impTx').value='';renderPrices();renderRoomEd();renderAll();toast(R.length+' Anfragen und '+B.length+' Buchungen übernommen')};
-if(window.LVSA){$('#syncBox').hidden=false;setTimeout(()=>{if(!db&&!window.__syncState){window.__syncState='Kein Sync – Daten nur auf diesem Gerät';$('#syncSt').textContent=window.__syncState}},12000);$('#syncCode').textContent=LVSA.code();$('#syncSet').onclick=()=>{openSheet(`<h2 style="font-size:24px">Sync-Code eingeben</h2><p class="note">Code vom anderen Gerät eingeben. Danach lädt der Planer neu und holt die Daten.</p><input id="scIn" autocomplete="off" autocapitalize="characters" placeholder="LV-XXXX-XXXX"><div style="display:flex;gap:8px;margin-top:14px"><button class="btn sec" data-close style="flex:1">Abbrechen</button><button class="btn" id="scOk" style="flex:1">Übernehmen</button></div>`);$('#scOk').onclick=()=>{const v=$('#scIn').value.trim().toUpperCase();if(v.length<11){toast('Code zu kurz');return}LVSA.setCode(v)}}}
+if(window.LVSA){$('#syncBox').hidden=false;setTimeout(()=>{if(!db&&!window.__syncState){window.__syncState='Kein Sync – Daten nur auf diesem Gerät';$('#syncSt').textContent=window.__syncState}},12000);$('#syncCode').textContent=LVSA.code();$('#syncSet').onclick=()=>{openSheet(`<h2 class="h2m">Sync-Code eingeben</h2><p class="note">Code vom anderen Gerät eingeben. Danach lädt der Planer neu und holt die Daten.</p><input id="scIn" autocomplete="off" autocapitalize="characters" placeholder="LV-XXXX-XXXX"><div style="display:flex;gap:8px;margin-top:14px"><button class="btn sec" data-close style="flex:1">Abbrechen</button><button class="btn" id="scOk" style="flex:1">Übernehmen</button></div>`);$('#scOk').onclick=()=>{const v=$('#scIn').value.trim().toUpperCase();if(v.length<11){toast('Code zu kurz');return}LVSA.setCode(v)}}}
 
 // ---- Einstellungen einklappbar ----
 document.querySelectorAll('#v-preise .card').forEach(c=>{const h=c.querySelector('h2');if(!h)return;const b=document.createElement('div');b.className='cbody';b.hidden=true;[...c.childNodes].filter(n=>n!==h).forEach(n=>b.appendChild(n));c.appendChild(b);c.classList.add('fold');
