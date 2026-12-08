@@ -187,6 +187,12 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .sgh{font-weight:700;font-size:14px;color:var(--mut);margin:16px 0 4px}
 .sli{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:15px}.sli b small{font-weight:400;color:var(--mut);font-size:13px}
 @media(min-width:700px){.stiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.btn{min-width:0;max-width:100%;text-align:center;line-height:1.2}
+.acts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.acts3 .btn{flex-direction:column;gap:4px;padding:8px 4px;min-height:62px;font-size:14px}
+.acts3 .btn .bi{width:20px;height:20px}
+.btn{hyphens:auto;-webkit-hyphens:auto}
+@media(max-width:360px){.btn{padding-left:10px;padding-right:10px;font-size:15px;gap:6px}.acts3 .btn{font-size:12.5px;padding:8px 2px}}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -383,7 +389,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
     <h2 class="h2s">Statistik</h2>
     <div class="ysel"><label for="stYear">Kalenderjahr</label><select id="stYear"></select></div>
     <div id="statBox"></div>
-    <p class="note" style="margin-top:12px">Gezählt werden bestätigte Buchungen nach Anreisetag. Ein Aufenthalt über Silvester zählt also zum Jahr der Anreise.</p>
+    <p class="note" style="margin-top:12px">Gezählt wird jedes Tier aus einer bestätigten Buchung, sobald sein Anreisetag erreicht ist – egal ob es später früher abgeholt oder verlängert wird. Ein Aufenthalt über Silvester zählt zum Jahr der Anreise.</p>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px" id="gcalCard" hidden>
     <h2 class="h2s">Google Kalender (Business Calendar)</h2>
@@ -428,7 +434,7 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612081112';window.LV_VERSION=APP_V;
+ const APP_V='202612081118';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1007,7 +1013,7 @@ $('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b
 function dayDetail(s){const bs=BOOK.filter(b=>s>=b.from&&s<=b.to);
  const rs=ROOMS.map(r=>{const x=occ(r.id,s);return x.n?`<span style="--c:${r.c}"><i></i>${esc(r.name)}: ${x.n}${r.nocap?'':'/'+r.max}${x.ex?' (E)':''}</span>`:''}).join('');
  openSheet(`<h2 class="h2m">${pd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</h2>${holName(s)?`<p class="note">${esc(holName(s))}</p>`:''}
- ${bs.length?`<div class="legend">${rs}</div>`+bs.map(b=>`<div class="card" style="margin-top:10px;border-left:8px solid ${room(b.room).c}"><b style="font-size:18px">${esc(b.name)}</b><div class="note">${b.count} ${aw(b.animal,b.count)}${b.pet?' ('+esc(b.pet)+')':''} · ${esc(room(b.room).name)}, ${esc(LOCN[room(b.room).loc])}${(b.animal||'katze')==='katze'?' · '+(b.type==='einzel'?'Einzelzimmer':'Gruppe'):''}<br>${esc(dmy(b.from))} – ${esc(dmy(b.to))} · ${eur(+b.total||0)}${b.offen>0?` <b style="color:var(--warn)">(noch offen: ${eur(b.offen)})</b>`:''}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec" data-bcp="${esc(b.id)}" style="flex:1">Text kopieren</button><button class="btn sec" data-bed="${esc(b.id)}" style="flex:1">Bearbeiten</button><button class="btn sec" data-bdel="${esc(b.id)}" style="flex:1">Stornieren</button></div></div>`).join(''):'<p class="note">An diesem Tag ist keine Katze gebucht.</p>'}
+ ${bs.length?`<div class="legend">${rs}</div>`+bs.map(b=>`<div class="card" style="margin-top:10px;border-left:8px solid ${room(b.room).c}"><b style="font-size:18px">${esc(b.name)}</b><div class="note">${b.count} ${aw(b.animal,b.count)}${b.pet?' ('+esc(b.pet)+')':''} · ${esc(room(b.room).name)}, ${esc(LOCN[room(b.room).loc])}${(b.animal||'katze')==='katze'?' · '+(b.type==='einzel'?'Einzelzimmer':'Gruppe'):''}<br>${esc(dmy(b.from))} – ${esc(dmy(b.to))} · ${eur(+b.total||0)}${b.offen>0?` <b style="color:var(--warn)">(noch offen: ${eur(b.offen)})</b>`:''}</div><div class="acts3"><button class="btn sec" data-bcp="${esc(b.id)}">Kopieren</button><button class="btn sec" data-bed="${esc(b.id)}">Bearbeiten</button><button class="btn sec" data-bdel="${esc(b.id)}">Stornieren</button></div></div>`).join(''):'<p class="note">An diesem Tag ist keine Katze gebucht.</p>'}
  <button class="btn sec big" data-close>Schließen</button>`);
  $('#sheet').querySelectorAll('[data-bcp]').forEach(x=>x.onclick=()=>{const b=BOOK.find(y=>y.id===x.dataset.bcp);if(b)copy(b.text||'')});
  $('#sheet').querySelectorAll('[data-bed]').forEach(x=>x.onclick=()=>editBooking(x.dataset.bed));
@@ -1206,7 +1212,7 @@ function renderAll(){renderTasks();renderCal();renderOcc();renderCalc();renderSt
 function renderStat(){const sel=$('#stYear'),box=$('#statBox');if(!sel||!box)return;const now=new Date().getFullYear();
  const ys=[...new Set([now,...BOOK.map(b=>+String(b.from).slice(0,4)).filter(Boolean)])].sort((a,b)=>b-a);const cur=+sel.value||now;
  sel.innerHTML=ys.map(y=>`<option value="${y}"${y===cur?' selected':''}>${y}</option>`).join('');const Y=+sel.value||now;
- const B=BOOK.filter(b=>String(b.from).slice(0,4)===String(Y));const A=b=>b.animal||roomAni(room(b.room))||'katze';
+ const TD=ds(new Date());const BY=BOOK.filter(b=>String(b.from).slice(0,4)===String(Y));const B=BY.filter(b=>b.from<=TD);const FUT=BY.length-B.length;const A=b=>b.animal||roomAni(room(b.room))||'katze';
  const days=b=>Math.max(1,Math.round((pd(b.to)-pd(b.from))/864e5)+1);const sum=(L,f)=>L.reduce((a,b)=>a+f(b),0);
  const K=B.filter(b=>A(b)==='katze'),H=B.filter(b=>A(b)==='hund'),T=B.filter(b=>A(b)==='kleintier'),M=B.filter(b=>A(b)==='mobil');
  const nK=sum(K,b=>+b.count||0),nH=sum(H,b=>+b.count||0),nT=sum(T,b=>+b.count||0),nM=M.length;
@@ -1216,9 +1222,9 @@ function renderStat(){const sel=$('#stYear'),box=$('#statBox');if(!sel||!box)ret
  const list=(title,rows,unit)=>rows.length?`<div class="sgh">${title}</div>`+rows.map(([k,v])=>`<div class="sli"><span>${esc(k)}</span><b>${v}${unit?' <small>'+unit(v)+'</small>':''}</b></div>`).join(''):'';
  const mobSp={};for(const b of M){const sp=(b.mob&&b.mob.species)||[];for(const k of (sp.length?sp:['?'])){const x=SPEC.find(s=>s[0]===k);const n=x?x[2]:'Sonstige';mobSp[n]=(mobSp[n]||0)+1}if(b.mob&&b.mob.extra)mobSp[b.mob.extra]=(mobSp[b.mob.extra]||0)+1}
  const dk=sum(K,b=>(+b.count||0)*days(b)),dh=sum(H,b=>(+b.count||0)*days(b)),dt=sum(T,b=>(+b.count||0)*days(b));
- box.innerHTML=!B.length?`<p class="note" style="margin:10px 0 0">Für ${Y} gibt es noch keine bestätigten Buchungen.</p>`:
+ box.innerHTML=!B.length?`<p class="note" style="margin:10px 0 0">Für ${Y} war noch kein Tier da.${FUT?` ${FUT} bestätigte ${FUT===1?'Buchung zählt':'Buchungen zählen'} ab dem Anreisetag mit.`:''}</p>`:
  `<div class="stiles">${tile('🐱','Katzen',nK,dk+' Betreuungstage','#3a78d8')}${tile('🐶','Hunde',nH,dh+' Betreuungstage','#9575cd')}${tile('🐰','Kleintiere',nT,dt+' Betreuungstage','#4fc3c7')}${tile('🚗','Außeneinsätze',nM,sum(M,b=>days(b))+' Einsatztage','#90a4ae')}</div>
- <div class="stot">Insgesamt <b>${nK+nH+nT}</b> Tiere in der Pension und <b>${nM}</b> Außeneinsätze bei <b>${B.length}</b> Buchungen</div>`+
+ <div class="stot">Insgesamt <b>${nK+nH+nT}</b> Tiere in der Pension und <b>${nM}</b> Außeneinsätze bei <b>${B.length}</b> Buchungen</div>${FUT?`<p class="small" style="margin:4px 2px 0">Dazu ${FUT} bestätigte ${FUT===1?'Buchung':'Buchungen'}, ${FUT===1?'deren':'deren'} Anreise noch bevorsteht – ${FUT===1?'sie zählt':'sie zählen'} ab dem Anreisetag mit.</p>`:''}`+
  list('Katzen nach Standort',group(K,b=>(LOCN[b.loc]||LOCN[room(b.room).loc]||'–')+' · '+(b.type==='einzel'?'Einzelzimmer':'Gruppenzimmer'),b=>+b.count||0),v=>v===1?'Katze':'Katzen')+
  list('Hunde nach Art',group(H,b=>tarName(b.tar),b=>+b.count||0),v=>v===1?'Hund':'Hunde')+
  list('Kleintiere nach Art',group(T,b=>tarName(b.tar),b=>+b.count||0),v=>v===1?'Tier':'Tiere')+
