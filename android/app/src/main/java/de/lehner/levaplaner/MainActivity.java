@@ -1,0 +1,128 @@
+package de.lehner.levaplaner;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+public class MainActivity extends Activity {
+    static final String HOME = "https://lehnerde1986-collab.github.io/leva-planer/";
+    static final String HOST = "lehnerde1986-collab.github.io";
+    static final int REQ_FILE = 11;
+
+    WebView web;
+    ValueCallback<Uri[]> fileCb;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        web = new WebView(this);
+        web.setBackgroundColor(Color.parseColor("#2a2a2a"));
+        setContentView(web);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setSupportMultipleWindows(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(true);
+        s.setUserAgentString(s.getUserAgentString() + " LeVaPlanerApp/" + version());
+        web.addJavascriptInterface(new Bridge(), "LVApp");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if ("https".equals(u.getScheme()) && HOST.equals(u.getHost())) return false;
+                openExternal(u.toString());
+                return true;
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("image/*");
+                try { startActivityForResult(Intent.createChooser(i, "Screenshot wählen"), REQ_FILE); }
+                catch (ActivityNotFoundException e) { fileCb = null; return false; }
+                return true;
+            }
+        });
+        if (b != null) web.restoreState(b); else web.loadUrl(HOME);
+    }
+
+    String version() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "1"; }
+    }
+
+    void openExternal(String url) {
+        try {
+            Intent i = url.startsWith("intent:") ? Intent.parseUri(url, Intent.URI_INTENT_SCHEME) : new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            Toast.makeText(this, "Konnte den Link nicht öffnen", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onPause() { web.onPause(); super.onPause(); }
+    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("(window.lvBack&&window.lvBack())?1:0", r -> {
+            if ("1".equals(r)) return;
+            if (web.canGoBack()) web.goBack(); else moveTaskToBack(true);
+        });
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_FILE && fileCb != null) {
+            Uri u = (res == RESULT_OK && data != null) ? data.getData() : null;
+            fileCb.onReceiveValue(u != null ? new Uri[]{u} : null);
+            fileCb = null;
+            return;
+        }
+        super.onActivityResult(req, res, data);
+    }
+
+    class Bridge {
+        @JavascriptInterface public String version() { return MainActivity.this.version(); }
+        @JavascriptInterface public void openUrl(String url) { runOnUiThread(() -> openExternal(url)); }
+        @JavascriptInterface public boolean copy(String text) {
+            try {
+                ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(ClipData.newPlainText("LeVa", text));
+                return true;
+            } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface public void setBar(String hex) {
+            runOnUiThread(() -> {
+                try {
+                    int c = Color.parseColor(hex);
+                    getWindow().setStatusBarColor(c);
+                    getWindow().setNavigationBarColor(c);
+                    View d = getWindow().getDecorView();
+                    d.setSystemUiVisibility(d.getSystemUiVisibility() & ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR));
+                } catch (Exception ignored) {}
+            });
+        }
+    }
+}

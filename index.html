@@ -466,7 +466,7 @@ input[type=date][readonly]{cursor:pointer}
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612120812';window.LV_VERSION=APP_V;
+ const APP_V='202612120820';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -794,7 +794,7 @@ $('#cEnergie').addEventListener('change',()=>{energieTouched=true;renderCalc()})
 
 // ---- Toast / Kopieren ----
 let tt;function toast(m){$('#toast').textContent=m;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),2600)}
-function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('Kopiert – jetzt in WhatsApp einfügen'),()=>fallbackCopy(t))}catch(e){fallbackCopy(t)}}
+function copy(t){try{if(window.LVApp&&LVApp.copy&&LVApp.copy(t)){toast('Kopiert – jetzt in WhatsApp einfügen');return}}catch(e){}try{navigator.clipboard.writeText(t).then(()=>toast('Kopiert – jetzt in WhatsApp einfügen'),()=>fallbackCopy(t))}catch(e){fallbackCopy(t)}}
 function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'Kopiert – jetzt in WhatsApp einfügen':'Kopieren nicht möglich – Text aus der Vorschau markieren')}
 
 // ---- Screenshot / Auslesen ----
@@ -1014,6 +1014,7 @@ function confirmFlow(id){const r0=REQ.find(x=>x.id===id);if(!r0)return;const r=J
 // ---- Sheet ----
 function openSheet(h){$('#sheet').innerHTML=h;$('#modal').classList.add('on')}
 function closeSheet(){$('#modal').classList.remove('on')}
+window.lvBack=()=>{const d=document.querySelector('.dpm.on');if(d){d.querySelector('[data-x=no]')?.click();return true}if($('#pick')?.classList.contains('on')){$('#pick').classList.remove('on');return true}if($('#modal').classList.contains('on')){closeSheet();return true}return false};
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
