@@ -322,7 +322,7 @@ input[type=date][readonly]{cursor:pointer}
       <div id="catOnly"><label>Zimmerart</label>
       <div class="seg" id="sType"><button aria-pressed="true" data-x="gruppe">Gruppenzimmer</button><button aria-pressed="false" data-x="einzel">Einzelzimmer</button></div>
       <label>Standort</label>
-      <div class="seg" id="sLoc"><button aria-pressed="false" data-x="dottingen">Dottingen</button><button aria-pressed="true" data-x="undingen">Undingen</button></div></div>
+      <div class="seg" id="sLoc"><button aria-pressed="true" data-x="dottingen">Münsingen</button><button aria-pressed="false" data-x="undingen">Undingen</button></div></div>
       <label for="fPausch">Pauschalbetrag (optional, ersetzt die Tagesberechnung)</label>
       <input id="fPausch" inputmode="decimal" placeholder="z. B. 200">
       <label class="chk"><input type="checkbox" id="cFerien"> Ferienpauschale <span class="small" id="ferHint"></span></label>
@@ -466,7 +466,7 @@ input[type=date][readonly]{cursor:pointer}
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612081128';window.LV_VERSION=APP_V;
+ const APP_V='202612120812';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_V&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -492,7 +492,7 @@ const roomAni=r=>r.animal||'katze';
 const ANI={katze:{s:'Katze',p:'Katzen',ab:'Kat.',room:'d-blau'},hund:{s:'Hund',p:'Hunde',ab:'Hd.',room:'u-hund'},kleintier:{s:'Tier',p:'Tiere',ab:'Tiere',room:'u-klein'},mobil:{s:'Tier',p:'Tiere',ab:'Eins.',room:'m-mobil'}};
 const SPEC=[['katze','🐱','Katzen','katze|katzen|kater|mieze'],['hund','🐶','Hunde','hund|hunde|hündin|rüde'],['kaninchen','🐰','Kaninchen','kaninchen|hase|hasen'],['meerschwein','🐹','Meerschweinchen','meerschwein|meeris'],['ente','🦆','Enten','ente|enten'],['huhn','🐔','Hühner','huhn|hühner|hennen'],['vogel','🐦','Vögel','vogel|vögel|wellensittich|papagei'],['fisch','🐟','Fische','fisch|fische|aquarium|teich']];
 const aw=(a,n)=>(n>1?ANI[a||'katze'].p:ANI[a||'katze'].s);
-const LOCN={undingen:'Undingen',dottingen:'Dottingen',mobil:'unterwegs'};
+const LOCN={undingen:'Undingen',dottingen:'Münsingen',mobil:'unterwegs'};
 const room=id=>ROOMS.find(r=>r.id===id)||{name:'?',c:'#999',soft:0,max:0,loc:''};
 const FERIEN=[['2025-12-22','2026-01-05'],['2026-03-30','2026-04-11'],['2026-05-26','2026-06-05'],['2026-07-30','2026-09-12'],['2026-10-26','2026-10-31'],['2026-12-23','2027-01-09'],['2027-03-25','2027-04-03'],['2027-05-18','2027-05-29'],['2027-07-29','2027-09-11'],['2025-07-31','2025-09-13'],['2025-10-27','2025-10-31']];
 let P={gruppe:11,einzel:16,weitere:10,zuschlag:50,ferien:15,energie:7,medi:3,laeufig:10,mobil:0,km:0.3};
@@ -605,7 +605,7 @@ Liebe Grüße
 
 Familie Lehner 🌺`;
 let TX={};
-const F={animal:'katze',count:1,type:'gruppe',loc:'undingen'};let MB={species:[],perDay:1};const tarOf=o=>TAR.find(t=>t.id===o.tar&&t.a===o.animal)||TAR.find(t=>t.a===o.animal)||null;
+const F={animal:'katze',count:1,type:'gruppe',loc:'dottingen'};let MB={species:[],perDay:1};const tarOf=o=>TAR.find(t=>t.id===o.tar&&t.a===o.animal)||TAR.find(t=>t.a===o.animal)||null;
 let ferienTouched=false,energieTouched=false;
 
 function medGaben(o,L){const m=o.medi;if(!m||!m.on||!L.length)return 0;const k=a=>(a||[]).filter(Boolean).length,cats=Math.max(1,+m.cats||1);
@@ -938,7 +938,7 @@ $('#mkBtn').addEventListener('click',()=>{
  toast(wasEdit?'Neu berechnet & kopiert':'Kopiert & Anfrage angelegt');
 });
 function setEditUI(){const r=editId&&REQ.find(x=>x.id===editId);$('#editBan').style.display=editId?'flex':'none';$('#editTxt').textContent=r?'Du bearbeitest die Anfrage von '+r.name+'.':'';$('#mkBtn').textContent=editId?'Änderungen speichern, neu berechnen & kopieren':'Kostenaufstellung erstellen & kopieren'}
-function clearForm(){lastRead={roh:'',cust:null};MB={species:[],perDay:1};['#mSpecX','#mPrice','#mKm'].forEach(q=>$(q).value='');$('#cLauf').checked=false;$('#cHol').checked=false;$('#hBetrag').value='';Object.assign(M,{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});['#fName','#fPet','#fFrom','#fTo','#paste'].forEach(s=>$(s).value='');Object.assign(F,{animal:'katze',count:1,type:'gruppe',loc:'undingen'});setSeg('#sAnimal','katze');setCount(1);$('#fPausch').value='';setSeg('#sType','gruppe');setSeg('#sLoc','undingen');
+function clearForm(){lastRead={roh:'',cust:null};MB={species:[],perDay:1};['#mSpecX','#mPrice','#mKm'].forEach(q=>$(q).value='');$('#cLauf').checked=false;$('#cHol').checked=false;$('#hBetrag').value='';Object.assign(M,{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});['#fName','#fPet','#fFrom','#fTo','#paste'].forEach(s=>$(s).value='');Object.assign(F,{animal:'katze',count:1,type:'gruppe',loc:'dottingen'});setSeg('#sAnimal','katze');setCount(1);$('#fPausch').value='';setSeg('#sType','gruppe');setSeg('#sLoc','dottingen');
  imgBlob=null;$('#file').value='';$('#drop').classList.remove('has');$('#dropTxt').textContent='WhatsApp-Screenshot hier antippen oder hineinziehen';$('#readMsg').textContent='';ferienTouched=energieTouched=false;editId=null;setEditUI();renderCalc()}
 function editReq(id){const r=REQ.find(x=>x.id===id);if(!r)return;clearForm();editId=id;
  $('#fName').value=r.name||'';$('#fPet').value=r.pet||'';$('#fFrom').value=r.from;$('#fTo').value=r.to;
@@ -1097,7 +1097,7 @@ function renderOcc(){const L=[];const PM=pendingMap();for(let i=0;i<21;i++)L.pus
  $('#wTitle').textContent=dmy(L[0])+' – '+dmy(L[20]);
  const CG='<colgroup><col style="width:32px"><col style="width:150px">'+L.map(()=>'<col>').join('')+'</colgroup>';
  let h='<table>'+CG+'<tr><th class="oh" colspan="2" style="border-bottom:0">Zimmer</th>'+L.map(d=>`<th style="border-bottom:0;${isSun(d)?'color:var(--bad)':''}">${['So','Mo','Di','Mi','Do','Fr','Sa'][pd(d).getDay()]}<br>${pd(d).getDate()}.</th>`).join('')+'</tr></table>';$('#occH').innerHTML=h;h='';
- const SEC=[['Katzen Dottingen',r=>roomAni(r)==='katze'&&r.loc==='dottingen'],['Katzen Undingen',r=>roomAni(r)==='katze'&&r.loc==='undingen'],['Hunde',r=>roomAni(r)==='hund'],['Kleintiere',r=>roomAni(r)==='kleintier'],['Mobile Einsätze',r=>roomAni(r)==='mobil']];
+ const SEC=[['Katzen Münsingen',r=>roomAni(r)==='katze'&&r.loc==='dottingen'],['Katzen Undingen',r=>roomAni(r)==='katze'&&r.loc==='undingen'],['Hunde',r=>roomAni(r)==='hund'],['Kleintiere',r=>roomAni(r)==='kleintier'],['Mobile Einsätze',r=>roomAni(r)==='mobil']];
  for(const[title,f]of SEC){const RS=ROOMS.filter(f);if(!RS.length)continue;h+=(title==='Mobile Einsätze'?'<table class="omob">':'<table>')+CG;
  const ROWS=[];for(const r of RS){
   if(roomAni(r)==='kleintier'){const bs=BOOK.filter(b=>b.room===r.id&&b.to>=L[0]&&b.from<=L[L.length-1]);const tars=[...new Set([...bs.map(b=>b.tar||''),...REQ.filter(q=>(q.animal||'')==='kleintier'&&!(q.created&&Date.now()-q.created>EXP)&&q.to>=L[0]&&q.from<=L[L.length-1]).map(q=>q.tar||'')])];
@@ -1182,7 +1182,7 @@ function renderTarEd(){
  $('#pricesHund').innerHTML=TAR.some(t=>t.id==='h-huendin')?'':`<div><label for="p-laeufig">${PL.laeufig}</label><input type="number" step="0.5" min="0" id="p-laeufig" value="${+P.laeufig}"></div>`;[['hund','#tarHund'],['kleintier','#tarKlein']].forEach(([a,box])=>{$(box).innerHTML=`<h3 style="font-size:18px;margin:14px 0 4px">Tarife</h3>`+TAR.filter(t=>t.a===a).map(t=>`<div class="re" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px" data-tid="${esc(t.id)}"><div style="grid-column:1/-1"><label>Tarif</label><input class="tn" value="${esc(t.name)}"></div><div><label>€/Tag</label><input class="tp" inputmode="decimal" value="${String(+t.price||0).replace('.',',')}"></div><div><label>2. Tier</label><input class="ta" inputmode="decimal" placeholder="–" value="${t.add!=null&&t.add!==''?String(t.add).replace('.',','):''}"></div><div><button class="btn sec" data-tdel="${esc(t.id)}" aria-label="Tarif löschen" style="min-height:44px;padding:0 10px">✕</button></div>${t.id==='h-huendin'?`<div style="grid-column:1/-1"><label for="p-laeufig">Läufige Hündin – Aufpreis €/Tag</label><input type="number" step="0.5" min="0" id="p-laeufig" value="${+P.laeufig}"></div>`:''}</div>`).join('')+`<button class="btn sec" data-tadd="${a}" style="margin-top:8px">+ Tarif hinzufügen</button>`})}
 function readTarEd(){const lv=document.getElementById('p-laeufig');if(lv){const v=parseFloat(lv.value);if(!isNaN(v))P.laeufig=v}document.querySelectorAll('#tarHund [data-tid],#tarKlein [data-tid]').forEach(row=>{const t=TAR.find(x=>x.id===row.dataset.tid);if(!t)return;const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x};t.name=row.querySelector('.tn').value.trim()||t.name;t.price=num(row.querySelector('.tp').value);const av=row.querySelector('.ta').value.trim();t.add=av===''?null:num(av)})}
 ['#tarHund','#tarKlein'].forEach(q=>$(q).addEventListener('click',e=>{const a=e.target.closest('[data-tadd]'),d=e.target.closest('[data-tdel]');if(a){readTarEd();TAR.push({id:'t'+uid(),a:a.dataset.tadd,name:'Neuer Tarif',price:0,add:null,kw:''});renderTarEd()}if(d){readTarEd();TAR=TAR.filter(t=>t.id!==d.dataset.tdel);renderTarEd()}}));
-const TXK=[['katze-d-gruppe','Katzen · Dottingen · Gruppenzimmer',()=>catFooter('dottingen')],['katze-d-einzel','Katzen · Dottingen · Einzelzimmer',()=>catFooter('dottingen')],['katze-u-gruppe','Katzen · Undingen · Gruppenzimmer',()=>catFooter('undingen')],['katze-u-einzel','Katzen · Undingen · Einzelzimmer',()=>catFooter('undingen')],['hund','Hunde',()=>TXD.hund],['kleintier','Kleintiere',()=>TXD.kleintier],['mobil','Mobile Versorgung',()=>TXD.mobil]];
+const TXK=[['katze-d-gruppe','Katzen · Münsingen · Gruppenzimmer',()=>catFooter('dottingen')],['katze-d-einzel','Katzen · Münsingen · Einzelzimmer',()=>catFooter('dottingen')],['katze-u-gruppe','Katzen · Undingen · Gruppenzimmer',()=>catFooter('undingen')],['katze-u-einzel','Katzen · Undingen · Einzelzimmer',()=>catFooter('undingen')],['hund','Hunde',()=>TXD.hund],['kleintier','Kleintiere',()=>TXD.kleintier],['mobil','Mobile Versorgung',()=>TXD.mobil]];
 function renderTx(){const ed=$('#txEd');if(!ed.children.length)ed.innerHTML=TXK.map(([k,l],i)=>`<details class="wad"><summary>${esc(l)}</summary><textarea id="tx-${i}" style="min-height:260px"></textarea><button class="btn sec" data-txr="${i}" style="margin-top:6px">Auf Standardtext zurücksetzen</button></details>`).join('');
  TXK.forEach(([k,,d],i)=>{const el=$('#tx-'+i);if(document.activeElement!==el)el.value=TX[k]||d()})}
 $('#txEd').addEventListener('click',e=>{const b=e.target.closest('[data-txr]');if(b){const i=+b.dataset.txr;$('#tx-'+i).value=TXK[i][2]()}});
