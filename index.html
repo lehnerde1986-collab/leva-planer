@@ -135,8 +135,10 @@ pre.wa{white-space:pre-wrap;font:14px/1.45 "Fira Sans";background:#1f2c22;border
 .flash{animation:flash 1s ease-out}@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 70%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
 @media(prefers-reduced-motion:reduce){.modal.on .pick,.pick.out,.flash{animation:none}}
 .fold>h2{display:flex;align-items:center;justify-content:flex-start;gap:0;cursor:pointer;user-select:none;margin:0;min-height:44px}
-.fold>h2::after{content:"";width:10px;height:10px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:rotate(45deg);transition:transform .2s;flex:none;margin:0 6px 0 auto}
-.fold.open>h2::after{transform:rotate(225deg)}.fold>.cbody{margin-top:10px}
+.fold>h2::after,details>summary::after{content:"";width:30px;height:30px;border-radius:9px;background:#3d3d3d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d0d0cb' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/18px no-repeat;transition:transform .2s;flex:none;margin:0 0 0 auto}
+.fold.open>h2::after,details[open]>summary::after{transform:rotate(180deg)}
+details>summary{list-style:none;gap:10px}details>summary::-webkit-details-marker{display:none}
+@media(prefers-reduced-motion:reduce){details>summary::after{transition:none}}.fold>.cbody{margin-top:10px}
 @media(prefers-reduced-motion:reduce){.fold>h2::after{transition:none}}
 .tbar{position:sticky;top:0;z-index:12;margin:0 calc(-1*max(4vw,14px));pointer-events:none}
 .tin{background:var(--bg);padding:8px max(4vw,14px) 10px;pointer-events:auto;transition:box-shadow .25s}
@@ -237,7 +239,9 @@ input[type=date][readonly]{cursor:pointer}
 .addPos{border:2px dashed var(--pine);color:var(--pine);background:transparent;margin-top:16px;width:100%}
 .posSum{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}.posSum div{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:15px;padding:2px 0}
 .mitems{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;font-size:15px}.mitems div{display:flex;align-items:flex-start;gap:8px}.mitems i{width:10px;min-height:22px;border-radius:4px;flex:none;align-self:stretch}
-.rdTwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rdTwo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+#readMsg{margin:10px 0 0}#readMsg:empty{display:none}
+.card>:last-child,.card>.cbody>:last-child{margin-bottom:0}
 .rdTwo .btn{min-height:52px;margin:0;padding:0 8px;gap:7px;font-size:16px;white-space:nowrap}
 #bText.on{border-color:var(--pine);color:var(--pine);background:rgba(181,217,165,.1)}
 .drop{display:none!important}
@@ -494,7 +498,7 @@ input[type=date][readonly]{cursor:pointer}
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612161326';window.LV_VERSION=APP_V;
+ const APP_V='202612161340';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
