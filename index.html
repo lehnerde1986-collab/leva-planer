@@ -653,7 +653,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612170109';window.LV_VERSION=APP_V;
+ const APP_V='202612170113';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1833,7 +1833,7 @@ function capOf(rid,b){const g=grpOf(rid);const mine=+b.count||1;let mx=0;for(con
  const sameG=g&&g.ids.includes(b.room);return{occ:mx,max:g?g.max:+room(rid).max,after:mx+mine,g,sameG}}
 function moveCat(b,to){const c=capOf(to,b);if(!c.sameG&&c.after>c.max){const r=room(to);openSheetK(sheetHead('Achtung: Zimmer voll')+`<div class="kc-hn bad" style="font-size:14.5px">⚠ <b>${esc(c.g?grpName(c.g):r.name)}</b>: Die Maximalbelegung von ${c.max} Katzen ist im Zeitraum schon erreicht. Mit ${esc(shortN(b.name))} wären es <b>${c.after}</b>.</div><button class="btn sec kc-full" data-close>Abbrechen</button><button class="btn bad kc-full" id="ovYes">Trotzdem verlegen</button>`,true);$('#ovYes').onclick=()=>askWhy(b,to);return}askWhy(b,to)}
 // ---- To-Dos in der Familien APP ----
-let FAM={code:'',own:{},on:true},FAMREG={},famMem=[],famT=null,famBusy=false,famAgain=false;
+let famBookSeen=false,FAM={code:'',own:{},on:true},FAMREG={},famMem=[],famT=null,famBusy=false,famAgain=false;
 const FAREA=[['mue','Katzen Münsingen'],['und','Katzen Undingen'],['hun','Hunde'],['kle','Kleintiere'],['mob','Mobile Versorgung']];
 const areaOf=b=>{const c=catOf(b);return c==='mue'||c==='ein'?'mue':c==='und'||c==='uein'?'und':c==='hun'?'hun':c==='kle'?'kle':'mob'};
 const famCode=()=>{if(FAM.code)return FAM.code;try{return localStorage.getItem('lehnersync')||''}catch(e){return''}};
@@ -1863,12 +1863,13 @@ function costImg(b,kind,sum){const c=document.createElement('canvas'),x=c.getCon
 setInterval(()=>{if(document.visibilityState==='visible')famSoon(0)},90000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')famSoon(800)});
 function famSoon(ms){if(!window.LVFAM)return;clearTimeout(famT);famT=setTimeout(famSync,ms==null?2500:ms)}
 function famState(t){window.__famState=t;const e=document.getElementById('famSt');if(e)e.textContent=t}
-async function famSync(){if(!window.LVFAM||FAM.on===false)return;if(famBusy){famAgain=true;return}const code=famCode();if(!code){famState('Noch nicht verbunden – Sync-Code der Familien APP eintragen');return}if(db&&!bookLoaded)return;famBusy=true;
+async function famSync(){if(!window.LVFAM||FAM.on===false)return;if(famBusy){famAgain=true;return}const code=famCode();if(!code){famState('Noch nicht verbunden – Sync-Code der Familien APP eintragen');return}if(db&&!famBookSeen){famSoon(1500);return}famBusy=true;
  try{if(!famMem.length){famMem=(await LVFAM.list(code,'members')).filter(m=>m&&m.name);renderFam()}
-  const want=famDesired(),seen={};let n=0;
-  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,w.img?costOnly(w.img.b.text)+'|'+w.img.sum:''].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;
-   const old=await LVFAM.get(code,'todos',w.id);const photos=w.img?[costImg(w.img.b,w.img.kind,w.img.sum)]:[];
-   await LVFAM.put(code,'todos',w.id,{list:'wd'+pd(w.date).getDay(),due:w.date,text:w.text,who:'',whos:who?[who]:[],weekly:false,prio:false,time:w.time,remMins:[],photos,doneOn:old&&old.doneOn||'',doneBy:old&&old.doneBy||'',doneTs:old&&old.doneTs||0,order:old&&old.order||Date.now()+n,src:'leva'});FAMREG[w.id]={h,d:w.date};n++}
+  const want=famDesired(),seen={};let n=0;const todo=[];
+  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,w.img?costOnly(w.img.b.text)+'|'+w.img.sum:''].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;todo.push({w,who,h,reg})}
+  const one=async({w,who,h,reg},i)=>{const old=reg?await LVFAM.get(code,'todos',w.id):null;const photos=w.img?[costImg(w.img.b,w.img.kind,w.img.sum)]:[];
+   await LVFAM.put(code,'todos',w.id,{list:'wd'+pd(w.date).getDay(),due:w.date,text:w.text,who:'',whos:who?[who]:[],weekly:false,prio:false,time:w.time,remMins:[],photos,doneOn:old&&old.doneOn||'',doneBy:old&&old.doneBy||'',doneTs:old&&old.doneTs||0,order:old&&old.order||Date.now()+i,src:'leva'});FAMREG[w.id]={h,d:w.date};n++};
+  for(let i=0;i<todo.length;i+=8){if(todo.length>8)famState(`Übertrage To-Dos … ${i} von ${todo.length}`);await Promise.all(todo.slice(i,i+8).map((x,j)=>one(x,i+j)))}
   for(const id of Object.keys(FAMREG)){if(seen[id])continue;if(FAMREG[id].d<TODAY){delete FAMREG[id];n++;continue}await LVFAM.del(code,'todos',id);delete FAMREG[id];n++}
   if(n)await saveFamReg();try{await famCheckDone(code)}catch(e){}famState(`Verbunden · ${Object.keys(FAMREG).length} To-Dos für die nächsten 30 Tage${n?' · gerade '+n+' aktualisiert':''}`)}
  catch(e){famState('Fehler beim Übertragen: '+((e&&(e.code||e.message))||'unbekannt'))}
@@ -1923,7 +1924,7 @@ lsLoad();renderTarEd();renderTx();renderKun();setTimeout(()=>{if(!db)cleanup()},
  db.doc('settings/texte').onSnapshot(s=>{if(s.exists){TX={...s.data()};lsSave();renderTx()}},fail);
  db.collection('customers').onSnapshot(s=>{KUN=s.docs.map(x=>x.data());lsSave();renderKun()},fail);
  db.collection('requests').onSnapshot(s=>{ok();REQ=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache)setTimeout(cleanup,1500)},fail);
- db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first)gcSync()}famSoon()},fail);
+ db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());famBookSeen=true;lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first)gcSync()}famSoon()},fail);
  db.doc('settings/doors').onSnapshot(s=>{if(s.exists){DOORS={...s.data()};try{localStorage.setItem('levadoors',JSON.stringify(DOORS))}catch(e){}renderAll()}},fail);
  db.doc('settings/fam').onSnapshot(s=>{if(s.exists){FAM={...FAM,...s.data()};try{localStorage.setItem('levafam',JSON.stringify(FAM))}catch(e){}renderFam();famSoon()}},fail);
  db.doc('settings/famreg').onSnapshot(s=>{if(s.exists&&!famBusy){FAMREG=(s.data()||{}).m||{};try{localStorage.setItem('levafamreg',JSON.stringify(FAMREG))}catch(e){}}},fail);
