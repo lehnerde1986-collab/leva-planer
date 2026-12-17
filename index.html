@@ -339,6 +339,9 @@ body.noFab .fab{display:none}
 #kcal.mini .kc-dh{padding:3px 1px 4px}
 @media(prefers-reduced-motion:reduce){.kc-dh .hol,.kc-dq{transition:none}}.kc-trk{will-change:transform}
 .kc-heads{display:grid;gap:4px;padding:8px 6px 6px;border-bottom:1px solid var(--line);align-items:stretch}
+.kc-fb{grid-row:1;background:#e5484d;color:#fff;font:700 12px 'Fira Sans';border-radius:999px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 2px 2px;min-width:0}
+.kc-heads.hasfb .kc-dh{grid-row:2}
+#kcal.mini .kc-fb{font-size:11px;padding-top:1px;padding-bottom:1px}
 .kc-dh{border:0;background:transparent;color:var(--ink);cursor:pointer;border-radius:12px;padding:5px 1px 7px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.1;min-width:0;font-family:inherit}
 .kc-dh small{font-size:11px;font-weight:600;color:var(--mut)}.kc-dh b{font-size:18px}
 .kc-dh.t{background:#5b6170}.kc-dh.t small{color:#dfe3ea}
@@ -361,7 +364,7 @@ body.noFab .fab{display:none}
 .kc-b.s{border-top-left-radius:15px;border-bottom-left-radius:15px}.kc-b.e{border-top-right-radius:15px;border-bottom-right-radius:15px}
 .kc-b.res{background-image:linear-gradient(180deg,rgba(255,255,255,.15),rgba(0,0,0,.1)),repeating-linear-gradient(135deg,var(--c) 0 7px,color-mix(in srgb,var(--c) 55%,#2a2a2a) 7px 14px)}
 .kc-b.anf{background:color-mix(in srgb,var(--c) 22%,transparent);border:2px dashed var(--c);box-shadow:none;color:var(--ink);height:28px;margin-top:1px;margin-bottom:1px}
-.kc-b .nm{min-width:24px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.kc-b .nm{min-width:24px;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto;max-width:62%}
 .kc-b .n2{font-weight:400;opacity:.9;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1000 auto}
 .kc-b .tm{background:rgba(255,255,255,.22);border-radius:999px;padding:1px 5px;font-size:11px;font-weight:800;flex:none}
 .kc-b .tm.q{background:#f2b648;color:#3a2a00}.kc-b .tm.ok1{background:#2f9e5b;color:#fff}
@@ -681,7 +684,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612170136';window.LV_VERSION=APP_V;
+ const APP_V='202612170143';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1612,7 +1615,9 @@ function renderK(){const box=$('#kcal');if(!box)return;
  const E=kEntries().filter(e=>e.to>=f&&e.from<=l),EV=E,EH=kEntries().filter(e=>e.to>=F0&&e.from<=L0);
  const gt=`grid-template-columns:repeat(${KT},minmax(0,1fr))`,pad=`margin-left:calc(${KB/KT*100}% + 10px);margin-right:calc(${KB/KT*100}% + 10px)`;
  const shortHol=h=>n>3?h.replace('Weihnachtstag','Weihn.').replace('Heiligabend','Heiligab.').replace('Tag d. Dt. Einheit','Dt. Einheit').replace('Hl. Drei Könige','Hl. 3 Kön.').replace('Tag der Arbeit','1. Mai'):h;
- let h=`<div class="kc-vp"><div class="kc-trk" style="width:${KT/n*100}%;transform:translateX(${-KB/KT*100}%)" data-b="${KB}" data-t="${KT}"><div class="kc-heads" style="${gt}">`+DA.map(d=>{const here=EH.filter(e=>e.from<=d&&e.to>=d);const hn=holName(d);
+ const FN=a=>{const m=+a.slice(5,7);return m>=10&&m<=11?['🍂','Herbstferien']:m===12||m===1?['🎄','Weihnachtsferien']:m>=3&&m<=4?['🐣','Osterferien']:m>=5&&m<=6?['🌸','Pfingstferien']:['☀️','Sommerferien']};
+ const FB=FERIEN.filter(([a,b])=>b>=F0&&a<=L0).sort((x,y)=>x[0]<y[0]?-1:1).map(([a,b])=>{const s=a<F0?F0:a,z=b>L0?L0:b,[em,nm]=FN(a);return`<span class="kc-fb" style="grid-column:${ix(s)+1}/${ix(z)+2}" title="${nm} ${dm(a)}–${dm(b)}">${em} ${nm} BW · ${a<f||a<s?'bis ':'ab '+dm(a)+' bis '}${dm(b)}</span>`}).join('');
+ let h=`<div class="kc-vp"><div class="kc-trk" style="width:${KT/n*100}%;transform:translateX(${-KB/KT*100}%)" data-b="${KB}" data-t="${KT}"><div class="kc-heads${FB?' hasfb':''}" style="${gt}">`+FB+DA.map(d=>{const here=EH.filter(e=>e.from<=d&&e.to>=d);const hn=holName(d);
   const sq=CATS.map(([k])=>{const L=here.filter(e=>e.cat===k);const c1=L.filter(e=>e.st!=='a').reduce((a,e)=>a+e.cnt,0),q=L.filter(e=>e.st==='a').reduce((a,e)=>a+e.cnt,0);return c1||q?`<i class="${c1?'':'qo'}" style="--c:${ccol(k)}" title="${esc(cname(k))}">${c1||''}${q?`<sup>+${q}</sup>`:''}</i>`:''}).join('');
   const lab=CATS.map(([k])=>{const c1=here.filter(e=>e.cat===k&&e.st!=='a').reduce((a,e)=>a+e.cnt,0),q=here.filter(e=>e.cat===k&&e.st==='a').reduce((a,e)=>a+e.cnt,0);return c1||q?`, ${cname(k)} ${c1}${q?' plus '+q+' angefragt':''}`:''}).join('');
   return`<button class="kc-dh${d===TODAY?' t':''}" data-kd="${d}" aria-label="Tagesübersicht ${esc(pd(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${esc(lab)}"><small>${KDOW[pd(d).getDay()].toUpperCase()}</small><b style="${isSun(d)?'color:#ff9b96':''}">${pd(d).getDate()}</b><span class="hol">${hn?esc(shortHol(hn)):''}</span><span class="kc-dq${n<=3?' wide':''}">${sq}</span></button>`}).join('')+'</div>';
@@ -1638,8 +1643,8 @@ function renderK(){const box=$('#kcal');if(!box)return;
  box.innerHTML=h+'</div></div></div>';kSticky()}
 addEventListener('resize',()=>requestAnimationFrame(kSticky));
 let kMiniT=0;addEventListener('scroll',()=>{if(kMiniT)return;kMiniT=requestAnimationFrame(()=>{kMiniT=0;const k=document.getElementById('kcal');if(!k||!k.offsetParent)return;const t=k.getBoundingClientRect().top,was=k.classList.contains('mini');const on=was?t<0:t<-24;if(on!==was)k.classList.toggle('mini',on)})},{passive:true});
-function kSticky(){const vp=$('#kcal .kc-vp');if(!vp||!vp.offsetWidth)return;const L=vp.getBoundingClientRect().left;$('#kcal').querySelectorAll('.kc-b').forEach(b=>{const r=b.getBoundingClientRect();const pre=Math.max(0,Math.min(L-r.left+4,r.width-90));b.style.paddingLeft=(pre>0?pre+7:7)+'px'})}
-function renderKLeg(){const el=$('#kLeg');if(!el)return;el.innerHTML=CATS.map(([k])=>`<span style="--c:${ccol(k)}"><i></i>${esc(cname(k))}</span>`).join('')+'<span style="border:1.5px dashed #888;background:none">Anfrage</span><span>▨ reserviert</span><span><b style="display:inline-flex;width:16px;height:16px;border-radius:50%;background:#fff;color:#2f6b2a;font-size:10px;align-items:center;justify-content:center">✓</b> bestätigt</span><span><b class="kc-ks">✉!</b> Kosten noch nicht verschickt</span><span><b class="kc-ks ok">✉✓</b> verschickt</span><span><b style="color:#f2b648">?</b> Uhrzeit fehlt</span><span style="background:color-mix(in srgb,#e5484d 25%,var(--card))">Schulferien</span>'}
+function kSticky(){const vp=$('#kcal .kc-vp');if(!vp||!vp.offsetWidth)return;const L=vp.getBoundingClientRect().left;$('#kcal').querySelectorAll('.kc-fb').forEach(b=>{const r=b.getBoundingClientRect();const pre=Math.max(0,Math.min(L-r.left+4,r.width-140));b.style.paddingLeft=(pre+10)+'px'});$('#kcal').querySelectorAll('.kc-b').forEach(b=>{const r=b.getBoundingClientRect();const pre=Math.max(0,Math.min(L-r.left+4,r.width-40));b.style.paddingLeft=(pre>0?pre+7:7)+'px'})}
+function renderKLeg(){const el=$('#kLeg');if(!el)return;el.innerHTML=CATS.map(([k])=>`<span style="--c:${ccol(k)}"><i></i>${esc(cname(k))}</span>`).join('')+'<span style="border:1.5px dashed #888;background:none">Anfrage</span><span>▨ reserviert</span><span><b style="display:inline-flex;width:16px;height:16px;border-radius:50%;background:#fff;color:#2f6b2a;font-size:10px;align-items:center;justify-content:center">✓</b> bestätigt</span><span><b class="kc-ks">✉!</b> Kosten noch nicht verschickt</span><span><b class="kc-ks ok">✉✓</b> verschickt</span><span><b style="color:#f2b648">?</b> Uhrzeit fehlt</span><span style="background:#e5484d;color:#fff">Schulferien BW</span>'}
 const kVw=o=>{$('#kVw').classList.toggle('open',o);$('#kVwB').setAttribute('aria-expanded',String(o))};$('#kVwB').onclick=e=>{e.stopPropagation();kVw(!$('#kVw').classList.contains('open'))};document.addEventListener('click',e=>{if(!e.target.closest('#kVw'))kVw(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')kVw(false)});
 $('#kN').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kVw(false);KN=b.dataset.n;try{localStorage.setItem('lvKN',KN)}catch(x){}if(KN==='m'){cal=pd(kStart);cal.setDate(1);renderCal()}renderK()});
 const kStep=dir=>{if(KN==='m'){cal.setMonth(cal.getMonth()+dir);renderCal();renderK();return}const n=+KN||7;kStart=ds(add(pd(kStart),dir*n));renderK()};
