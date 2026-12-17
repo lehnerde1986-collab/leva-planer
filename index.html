@@ -329,8 +329,15 @@ body.noFab .fab{display:none}
 .kc-seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .kc-seg button{min-height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 14px "Fira Sans";cursor:pointer}
 .kc-seg button[aria-pressed=true]{background:#5b6170;border-color:#5b6170}
-.kc{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
-.kc-vp{overflow:hidden;touch-action:pan-y}.kc-trk{will-change:transform}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;overflow:clip}
+.kc-vp{overflow:hidden;overflow:clip;touch-action:pan-y}
+.kc-heads{position:sticky;top:0;z-index:4;background:var(--card);border-radius:22px 22px 0 0}
+.kc-dh .hol,.kc-dq{transition:max-height .25s ease,opacity .2s ease,margin .25s ease;max-height:120px;overflow:visible}
+#kcal.mini .kc-dh .hol{max-height:0;opacity:0;min-height:0}
+#kcal.mini .kc-dq{max-height:0;opacity:0;margin-top:0;overflow:hidden}
+#kcal.mini .kc-heads{box-shadow:0 6px 12px -6px rgba(0,0,0,.6),0 -12px 0 0 var(--card);border-radius:0}
+#kcal.mini .kc-dh{padding:3px 1px 4px}
+@media(prefers-reduced-motion:reduce){.kc-dh .hol,.kc-dq{transition:none}}.kc-trk{will-change:transform}
 .kc-heads{display:grid;gap:4px;padding:8px 6px 6px;border-bottom:1px solid var(--line);align-items:stretch}
 .kc-dh{border:0;background:transparent;color:var(--ink);cursor:pointer;border-radius:12px;padding:5px 1px 7px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.1;min-width:0;font-family:inherit}
 .kc-dh small{font-size:11px;font-weight:600;color:var(--mut)}.kc-dh b{font-size:18px}
@@ -674,7 +681,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612170129';window.LV_VERSION=APP_V;
+ const APP_V='202612170133';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1630,6 +1637,7 @@ function renderK(){const box=$('#kcal');if(!box)return;
  if(!EV.length)h+=`<div class="kc-none" style="${pad}">In diesem Zeitraum ist nichts eingetragen.<br>Tippe auf einen Tag, um eine Buchung einzutragen.</div>`;
  box.innerHTML=h+'</div></div></div>';kSticky()}
 addEventListener('resize',()=>requestAnimationFrame(kSticky));
+let kMiniT=0;addEventListener('scroll',()=>{if(kMiniT)return;kMiniT=requestAnimationFrame(()=>{kMiniT=0;const k=document.getElementById('kcal');if(!k||!k.offsetParent)return;const t=k.getBoundingClientRect().top;const on=t<-4;if(on!==k.classList.contains('mini'))k.classList.toggle('mini',on)})},{passive:true});
 function kSticky(){const vp=$('#kcal .kc-vp');if(!vp||!vp.offsetWidth)return;const L=vp.getBoundingClientRect().left;$('#kcal').querySelectorAll('.kc-b').forEach(b=>{const r=b.getBoundingClientRect();const pre=Math.max(0,Math.min(L-r.left+4,r.width-90));b.style.paddingLeft=(pre>0?pre+7:7)+'px'})}
 function renderKLeg(){const el=$('#kLeg');if(!el)return;el.innerHTML=CATS.map(([k])=>`<span style="--c:${ccol(k)}"><i></i>${esc(cname(k))}</span>`).join('')+'<span style="border:1.5px dashed #888;background:none">Anfrage</span><span>▨ reserviert</span><span><b style="display:inline-flex;width:16px;height:16px;border-radius:50%;background:#fff;color:#2f6b2a;font-size:10px;align-items:center;justify-content:center">✓</b> bestätigt</span><span><b class="kc-ks">✉!</b> Kosten noch nicht verschickt</span><span><b class="kc-ks ok">✉✓</b> verschickt</span><span><b style="color:#f2b648">?</b> Uhrzeit fehlt</span><span style="background:color-mix(in srgb,#e5484d 25%,var(--card))">Schulferien</span>'}
 const kVw=o=>{$('#kVw').classList.toggle('open',o);$('#kVwB').setAttribute('aria-expanded',String(o))};$('#kVwB').onclick=e=>{e.stopPropagation();kVw(!$('#kVw').classList.contains('open'))};document.addEventListener('click',e=>{if(!e.target.closest('#kVw'))kVw(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')kVw(false)});
