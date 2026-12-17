@@ -343,7 +343,7 @@ body.noFab .fab{display:none}
 .kc-b .nm{min-width:24px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
 .kc-b .n2{font-weight:400;opacity:.9;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1000 auto}
 .kc-b .tm{background:rgba(255,255,255,.22);border-radius:999px;padding:1px 5px;font-size:11px;font-weight:800;flex:none}
-.kc-b .tm.q{background:#f2b648;color:#3a2a00}
+.kc-b .tm.q{background:#f2b648;color:#3a2a00}.kc-b .tm.ok1{background:#2f9e5b;color:#fff}
 .kc-b .end{margin-left:auto}
 .kc-b .okc{width:20px;height:20px;border-radius:50%;background:#fff;color:#2f6b2a;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
 .kc-ks{font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 5px;background:#f2b648;color:#3a2a00;flex:none}.kc-ks.ok{background:#e8f5e2;color:#2f6b2a}
@@ -653,7 +653,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612170107';window.LV_VERSION=APP_V;
+ const APP_V='202612170109';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1572,7 +1572,7 @@ function openSheetK(h,mid){openSheet(h);$('#modal').classList.toggle('mid',!!mid
 let ktT;function toastU(msg,undo){$('#toast').classList.remove('on');document.querySelectorAll('.kc-toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='kc-toast';d.setAttribute('role','status');d.textContent=msg;if(undo){const u=document.createElement('button');u.textContent='Rückgängig';u.onclick=()=>{undo();d.remove()};d.appendChild(u)}document.body.appendChild(d);clearTimeout(ktT);ktT=setTimeout(()=>d.remove(),5000)}
 function kDays(){const n=+KN||7;const st=n===7?monday(kStart):kStart;return Array.from({length:n},(_,i)=>ds(add(pd(st),i)))}
 function kEntries(){const E=[];
- for(const b of BOOK)E.push({k:'b',id:b.id,b,name:b.name,from:b.from,to:b.to,cat:catOf(b),cnt:cntOf(b),lab:labOf(b),st:b.st==='r'?'r':'b',sent:b.sent!==false,tA:b.tA||'',tB:b.tB||'',room:b.room});
+ for(const b of BOOK)E.push({k:'b',id:b.id,b,name:b.name,from:b.from,to:b.to,cat:catOf(b),cnt:cntOf(b),lab:labOf(b),st:b.st==='r'?'r':'b',sent:b.sent!==false,tA:b.tA||'',tB:b.tB||'',room:b.room,arr:b.arr||null,dep:b.dep||null});
  for(const r of REQ){if(r.created&&Date.now()-r.created>EXP)continue;const its=r.items&&r.items.length>1?r.items:[r];its.forEach((o,i)=>E.push({k:'a',id:r.id,i,r,name:r.name,from:o.from||r.from,to:o.to||r.to,cat:catOf(o),cnt:cntOf(o),lab:labOf(o),st:'a'}))}
  return E.filter(e=>e.from&&e.to)}
 function renderK(){const box=$('#kcal');if(!box)return;
@@ -1590,12 +1590,12 @@ function renderK(){const box=$('#kcal');if(!box)return;
   return`<button class="kc-dh${d===TODAY?' t':''}" data-kd="${d}" aria-label="Tagesübersicht ${esc(pd(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${esc(lab)}"><small>${KDOW[pd(d).getDay()].toUpperCase()}</small><b style="${isSun(d)?'color:#ff9b96':''}">${pd(d).getDate()}</b><span class="hol">${hn?esc(shortHol(hn)):''}</span><span class="kc-dq${n<=3?' wide':''}">${sq}</span></button>`}).join('')+'</div>';
  h+=`<div class="kc-bw"><div class="kc-cl" style="${gt}">`+D.map(d=>`<div class="${isFer(d)?'fer ':''}${d===TODAY?'t':''}"></div>`).join('')+'</div>';
  const bar=(e,showT)=>{const a=e.from<f?f:e.from,z=e.to>l?l:e.to,sA=a===e.from,sE=z===e.to,span=ix(z)-ix(a)+1;
-  const tA=sA&&showT&&(e.tA||e.from>=TODAY)?`<span class="tm${e.tA?'':' q'}">▶ ${esc(e.tA||'?')}</span>`:'';
-  const tE=sE&&showT&&(e.tB||e.to>=TODAY)?`<span class="tm end${e.tB?'':' q'}">◀ ${esc(e.tB||'?')}</span>`:'';
+  const tA=sA&&showT&&e.arr?`<span class="tm ok1">▶ ${e.tA?esc(e.tA)+' ':''}✓ ${eur(+e.arr.paid||0)}</span>`:sA&&showT&&(e.tA||e.from>=TODAY)?`<span class="tm${e.tA?'':' q'}">▶ ${esc(e.tA||'?')}</span>`:'';
+  const tE=sE&&showT&&e.dep?`<span class="tm end ok1">◀ ${e.tB?esc(e.tB)+' ':''}✓${+e.dep.paid>0?' '+eur(+e.dep.paid):''}</span>`:sE&&showT&&(e.tB||e.to>=TODAY)?`<span class="tm end${e.tB?'':' q'}">◀ ${esc(e.tB||'?')}</span>`:'';
   const rm=e.k==='b'&&(e.cat==='mue'||e.cat==='ein')&&room(e.room).loc==='dottingen'?room(e.room):null;
   const rd=rm?`<span class="kc-rd" role="button" tabindex="0" data-rd="${esc(e.id)}" style="--r:${rm.c}" aria-label="Zimmer: ${esc(rm.name)} – ändern"></span>`:'';
   const wide=span*(7/n)>=3,narrow=span*(7/n)<2.5;
-  const lbl=`${e.name}, ${e.lab}, ${dm(e.from)} bis ${dm(e.to)}, ${e.st==='a'?'offene Anfrage':e.st==='r'?'reserviert'+(e.sent?', Kosten verschickt':', Kosten noch nicht verschickt'):'bestätigt'}${e.tA?', bringen '+e.tA:''}${e.tB?', abholen '+e.tB:''}`;
+  const lbl=`${e.name}, ${e.lab}, ${dm(e.from)} bis ${dm(e.to)}, ${e.st==='a'?'offene Anfrage':e.st==='r'?'reserviert'+(e.sent?', Kosten verschickt':', Kosten noch nicht verschickt'):'bestätigt'}${e.tA?', bringen '+e.tA:''}${e.arr?', gebracht und bezahlt':''}${e.tB?', abholen '+e.tB:''}${e.dep?', abgeholt':''}`;
   return`<div class="kc-rw" style="${gt}"><button class="kc-b${sA?' s':''}${sE?' e':''}${e.st==='r'?' res':''}${e.st==='a'?' anf':''}" data-kb="${e.k}|${esc(e.id)}|${e.i||0}" style="--c:${ccol(e.cat)};grid-column:${ix(a)+1}/${ix(z)+2}" aria-label="${esc(lbl)}">${narrow?`<span class="nm">${esc(shortN(e.name))}</span>`:''}${e.st==='b'&&sA&&!narrow?'<span class="okc" aria-hidden="true">✓</span>':''}${tA}${e.st==='r'?(e.sent?'<span class="kc-ks ok" aria-hidden="true">✉✓</span>':'<span class="kc-ks" aria-hidden="true">✉!</span>'):''}${narrow?'':`<span class="nm">${esc(shortN(e.name))}</span>`}${wide?`<span class="n2">${esc(e.lab)}</span>`:''}${rd}${tE}</button></div>`};
  const key=e=>{let b=1e15;if(e.tA&&e.from>=f&&e.from<=l)b=Math.min(b,ix(e.from)*1e4+tMin(e.tA));if(e.tB&&e.to>=f&&e.to<=l)b=Math.min(b,ix(e.to)*1e4+tMin(e.tB));return b};
  const ord=k=>CATS.findIndex(c=>c[0]===k);const byCat=(x,y)=>ord(x.cat)-ord(y.cat)||(x.from<y.from?-1:x.from>y.from?1:0)||(x.to<y.to?-1:x.to>y.to?1:0);
