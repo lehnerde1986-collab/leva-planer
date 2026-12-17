@@ -684,7 +684,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612170143';window.LV_VERSION=APP_V;
+ const APP_V='202612170842';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1912,14 +1912,14 @@ function famDesired(){const out=[],end=ds(add(pd(TODAY),30));const CB=BOOK.filte
  for(let d=TODAY;d<=end;d=ds(add(pd(d),1)))for(const a of['mue','und','hun','kle']){if(ev[a+'|'+d])continue;if(CB.some(b=>areaOf(b)===a&&b.from<=d&&b.to>=d))out.push({id:`leva_day_${a}_${d}`,a,date:d,time:'',text:DN[a]})}
  return out}
 function costImg(b,kind,sum){const c=document.createElement('canvas'),x=c.getContext('2d'),W=720,P=34;
- const raw=costOnly(b.text||'').replace(/\*/g,'').split('\n').map(s=>s.replace(/\s+$/,'')).filter((s,i,a)=>s||(a[i-1]||'')!=='');
+ const raw=costOnly(b.text||'').replace(/\*/g,'').split('\n').map(s=>s.replace(/\s+$/,'')).filter((s,i,a)=>s||(a[i-1]||'')!=='');while(raw.length&&(!raw[raw.length-1].trim()||/^\s*[\d.,]+\s*€\s*$/.test(raw[raw.length-1])||/^[-=]{4,}/.test(raw[raw.length-1].trim())))raw.pop();while(raw.length&&(/^(hallo|liebe|lieber|guten|hi)\b/i.test(raw[0].trim())||!raw[0].trim()))raw.shift();
  x.font='26px "Fira Sans",sans-serif';const L=[];for(const s of raw){if(/^[-=]{4,}/.test(s.trim())){L.push({rule:1});continue}let cur='';for(const w of s.split(' ')){const t=cur?cur+' '+w:w;if(x.measureText(t).width>W-2*P&&cur){L.push({t:cur});cur=w}else cur=t}L.push({t:cur})}
- const H=P+60+L.length*36+P+86;c.width=W;c.height=H;x.fillStyle='#fffdf7';x.fillRect(0,0,W,H);
+ const H=P+60+L.length*36+P+106;c.width=W;c.height=H;x.fillStyle='#fffdf7';x.fillRect(0,0,W,H);
  x.fillStyle='#2a2a2a';x.font='700 38px "Fira Sans",sans-serif';x.fillText(shortN(b.name)+(kind==='d'?' – Abholung':''),P,P+38);
  x.fillStyle='#8a8478';x.font='22px "Fira Sans",sans-serif';x.fillText(`${dmy(b.from)} – ${dmy(b.to)} · ${labOf(b)}`,P,P+66);
  let y=P+108;x.font='26px "Fira Sans",sans-serif';for(const l of L){if(l.rule){x.strokeStyle='#cfc6b4';x.lineWidth=2;x.beginPath();x.moveTo(P,y-12);x.lineTo(W-P,y-12);x.stroke()}else{x.fillStyle='#333';x.fillText(l.t,P,y)}y+=36}
- const by=H-P-62,red=kind==='d';x.fillStyle=red?'#d64541':'#2f7d46';if(x.roundRect){x.beginPath();x.roundRect(P,by,W-2*P,62,16);x.fill()}else x.fillRect(P,by,W-2*P,62);
- x.fillStyle='#fff';x.font='700 30px "Fira Sans",sans-serif';x.textAlign='center';x.fillText(red?`Achtung: noch ${eur(sum)} kassieren`:`Kassieren: ${eur(sum)}`,W/2,by+42);
+ const by=H-P-62,red=kind==='d';x.strokeStyle='#2a2a2a';x.lineWidth=3;x.beginPath();x.moveTo(P,by);x.lineTo(W-P,by);x.stroke();
+ x.fillStyle=red?'#c0392b':'#2a2a2a';x.font='700 30px "Fira Sans",sans-serif';x.textAlign='left';x.fillText(red?'Noch offen':'Gesamtsumme',P,by+46);x.font='800 40px "Fira Sans",sans-serif';x.textAlign='right';x.fillText(eur(sum),W-P,by+48);
  return c.toDataURL('image/jpeg',.82)}
 setInterval(()=>{if(document.visibilityState==='visible')famSoon(0)},90000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')famSoon(800)});
 function famSoon(ms){if(!window.LVFAM)return;clearTimeout(famT);famT=setTimeout(famSync,ms==null?2500:ms)}
@@ -1927,7 +1927,7 @@ function famState(t){window.__famState=t;const e=document.getElementById('famSt'
 async function famSync(){if(!window.LVFAM||FAM.on===false)return;if(famBusy){famAgain=true;return}const code=famCode();if(!code){famState('Noch nicht verbunden – Sync-Code der Familien APP eintragen');return}if(db&&!famBookSeen){famSoon(1500);return}famBusy=true;
  try{if(!famMem.length){famMem=(await LVFAM.list(code,'members')).filter(m=>m&&m.name);renderFam()}
   const want=famDesired(),seen={};let n=0;const todo=[];
-  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,w.img?costOnly(w.img.b.text)+'|'+w.img.sum:''].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;todo.push({w,who,h,reg})}
+  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,w.img?'v2|'+costOnly(w.img.b.text)+'|'+w.img.sum:''].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;todo.push({w,who,h,reg})}
   const one=async({w,who,h,reg},i)=>{const old=reg?await LVFAM.get(code,'todos',w.id):null;const photos=w.img?[costImg(w.img.b,w.img.kind,w.img.sum)]:[];
    await LVFAM.put(code,'todos',w.id,{list:'wd'+pd(w.date).getDay(),due:w.date,text:w.text,who:'',whos:who?[who]:[],weekly:false,prio:false,time:w.time,remMins:[],photos,doneOn:old&&old.doneOn||'',doneBy:old&&old.doneBy||'',doneTs:old&&old.doneTs||0,order:old&&old.order||Date.now()+i,src:'leva'});FAMREG[w.id]={h,d:w.date};n++};
   for(let i=0;i<todo.length;i+=8){if(todo.length>8)famState(`Übertrage To-Dos … ${i} von ${todo.length}`);await Promise.all(todo.slice(i,i+8).map((x,j)=>one(x,i+j)))}
