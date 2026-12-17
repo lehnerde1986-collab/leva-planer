@@ -583,6 +583,10 @@ body.noFab .fab{display:none}
     <div id="statBox"></div>
     <p class="note" style="margin-top:12px">Gezählt wird jedes Tier aus einer bestätigten Buchung, sobald sein Anreisetag erreicht ist – egal ob es später früher abgeholt oder verlängert wird. Ein Aufenthalt über Silvester zählt zum Jahr der Anreise.</p>
   </div>
+  <div class="card" style="max-width:720px;margin-top:18px">
+    <h2 class="h2s">Familien APP (To-Dos)</h2>
+    <div id="famBox"></div>
+  </div>
   <div class="card" style="max-width:720px;margin-top:18px" id="gcalCard" hidden>
     <h2 class="h2s">Google Kalender (Business Calendar)</h2>
     <p class="small" id="gcSt" style="font-weight:700"></p>
@@ -627,7 +631,12 @@ body.noFab .fab{display:none}
   collection:p=>({doc:id=>({set:d=>fs.collection(base+p).doc(id).set(clean(d)),delete:()=>fs.collection(base+p).doc(id).delete(),get:async()=>dsnap(await fs.collection(base+p).doc(id).get())}),
    onSnapshot:(n,e)=>fs.collection(base+p).onSnapshot(q=>n({docs:q.docs.map(dsnap),size:q.size,empty:q.empty,metadata:{fromCache:q.metadata.fromCache}}),e)})});
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
- const APP_V='202612170055';window.LV_VERSION=APP_V;
+ const fp=(c,k)=>'data/users/'+String(c).trim().toUpperCase()+'/lehners/'+k;
+ window.LVFAM={list:async(c,k)=>{const fs=await init();const q=await fs.collection(fp(c,k)).get();return q.docs.map(d=>({...d.data(),id:d.id}))},
+  get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
+  put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
+  del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
+ const APP_V='202612170101';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1106,8 +1115,8 @@ let syncErrShown=false;function syncErr(e){const m=(e&&(e.code||e.message))||'un
 function localPut(col,o){const L=col==='requests'?REQ:BOOK;const i=L.findIndex(x=>x.id===o.id);i<0?L.push(o):L[i]=o;lsSave()}
 async function putCust(c){const i=KUN.findIndex(x=>x.id===c.id);i<0?KUN.push(c):KUN[i]=c;lsSave();renderKun();if(db){try{await db.collection('customers').doc(c.id).set(c)}catch(e){syncErr(e)}}}
 async function delCust(id){KUN=KUN.filter(x=>x.id!==id);lsSave();renderKun();if(db){try{await db.collection('customers').doc(id).delete()}catch(e){syncErr(e)}}}
-async function put(col,o){localPut(col,o);renderAll();if(col==='bookings')gcSync();if(db){try{await db.collection(col).doc(o.id).set(o)}catch(e){if(e.code==='quota_exceeded')toast('Speicher voll – alte Buchungen löschen');else syncErr(e)}}}
-async function del(col,id){if(col==='requests')REQ=REQ.filter(x=>x.id!==id);else BOOK=BOOK.filter(x=>x.id!==id);lsSave();renderAll();if(col==='bookings')gcSync();if(db){try{await db.collection(col).doc(id).delete()}catch(e){syncErr(e)}}}
+async function put(col,o){localPut(col,o);renderAll();if(col==='bookings'){gcSync();famSoon()}if(db){try{await db.collection(col).doc(o.id).set(o)}catch(e){if(e.code==='quota_exceeded')toast('Speicher voll – alte Buchungen löschen');else syncErr(e)}}}
+async function del(col,id){if(col==='requests')REQ=REQ.filter(x=>x.id!==id);else BOOK=BOOK.filter(x=>x.id!==id);lsSave();renderAll();if(col==='bookings'){gcSync();famSoon()}if(db){try{await db.collection(col).doc(id).delete()}catch(e){syncErr(e)}}}
 
 let editId=null,lastId=null;
 // ---- Mehrere Tiere in einer Anfrage ----
@@ -1563,8 +1572,8 @@ function renderK(){const box=$('#kcal');if(!box)return;
   return`<button class="kc-dh${d===TODAY?' t':''}" data-kd="${d}" aria-label="Tagesübersicht ${esc(pd(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${esc(lab)}"><small>${KDOW[pd(d).getDay()].toUpperCase()}</small><b style="${isSun(d)?'color:#ff9b96':''}">${pd(d).getDate()}</b><span class="hol">${hn?esc(shortHol(hn)):''}</span><span class="kc-dq${n<=3?' wide':''}">${sq}</span></button>`}).join('')+'</div>';
  h+=`<div class="kc-bw"><div class="kc-cl" style="${gt}">`+D.map(d=>`<div class="${isFer(d)?'fer ':''}${d===TODAY?'t':''}"></div>`).join('')+'</div>';
  const bar=(e,showT)=>{const a=e.from<f?f:e.from,z=e.to>l?l:e.to,sA=a===e.from,sE=z===e.to,span=ix(z)-ix(a)+1;
-  const tA=sA&&showT?`<span class="tm${e.tA?'':' q'}">▶ ${esc(e.tA||'?')}</span>`:'';
-  const tE=sE&&showT?`<span class="tm end${e.tB?'':' q'}">◀ ${esc(e.tB||'?')}</span>`:'';
+  const tA=sA&&showT&&(e.tA||e.from>=TODAY)?`<span class="tm${e.tA?'':' q'}">▶ ${esc(e.tA||'?')}</span>`:'';
+  const tE=sE&&showT&&(e.tB||e.to>=TODAY)?`<span class="tm end${e.tB?'':' q'}">◀ ${esc(e.tB||'?')}</span>`:'';
   const rm=e.k==='b'&&(e.cat==='mue'||e.cat==='ein')&&room(e.room).loc==='dottingen'?room(e.room):null;
   const rd=rm?`<span class="kc-rd" role="button" tabindex="0" data-rd="${esc(e.id)}" style="--r:${rm.c}" aria-label="Zimmer: ${esc(rm.name)} – ändern"></span>`:'';
   const wide=span*(7/n)>=3,narrow=span*(7/n)<2.5;
@@ -1572,9 +1581,11 @@ function renderK(){const box=$('#kcal');if(!box)return;
   return`<div class="kc-rw" style="${gt}"><button class="kc-b${sA?' s':''}${sE?' e':''}${e.st==='r'?' res':''}${e.st==='a'?' anf':''}" data-kb="${e.k}|${esc(e.id)}|${e.i||0}" style="--c:${ccol(e.cat)};grid-column:${ix(a)+1}/${ix(z)+2}" aria-label="${esc(lbl)}">${narrow?`<span class="nm">${esc(shortN(e.name))}</span>`:''}${e.st==='b'&&sA&&!narrow?'<span class="okc" aria-hidden="true">✓</span>':''}${tA}${e.st==='r'?(e.sent?'<span class="kc-ks ok" aria-hidden="true">✉✓</span>':'<span class="kc-ks" aria-hidden="true">✉!</span>'):''}${narrow?'':`<span class="nm">${esc(shortN(e.name))}</span>`}${wide?`<span class="n2">${esc(e.lab)}</span>`:''}${rd}${tE}</button></div>`};
  const key=e=>{let b=1e15;if(e.tA&&e.from>=f&&e.from<=l)b=Math.min(b,ix(e.from)*1e4+tMin(e.tA));if(e.tB&&e.to>=f&&e.to<=l)b=Math.min(b,ix(e.to)*1e4+tMin(e.tB));return b};
  const ord=k=>CATS.findIndex(c=>c[0]===k);const byCat=(x,y)=>ord(x.cat)-ord(y.cat)||(x.from<y.from?-1:x.from>y.from?1:0)||(x.to<y.to?-1:x.to>y.to?1:0);
- const B=E.filter(e=>e.st!=='a'),T=B.filter(e=>key(e)<1e15).sort((x,y)=>key(x)-key(y)),U=B.filter(e=>key(e)>=1e15).sort(byCat),Q=E.filter(e=>e.st==='a').sort(byCat);
+ const open=e=>(!e.tA&&e.from>=TODAY&&e.from>=f&&e.from<=l)||(!e.tB&&e.to>=TODAY&&e.to>=f&&e.to<=l);
+ const B=E.filter(e=>e.st!=='a'),T=B.filter(e=>key(e)<1e15).sort((x,y)=>key(x)-key(y)),U=B.filter(e=>key(e)>=1e15&&open(e)).sort(byCat),O=B.filter(e=>key(e)>=1e15&&!open(e)).sort(byCat),Q=E.filter(e=>e.st==='a').sort(byCat);
  if(T.length)h+=`<div class="kc-gh"><span style="color:var(--pine)">⏱</span>Mit fester Uhrzeit – nach Uhrzeit</div>`+T.map(e=>bar(e,true)).join('');
  if(U.length)h+=`<div class="kc-gh"><span style="color:#f2b648">?</span>Ohne Uhrzeit – noch zu klären</div>`+U.map(e=>bar(e,true)).join('');
+ if(O.length)h+=`<div class="kc-gh">Weitere Gäste im Zeitraum</div>`+O.map(e=>bar(e,true)).join('');
  if(Q.length)h+=`<div class="kc-gh">Offene Anfragen – noch nicht reserviert</div>`+Q.map(e=>bar(e,false)).join('');
  if(!E.length)h+=`<div class="kc-none">In diesem Zeitraum ist nichts eingetragen.<br>Tippe auf einen Tag, um eine Buchung einzutragen.</div>`;
  box.innerHTML=h+'</div>'}
@@ -1588,13 +1599,13 @@ $('#kcal').addEventListener('keydown',e=>{const rd=e.target.closest('[data-rd]')
 // ---- Tagesübersicht ----
 function openDayK(d){const here=kEntries().filter(e=>e.from<=d&&e.to>=d);
  const tiles=CATS.map(([k])=>{const c1=here.filter(e=>e.cat===k&&e.st!=='a').reduce((a,e)=>a+e.cnt,0),q=here.filter(e=>e.cat===k&&e.st==='a').reduce((a,e)=>a+e.cnt,0);return c1||q?`<div style="--c:${ccol(k)}"><b>${c1}${q?` <span style="color:#ff9b96;font-size:14px">+${q}</span>`:''}</b><small>${esc(cname(k))}</small></div>`:''}).join('');
- const ev=[];here.filter(e=>e.st!=='a').forEach(e=>{if(e.from===d)ev.push([e,'▶ Bringen',e.tA]);if(e.to===d)ev.push([e,'◀ Abholen',e.tB])});ev.sort((x,y)=>tMin(x[2])-tMin(y[2]));
+ const ev=[];here.filter(e=>e.st!=='a').forEach(e=>{if(e.from===d)ev.push([e,'▶ Bringen',e.tA]);if(e.to===d)ev.push([e,'◀ Abholen',e.tB])});const pastD=d<TODAY;ev.sort((x,y)=>tMin(x[2])-tMin(y[2]));
  const TZ3=['morgens','mittags','abends'];const med=here.filter(e=>e.k==='b'&&e.b.medi&&e.b.medi.on).map(e=>{const m=e.b.medi,arr=d===e.from?m.arr:d===e.to?m.dep:m.reg;const w=(arr||[]).map((v,i)=>v?TZ3[i]:'').filter(Boolean);return w.length?`<div class="kc-al" style="--c:${ccol(e.cat)}"><i></i><span><b>${esc(e.name)}</b> <small>${w.join(', ')}</small></span></div>`:''}).join('');
  const row=e=>`<button class="kc-al" data-kb="${e.k}|${esc(e.id)}|${e.i||0}" style="--c:${ccol(e.cat)}"><i></i><span><b>${esc(e.name)}</b> <small>${esc(e.lab)} · ${esc(dm(e.from))}–${esc(dm(e.to))}${e.st==='a'?' · Anfrage':e.st==='r'?' · reserviert':''}</small></span></button>`;
  openSheetK(sheetHead(esc(pd(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))) +
  `${isFer(d)||holName(d)?`<p class="note" style="margin:0 0 6px">${isFer(d)?'Schulferien':''}${isFer(d)&&holName(d)?' · ':''}${holName(d)?esc(holName(d)):''}</p>`:''}
  ${tiles?`<div class="kc-stat">${tiles}</div>`:'<p class="note">An diesem Tag ist niemand da.</p>'}
- <span class="kc-lbl">Bringen und Abholen</span>${ev.length?ev.map(([e,k,t])=>`<button class="kc-al" data-kb="${e.k}|${esc(e.id)}|0" style="--c:${ccol(e.cat)}"><i></i><span class="tm">${t?esc(t):'–'}</span><span><b>${esc(e.name)}</b> <small>${k} · ${esc(e.lab)}</small>${t?'':' <span class="nt">Uhrzeit fehlt</span>'}</span></button>`).join(''):'<p class="note" style="margin:0">Kein Bringen oder Abholen.</p>'}
+ <span class="kc-lbl">Bringen und Abholen</span>${ev.length?ev.map(([e,k,t])=>`<button class="kc-al" data-kb="${e.k}|${esc(e.id)}|0" style="--c:${ccol(e.cat)}"><i></i><span class="tm">${t?esc(t):'–'}</span><span><b>${esc(e.name)}</b> <small>${k} · ${esc(e.lab)}</small>${t||pastD?'':' <span class="nt">Uhrzeit fehlt</span>'}</span></button>`).join(''):'<p class="note" style="margin:0">Kein Bringen oder Abholen.</p>'}
  ${med?`<span class="kc-lbl">Medigabe</span>${med}`:''}
  ${here.length?`<span class="kc-lbl">Da an diesem Tag</span>${here.sort((a,b)=>CATS.findIndex(c=>c[0]===a.cat)-CATS.findIndex(c=>c[0]===b.cat)).map(row).join('')}`:''}
  <button class="btn big" id="kdNew">${svgI('plus','bi')}Buchung ab diesem Tag</button>`);
@@ -1742,6 +1753,60 @@ function renderCC(){const el=$('#ccEd');if(!el)return;el.innerHTML=CATS.map(([k]
 $('#saveCC').onclick=async()=>{const cc={};CATS.forEach(([k])=>{const v=$('#cc-'+k).value;if(/^#[0-9a-f]{6}$/i.test(v))cc[k]=v});P.cc=cc;lsSave();if(db){try{await db.doc('settings/prices').set({...P})}catch(e){toast('Speichern fehlgeschlagen');return}}renderAll();toast('Farben gespeichert')};
 $('#resetCC').onclick=()=>{CATS.forEach(([k])=>{$('#cc-'+k).value=CC0[k]})};
 
+// ---- To-Dos in der Familien APP ----
+let FAM={code:'',own:{},on:true},FAMREG={},famMem=[],famT=null,famBusy=false,famAgain=false;
+const FAREA=[['mue','Katzen Münsingen'],['und','Katzen Undingen'],['hun','Hunde'],['kle','Kleintiere'],['mob','Mobile Versorgung']];
+const areaOf=b=>{const c=catOf(b);return c==='mue'||c==='ein'?'mue':c==='und'||c==='uein'?'und':c==='hun'?'hun':c==='kle'?'kle':'mob'};
+const famCode=()=>{if(FAM.code)return FAM.code;try{return localStorage.getItem('lehnersync')||''}catch(e){return''}};
+function famOwner(a){const id=(FAM.own||{})[a];if(id&&famMem.some(m=>m.id===id))return id;const want=a==='mue'?/dennis/i:/vanessa/i;const m=famMem.find(x=>want.test(x.name||''));return m?m.id:''}
+const hstr=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
+function famDesired(){const out=[],end=ds(add(pd(TODAY),30));const CB=BOOK.filter(b=>b.st!=='r'&&b.to>=TODAY&&b.from<=end);
+ const lab=b=>`${shortN(b.name)} · ${labOf(b)}${b.pet?' ('+b.pet+')':''}`;
+ const where=b=>{const r=room(b.room);return(b.animal||'katze')==='katze'?` · ${r.name}${r.loc==='undingen'?' (Undingen)':''}`:''};
+ const ev={};
+ for(const b of CB){const a=areaOf(b);
+  if(a==='mob'){const per=(b.mob&&b.mob.perDay)||1;for(const d of days(b.from,b.to)){if(d<TODAY||d>end)continue;out.push({id:`leva_${b.id}_m_${d}`,a,date:d,time:'',text:`Mobile Versorgung: ${shortN(b.name)}${per>1?' ('+per+'× täglich)':''}`})}continue}
+  if(b.from>=TODAY&&b.from<=end){ev[a+'|'+b.from]=1;const pay=Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0));out.push({id:`leva_${b.id}_a`,a,date:b.from,time:b.tA||'',text:`Bringen: ${lab(b)}${where(b)} · ${eur(pay)} kassieren`,img:{b,kind:'a',sum:pay}})}
+  if(b.to>=TODAY&&b.to<=end){ev[a+'|'+b.to]=1;out.push({id:`leva_${b.id}_d`,a,date:b.to,time:b.tB||'',text:`Abholen: ${lab(b)}${b.offen>0?' · Achtung: noch '+eur(+b.offen)+' kassieren':''}`,img:b.offen>0?{b,kind:'d',sum:+b.offen}:null})}}
+ const DN={mue:'Pension Münsingen',und:'Katzen Undingen versorgen',hun:'Hunde versorgen',kle:'Kleintiere versorgen'};
+ for(let d=TODAY;d<=end;d=ds(add(pd(d),1)))for(const a of['mue','und','hun','kle']){if(ev[a+'|'+d])continue;if(CB.some(b=>areaOf(b)===a&&b.from<=d&&b.to>=d))out.push({id:`leva_day_${a}_${d}`,a,date:d,time:'',text:DN[a]})}
+ return out}
+function costImg(b,kind,sum){const c=document.createElement('canvas'),x=c.getContext('2d'),W=720,P=34;
+ const raw=costOnly(b.text||'').replace(/\*/g,'').split('\n').map(s=>s.replace(/\s+$/,'')).filter((s,i,a)=>s||(a[i-1]||'')!=='');
+ x.font='26px "Fira Sans",sans-serif';const L=[];for(const s of raw){if(/^[-=]{4,}/.test(s.trim())){L.push({rule:1});continue}let cur='';for(const w of s.split(' ')){const t=cur?cur+' '+w:w;if(x.measureText(t).width>W-2*P&&cur){L.push({t:cur});cur=w}else cur=t}L.push({t:cur})}
+ const H=P+60+L.length*36+P+86;c.width=W;c.height=H;x.fillStyle='#fffdf7';x.fillRect(0,0,W,H);
+ x.fillStyle='#2a2a2a';x.font='700 38px "Fira Sans",sans-serif';x.fillText(shortN(b.name)+(kind==='d'?' – Abholung':''),P,P+38);
+ x.fillStyle='#8a8478';x.font='22px "Fira Sans",sans-serif';x.fillText(`${dmy(b.from)} – ${dmy(b.to)} · ${labOf(b)}`,P,P+66);
+ let y=P+108;x.font='26px "Fira Sans",sans-serif';for(const l of L){if(l.rule){x.strokeStyle='#cfc6b4';x.lineWidth=2;x.beginPath();x.moveTo(P,y-12);x.lineTo(W-P,y-12);x.stroke()}else{x.fillStyle='#333';x.fillText(l.t,P,y)}y+=36}
+ const by=H-P-62,red=kind==='d';x.fillStyle=red?'#d64541':'#2f7d46';if(x.roundRect){x.beginPath();x.roundRect(P,by,W-2*P,62,16);x.fill()}else x.fillRect(P,by,W-2*P,62);
+ x.fillStyle='#fff';x.font='700 30px "Fira Sans",sans-serif';x.textAlign='center';x.fillText(red?`Achtung: noch ${eur(sum)} kassieren`:`Kassieren: ${eur(sum)}`,W/2,by+42);
+ return c.toDataURL('image/jpeg',.82)}
+function famSoon(ms){if(!window.LVFAM)return;clearTimeout(famT);famT=setTimeout(famSync,ms==null?2500:ms)}
+function famState(t){window.__famState=t;const e=document.getElementById('famSt');if(e)e.textContent=t}
+async function famSync(){if(!window.LVFAM||FAM.on===false)return;if(famBusy){famAgain=true;return}const code=famCode();if(!code){famState('Noch nicht verbunden – Sync-Code der Familien APP eintragen');return}if(db&&!bookLoaded)return;famBusy=true;
+ try{if(!famMem.length){famMem=(await LVFAM.list(code,'members')).filter(m=>m&&m.name);renderFam()}
+  const want=famDesired(),seen={};let n=0;
+  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,w.img?costOnly(w.img.b.text)+'|'+w.img.sum:''].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;
+   const old=await LVFAM.get(code,'todos',w.id);const photos=w.img?[costImg(w.img.b,w.img.kind,w.img.sum)]:[];
+   await LVFAM.put(code,'todos',w.id,{list:'wd'+pd(w.date).getDay(),due:w.date,text:w.text,who:'',whos:who?[who]:[],weekly:false,prio:false,time:w.time,remMins:[],photos,doneOn:old&&old.doneOn||'',doneBy:old&&old.doneBy||'',doneTs:old&&old.doneTs||0,order:old&&old.order||Date.now()+n,src:'leva'});FAMREG[w.id]={h,d:w.date};n++}
+  for(const id of Object.keys(FAMREG)){if(seen[id])continue;if(FAMREG[id].d<TODAY){delete FAMREG[id];n++;continue}await LVFAM.del(code,'todos',id);delete FAMREG[id];n++}
+  if(n)await saveFamReg();famState(`Verbunden · ${Object.keys(FAMREG).length} To-Dos für die nächsten 30 Tage${n?' · gerade '+n+' aktualisiert':''}`)}
+ catch(e){famState('Fehler beim Übertragen: '+((e&&(e.code||e.message))||'unbekannt'))}
+ finally{famBusy=false;if(famAgain){famAgain=false;famSoon(500)}}}
+async function saveFamReg(){try{localStorage.setItem('levafamreg',JSON.stringify(FAMREG))}catch(e){}if(db){try{await db.doc('settings/famreg').set({m:FAMREG})}catch(e){}}}
+async function saveFam(){try{localStorage.setItem('levafam',JSON.stringify(FAM))}catch(e){}if(db){try{await db.doc('settings/fam').set({...FAM})}catch(e){syncErr(e)}}}
+function renderFam(){const box=$('#famBox');if(!box)return;if(!window.LVFAM){box.innerHTML='<p class="note" style="margin:0">Die To-Dos werden aus der installierten App (Handy-App oder Startbildschirm) übertragen – in dieser Vorschau nicht.</p>';return}
+ const code=famCode();const opt=a=>{const cur=famOwner(a);return`<option value="">– niemand –</option>`+famMem.map(m=>`<option value="${esc(m.id)}"${m.id===cur?' selected':''}>${esc(m.name)}</option>`).join('')};
+ box.innerHTML=`<label class="chk" style="margin-top:0"><input type="checkbox" id="famOn"${FAM.on!==false?' checked':''}> To-Dos in der Familien APP anlegen</label>
+ <label for="famCode">Sync-Code der Familien APP</label><div style="display:flex;gap:8px"><input id="famCode" value="${esc(code)}" placeholder="DL-XXXX-XXXX" autocapitalize="characters" style="flex:1;min-width:0"><button class="btn" id="famGo" style="flex:none">Verbinden</button></div>
+ <p class="small" style="margin:6px 0 0">Steht in der Familien APP unter Zahnrad → „Daten, Sync &amp; Sicherung“.</p>
+ ${famMem.length?`<span class="kc-lbl">Wer bekommt die To-Dos?</span>${FAREA.map(([a,n])=>`<div class="row" style="align-items:center;margin-top:6px"><div><span style="font-weight:600">${esc(n)}</span></div><div><select data-fo="${a}" aria-label="To-Dos ${esc(n)} für">${opt(a)}</select></div></div>`).join('')}`:''}
+ <p class="small" id="famSt" style="margin:10px 0 0">${esc(window.__famState||'')}</p>
+ <p class="small" style="margin:6px 0 0">Bestätigte Buchungen der nächsten 30 Tage: Bringen und Abholen mit Uhrzeit (Anreise mit Kostenbild zum Kassieren), dazwischen täglich „Pension Münsingen“, „Katzen Undingen versorgen“, „Hunde versorgen“, „Kleintiere versorgen“ und „Mobile Versorgung“.</p>`;
+ $('#famOn').onchange=async e=>{FAM.on=e.target.checked;await saveFam();if(FAM.on)famSoon(0);else famState('Ausgeschaltet')};
+ $('#famGo').onclick=async()=>{const v=$('#famCode').value.trim().toUpperCase();if(!/^DL-[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(v)){toast('Bitte den Code so eingeben: DL-XXXX-XXXX');return}FAM.code=v;famMem=[];FAMREG={};await saveFam();famState('Verbinde …');try{famMem=(await LVFAM.list(v,'members')).filter(m=>m&&m.name)}catch(e){famState('Verbindung fehlgeschlagen: '+((e&&(e.code||e.message))||''));return}if(!famMem.length){famState('Unter diesem Code wurde keine Familie gefunden – bitte Code prüfen.');renderFam();return}renderFam();famSoon(0);toast('Familien APP verbunden')};
+ box.querySelectorAll('[data-fo]').forEach(s=>s.onchange=async()=>{FAM.own={...(FAM.own||{}),[s.dataset.fo]:s.value};await saveFam();famSoon(0)})}
+
 // ---- Navigation ----
 function show(v){document.body.classList.toggle('noFab',v==='anfrage'||v==='preise');if(v==='kalender')renderK();document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='belegung')requestAnimationFrame(()=>{$('#occHW').scrollLeft=$('#occW').scrollLeft;renderOccSum()})}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
@@ -1767,14 +1832,16 @@ function renderStat(){const sel=$('#stYear'),box=$('#statBox');if(!sel||!box)ret
  list('Kleintiere nach Art',group(T,b=>tarName(b.tar),b=>+b.count||0),v=>v===1?'Tier':'Tiere')+
  list('Außeneinsätze nach Tierart',Object.entries(mobSp).sort((a,b)=>b[1]-a[1]),v=>v===1?'Einsatz':'Einsätze')}
 
-lsLoad();renderTarEd();renderTx();renderKun();setTimeout(()=>{if(!db)cleanup()},12000);renderPrices();renderRoomEd();renderCC();renderAll();
+lsLoad();renderTarEd();renderTx();renderKun();setTimeout(()=>{if(!db)cleanup()},12000);renderPrices();renderRoomEd();renderCC();try{const f=JSON.parse(localStorage.getItem('levafam')||'null');if(f)FAM={...FAM,...f};FAMREG=JSON.parse(localStorage.getItem('levafamreg')||'{}')||{}}catch(e){}renderFam();renderAll();if(window.LVFAM&&!window.LVSA)famSoon(4000);
 (async()=>{const d=await claude.use('db');if(!d)return;db=d;
  const fail=e=>syncErr(e);const ok=()=>{if(!window.__syncState||/verbunden/.test(window.__syncState)){window.__syncState='Sync verbunden';const el=document.getElementById('syncSt');if(el)el.textContent=window.__syncState}};
  db.doc('settings/tarife').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)){TAR=mergeTar(s.data().list);lsSave();renderTarEd();renderCalc();renderTasks()}},fail);
  db.doc('settings/texte').onSnapshot(s=>{if(s.exists){TX={...s.data()};lsSave();renderTx()}},fail);
  db.collection('customers').onSnapshot(s=>{KUN=s.docs.map(x=>x.data());lsSave();renderKun()},fail);
  db.collection('requests').onSnapshot(s=>{ok();REQ=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache)setTimeout(cleanup,1500)},fail);
- db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first)gcSync()}},fail);
+ db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first)gcSync()}famSoon()},fail);
+ db.doc('settings/fam').onSnapshot(s=>{if(s.exists){FAM={...FAM,...s.data()};try{localStorage.setItem('levafam',JSON.stringify(FAM))}catch(e){}renderFam();famSoon()}},fail);
+ db.doc('settings/famreg').onSnapshot(s=>{if(s.exists&&!famBusy){FAMREG=(s.data()||{}).m||{};try{localStorage.setItem('levafamreg',JSON.stringify(FAMREG))}catch(e){}}},fail);
  db.doc('settings/gcal').onSnapshot(s=>{if(s.exists){GC={...GC,...s.data()};try{localStorage.setItem('levagc',JSON.stringify(GC))}catch(e){}renderGc()}},fail);
  db.doc('settings/rooms').onSnapshot(s=>{if(s.exists){applyRooms(s.data().list);renderRoomEd();renderAll()}},fail);
  db.doc('settings/prices').onSnapshot(s=>{if(s.exists){P={...P,...s.data()};renderPrices();renderCC();renderCalc();renderK()}},fail);
