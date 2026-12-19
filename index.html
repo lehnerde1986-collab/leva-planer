@@ -164,6 +164,13 @@ details>summary{list-style:none;gap:10px}details>summary::-webkit-details-marker
 .task .pr .btn{flex:0 0 auto}.task .pr .btn.bad{padding:10px 14px}
 .task .row2{display:flex;gap:8px;margin-top:8px}.task .row2 .btn{flex:1}
 @media(prefers-reduced-motion:reduce){.tile,.tile svg,.tile .k,.tile .n,.tin{transition:none}}
+.kopen{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;min-width:0;border-radius:12px}.kopen:focus-visible{outline:2px solid var(--pine);outline-offset:3px}
+.kav{width:46px;height:46px;border-radius:50%;flex:none;background:#3d3d3d;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mut)}.kav img{width:100%;height:100%;object-fit:cover}.kav .bi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.cph{display:flex;gap:8px;flex-wrap:wrap}.cphb{all:unset;cursor:pointer;width:var(--s);height:var(--s);border-radius:12px;overflow:hidden;display:block;box-shadow:0 0 0 2px #fff2}.cphb img{width:100%;height:100%;object-fit:cover;display:block}.cphb:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+.cphw{position:relative}.cphd{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:50%;border:0;background:var(--ink);color:#1f1f1f;font:800 15px 'Fira Sans';cursor:pointer}.cphd.sure{background:var(--bad);color:#fff}
+.cpha{width:var(--s);height:var(--s);border-radius:12px;border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--pine);font-weight:700;font-size:13px;box-sizing:border-box}.cpha .bi{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2}
+.cphr{display:flex;align-items:center;gap:10px;margin-top:6px}
+.phov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}.phov img{max-width:100%;max-height:78vh;border-radius:14px;object-fit:contain}.phov p{color:#ddd;margin:0;font-weight:600}.phov .phx{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px}.phn{display:flex;gap:6px}.phn i{width:8px;height:8px;border-radius:50%;background:#666}.phn i.on{background:#fff}
 .krow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
 .ktx{min-width:0;overflow-wrap:anywhere;line-height:1.35}.ktx .small{margin-top:3px}
 .kdel{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 11px;border-radius:14px;border:1px solid var(--line);color:var(--mut);transition:background .15s,color .15s,border-color .15s}
@@ -684,7 +691,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612170844';window.LV_VERSION=APP_V;
+ const APP_V='202612190821';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1093,7 +1100,7 @@ function applyCust(c,j){lastRead.cust=c.id;if(c.animal&&!j.tierart){F.animal=c.a
  if(c.medi&&c.medi.on){Object.assign(M,JSON.parse(JSON.stringify(c.medi)))}if(c.hol&&c.hol.on){$('#cHol').checked=true;$('#hBetrag').value=c.hol.betrag?String(c.hol.betrag).replace('.',','):''}renderCalc()}
 function custFromForm(o){const id=lastRead.cust||(KUN.find(c=>normN(c.name)===normN(o.name))||{}).id||uid();const old=KUN.find(c=>c.id===id)||{aliases:[]};
  const al=new Set(old.aliases||[]);[normN(o.name),normN(lastRead.roh)].forEach(a=>{if(a&&a.length>=3)al.add(a)});
- return{id,name:o.name,animal:o.animal,tar:o.tar||'',mob:o.mob||old.mob||null,aliases:[...al].slice(-12),pets:o.pet||old.pets||'',count:o.count,type:o.type,loc:o.loc,medi:o.medi&&o.medi.on?o.medi:null,hol:o.hol&&o.hol.on?o.hol:null,visits:(old.visits||0)+1,updated:Date.now()}}
+ return{id,name:o.name,animal:o.animal,tar:o.tar||'',mob:o.mob||old.mob||null,aliases:[...al].slice(-12),pets:o.pet||old.pets||'',count:o.count,type:o.type,loc:o.loc,medi:o.medi&&o.medi.on?o.medi:null,hol:o.hol&&o.hol.on?o.hol:null,photos:old.photos||[],visits:(old.visits||0)+1,updated:Date.now()}}
 function applyRead(j,text){
  if(j.tierart==='mobil'){F.animal='mobil';setSeg('#sAnimal','mobil');if(Array.isArray(j.arten))MB.species=j.arten.filter(k=>SPEC.some(x=>x[0]===k));if(+j.besuche)MB.perDay=Math.min(3,Math.max(1,+j.besuche));animalUI()}
  if(j.tierart==='hund'||j.tierart==='kleintier'||j.tierart==='katze'){F.animal=j.tierart;setSeg('#sAnimal',F.animal);animalUI();if(F.animal!=='katze'){const t=pickTar(F.animal,(text||'')+' '+(j.tierdetail||''));if(t)$('#fTar').value=t.id;if(F.animal==='hund'&&/läufig/i.test(text||''))$('#cLauf').checked=true}}
@@ -1135,7 +1142,7 @@ $('#readBtn').addEventListener('click',async()=>{
    if(imgBlob){if(!window.LVSA&&!txt)throw{code:'noimg'};if(window.LVSA)text=(await ocr(imgBlob))+'\n'+txt}
    const j=parseLocal(text,TODAY);applyRead(j,text);lastRead={roh:j.roh||j.kunde||'',cust:null};const kc=findCust(j,text);if(kc)applyCust(kc,j);await ensureAnimal(j,kc);
    const miss=[!j.kunde&&!kc&&'Kunde',!j.von&&'Datum',!j.anzahl&&!kc&&'Anzahl'].filter(Boolean);
-   $('#readMsg').textContent=(kc?'Bekannter Kunde: '+kc.name+(kc.pets?' ('+kc.pets+')':'')+' – Angaben vom letzten Mal übernommen. ':'')+(miss.length?'Bitte ergänzen: '+miss.join(', ')+'.':'Bitte kurz prüfen.');
+   try{showReadPh(kc)}catch(e){}$('#readMsg').textContent=(kc?'Bekannter Kunde: '+kc.name+(kc.pets?' ('+kc.pets+')':'')+' – Angaben vom letzten Mal übernommen. ':'')+(miss.length?'Bitte ergänzen: '+miss.join(', ')+'.':'Bitte kurz prüfen.');
   }catch(e){$('#readMsg').textContent=e.code==='noimg'?'Automatisches Lesen von Bildern ist hier nicht verfügbar – bitte den Text einfügen.':'Konnte den Screenshot nicht lesen (Internet nötig beim ersten Mal) – bitte Angaben von Hand eintragen.'}
   $('#readBtn').disabled=false;return}
  const prompt=`Du liest eine Anfrage an die LeVa Tierpension aus (meist ein WhatsApp-Screenshot). Heute ist ${TODAY}.
@@ -1150,7 +1157,7 @@ Fehlt das Jahr, nimm das nächste Vorkommen ab heute. Unbekanntes als leeren Str
   if(imgBlob){const lim=await sample.limits().catch(()=>null);if(lim&&lim.images)opts.images=[imgBlob];else if(!txt)throw{code:'noimg'}}
   const r=await sample(prompt,opts);const m=(r.text||'').match(/\{[\s\S]*\}/);if(!m)throw{code:'parse'};
   const j=JSON.parse(m[0]);applyRead(j,(j.tierdetail||'')+' '+txt);if(j.tierart==='unbekannt')j.tierart='';lastRead={roh:j.kunde||'',cust:null};const kc=findCust(j,(j.tiere||'')+' '+txt);if(kc)applyCust(kc,j);await ensureAnimal(j,kc);
-  $('#readMsg').textContent=(kc?'Bekannter Kunde: '+kc.name+(kc.pets?' ('+kc.pets+')':'')+' – Angaben vom letzten Mal übernommen. ':'')+'Ausgelesen – bitte kurz prüfen.';
+  try{showReadPh(kc)}catch(e){}$('#readMsg').textContent=(kc?'Bekannter Kunde: '+kc.name+(kc.pets?' ('+kc.pets+')':'')+' – Angaben vom letzten Mal übernommen. ':'')+'Ausgelesen – bitte kurz prüfen.';
  }catch(e){if(txt){applyRead(parseLocal(txt,TODAY));$('#readMsg').textContent='Ohne KI ausgelesen – bitte genau prüfen.'}else $('#readMsg').textContent=e.code==='noimg'?'Bilder kann ich hier nicht lesen – bitte den Text einfügen.':e.code==='not_granted'?'Auslesen wurde nicht erlaubt – Angaben bitte von Hand eintragen.':e.code==='rate_limited'?'Gerade zu viele Anfragen – bitte gleich nochmal.':'Konnte die Anfrage nicht sicher lesen – bitte Angaben von Hand prüfen.'}
  $('#readBtn').disabled=false;
 });
@@ -1213,7 +1220,7 @@ $('#mkBtn').addEventListener('click',()=>{
  toast(wasEdit?'Neu berechnet & kopiert':'Kopiert & Anfrage angelegt');
 });
 function setEditUI(){const r=editId&&REQ.find(x=>x.id===editId);$('#editBan').style.display=editId?'flex':'none';$('#editTxt').textContent=r?'Du bearbeitest die Anfrage von '+r.name+'.':'';$('#mkBtn').textContent=editId?'Änderungen speichern, neu berechnen & kopieren':'Kostenaufstellung erstellen & kopieren'}
-function clearForm(){POS=[];lastRead={roh:'',cust:null};MB={species:[],perDay:1};['#mSpecX','#mPrice','#mKm'].forEach(q=>$(q).value='');$('#cLauf').checked=false;$('#cHol').checked=false;$('#hBetrag').value='';Object.assign(M,{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});['#fName','#fPet','#fFrom','#fTo','#paste'].forEach(s=>$(s).value='');Object.assign(F,{animal:'katze',count:1,type:'gruppe',loc:'dottingen'});setSeg('#sAnimal','katze');setCount(1);$('#fPausch').value='';setSeg('#sType','gruppe');setSeg('#sLoc','dottingen');
+function clearForm(){try{showReadPh(null)}catch(e){}POS=[];lastRead={roh:'',cust:null};MB={species:[],perDay:1};['#mSpecX','#mPrice','#mKm'].forEach(q=>$(q).value='');$('#cLauf').checked=false;$('#cHol').checked=false;$('#hBetrag').value='';Object.assign(M,{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});['#fName','#fPet','#fFrom','#fTo','#paste'].forEach(s=>$(s).value='');Object.assign(F,{animal:'katze',count:1,type:'gruppe',loc:'dottingen'});setSeg('#sAnimal','katze');setCount(1);$('#fPausch').value='';setSeg('#sType','gruppe');setSeg('#sLoc','dottingen');
  imgBlob=null;$('#file').value='';$('#drop').classList.remove('has');$('#dropTxt').textContent='';setTextBox(false);$('#readMsg').textContent='';ferienTouched=energieTouched=false;editId=null;setEditUI();renderCalc()}
 function editReq(id){const r=REQ.find(x=>x.id===id);if(!r)return;clearForm();editId=id;
  if(r.items&&r.items.length>1){$('#fName').value=r.name||'';const it=r.items.map(x=>{const y={...x};delete y.total;return y});POS=it.slice(0,-1);loadItem(it[it.length-1]);setEditUI();renderCalc();show('anfrage');window.scrollTo(0,0);return}
@@ -1475,10 +1482,10 @@ renderTarEd();renderTx();
 function renderKun(){const el=document.getElementById('kunList');if(!el)return;const q=normN($('#kunQ').value);const L=[...KUN].filter(c=>!q||normN(c.name+' '+(c.pets||'')).includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'de'));
  const TR='<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>';
  const det=c=>[`${c.count||1} ${aw(c.animal,c.count||1)}`,...((c.animal||'katze')==='katze'?[c.type==='einzel'?'Einzelzimmer':'Gruppenzimmer',LOCN[c.loc]||'']:[(TAR.find(t=>t.id===c.tar)||{name:''}).name]),c.medi?'Medigabe':'',c.hol?'Hol-/Bringservice':''].filter(Boolean).map(esc).join(' · ');
- el.innerHTML=L.length?L.map(c=>`<div class="krow"><div class="ktx"><b>${esc(c.name)}</b>${c.pets?' · '+esc(c.pets):''}<div class="small">${det(c)}</div></div><button class="kdel" data-kdel="${esc(c.id)}" aria-label="${esc(c.name)} löschen" title="Löschen">${TR}</button></div>`).join(''):'<p class="note">Noch keine Kunden gespeichert.</p>'}
+ el.innerHTML=L.length?L.map(c=>{const P=typeof phOf==='function'?phOf(c):[];return`<div class="krow"><button type="button" class="kopen" data-kop="${esc(c.id)}" aria-label="${esc(c.name)} öffnen – Fotos"><span class="kav">${P[0]?`<img src="${P[0]}" alt="">`:svgI('photo','bi')}</span><span class="ktx"><b>${esc(c.name)}</b>${c.pets?' · '+esc(c.pets):''}<span class="small" style="display:block">${det(c)}${P.length?' · '+P.length+' Foto'+(P.length>1?'s':''):''}</span></span></button><button class="kdel" data-kdel="${esc(c.id)}" aria-label="${esc(c.name)} löschen" title="Löschen">${TR}</button></div>`}).join(''):'<p class="note">Noch keine Kunden gespeichert.</p>'}
 $('#kunQ').addEventListener('input',renderKun);
 $('#stYear').addEventListener('change',renderStat);
-$('#kunList').addEventListener('click',e=>{const b=e.target.closest('[data-kdel]');if(!b)return;if(b.dataset.sure){delCust(b.dataset.kdel);toast('Kunde gelöscht')}else{b.dataset.sure=1;b.classList.add('sure');b.setAttribute('aria-label','Wirklich löschen? Nochmal tippen');b.insertAdjacentHTML('beforeend','<span>Sicher?</span>');setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.classList.remove('sure');b.querySelector('span')?.remove()}},4000)}});
+$('#kunList').addEventListener('click',e=>{const o=e.target.closest('[data-kop]');if(o){openCustK(o.dataset.kop);return}const b=e.target.closest('[data-kdel]');if(!b)return;if(b.dataset.sure){delCust(b.dataset.kdel);toast('Kunde gelöscht')}else{b.dataset.sure=1;b.classList.add('sure');b.setAttribute('aria-label','Wirklich löschen? Nochmal tippen');b.insertAdjacentHTML('beforeend','<span>Sicher?</span>');setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.classList.remove('sure');b.querySelector('span')?.remove()}},4000)}});
 renderKun();
 
 // ---- Daten & Sync ----
@@ -1817,6 +1824,29 @@ function renderCC(){const el=$('#ccEd');if(!el)return;el.innerHTML=CATS.map(([k]
 $('#saveCC').onclick=async()=>{const cc={};CATS.forEach(([k])=>{const v=$('#cc-'+k).value;if(/^#[0-9a-f]{6}$/i.test(v))cc[k]=v});P.cc=cc;lsSave();if(db){try{await db.doc('settings/prices').set({...P})}catch(e){toast('Speichern fehlgeschlagen');return}}renderAll();toast('Farben gespeichert')};
 $('#resetCC').onclick=()=>{CATS.forEach(([k])=>{$('#cc-'+k).value=CC0[k]})};
 
+// ---- Katzenfotos in der Kundenkartei ----
+const custOf=name=>KUN.find(c=>normN(c.name)===normN(name||''));
+const phOf=c=>(c&&Array.isArray(c.photos)?c.photos:[]).filter(u=>/^data:image\/(jpeg|png|webp);base64,/.test(u||''));
+function shrinkImg(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
+function phStrip(c,size){const P=phOf(c);if(!P.length)return'';return`<div class="cph" style="--s:${size||56}px">${P.map((u,i)=>`<button type="button" class="cphb" data-phc="${esc(c.id)}" data-phi="${i}" aria-label="Foto ${i+1} von ${esc(c.pets||c.name)} groß ansehen"><img src="${u}" alt=""></button>`).join('')}</div>`}
+function phBig(cid,i){const c=KUN.find(x=>x.id===cid);const P=phOf(c);if(!P[i])return;const back=$('#modal').classList.contains('on')?$('#sheet').innerHTML:null;
+ const ov=document.createElement('div');ov.className='phov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Foto');ov.innerHTML=`<button class="kc-x phx" aria-label="Schließen">${XSV}</button><img src="${P[i]}" alt="Foto von ${esc(c.pets||c.name)}">${P.length>1?`<div class="phn">${P.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`:''}<p>${esc(c.pets?c.pets+' · ':'')}${esc(c.name)}</p>`;
+ let k=i;const show=n=>{k=(n+P.length)%P.length;ov.querySelector('img').src=P[k];ov.querySelectorAll('.phn i').forEach((x,j)=>x.classList.toggle('on',j===k))};
+ const close=()=>{ov.remove();document.removeEventListener('keydown',kd,true)};const kd=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();close()}else if(e.key==='ArrowRight')show(k+1);else if(e.key==='ArrowLeft')show(k-1)};
+ ov.onclick=e=>{if(e.target===ov||e.target.closest('.phx'))close();else if(e.target.tagName==='IMG'&&P.length>1)show(k+1)};document.addEventListener('keydown',kd,true);
+ let x0=null;ov.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});ov.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50&&P.length>1)show(k+(dx<0?1:-1))},{passive:true});
+ document.body.appendChild(ov);ov.querySelector('.phx').focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-phc]');if(!b)return;e.preventDefault();e.stopPropagation();phBig(b.dataset.phc,+b.dataset.phi)},true);
+function openCustK(id){const c=KUN.find(x=>x.id===id);if(!c)return;const P=phOf(c);
+ openSheetK(sheetHead(esc(c.name))+`<p class="note" style="margin:0 0 10px">${esc(c.pets?c.pets+' · ':'')}${esc((c.count||1)+' '+aw(c.animal||'katze',c.count||1))}</p>
+ <span class="kc-lbl" style="margin-top:0">Fotos der Tiere</span>
+ <div class="cph cphe" style="--s:84px">${P.map((u,i)=>`<span class="cphw"><button type="button" class="cphb" data-phc="${esc(c.id)}" data-phi="${i}" aria-label="Foto ${i+1} groß ansehen"><img src="${u}" alt=""></button><button type="button" class="cphd" data-phd="${i}" aria-label="Foto ${i+1} löschen">×</button></span>`).join('')}${P.length<6?`<label class="cpha" aria-label="Foto hinzufügen"><input type="file" accept="image/*" id="cphIn" hidden multiple>${svgI('plus','bi')}<span>Foto</span></label>`:''}</div>
+ <p class="small" style="margin:8px 0 0">Bis zu 6 Fotos. Sie erscheinen beim Einlesen einer Anfrage dieses Kunden und bei den Bringen-/Abholen-To-Dos in der Familien APP.</p>
+ <button class="btn sec kc-full" data-close>Fertig</button>`);
+ const save=async ph=>{const cur=KUN.find(x=>x.id===id)||c;await putCust({...cur,photos:ph});famSoon(800);openCustK(id)};
+ const inp=$('#cphIn');if(inp)inp.onchange=async()=>{const fs=[...inp.files].slice(0,6-P.length);if(!fs.length)return;toast('Foto wird gespeichert …');try{const add=[];for(const f of fs)add.push(await shrinkImg(f,560,.78));await save([...P,...add]);toast(add.length>1?add.length+' Fotos gespeichert':'Foto gespeichert')}catch(e){toast('Foto konnte nicht geladen werden')}};
+ $('#sheet').querySelectorAll('[data-phd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('sure');b.textContent='?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.classList.remove('sure');b.textContent='×'}},3000);return}const ph=P.filter((_,i)=>i!==+b.dataset.phd);await save(ph);toast('Foto gelöscht')})}
+function showReadPh(kc){let el=$('#custPh');if(!el){el=document.createElement('div');el.id='custPh';$('#readMsg').after(el)}el.innerHTML=kc&&phOf(kc).length?`<div class="cphr">${phStrip(kc,64)}<span class="small">${esc(kc.pets||kc.name)}</span></div>`:''}
 // ---- Grundriss Münsingen ----
 const FPW=1000,FPH=671;
 const FPR={'d-blau':{x:0,y:0,w:195,h:314},'d-rot':{x:195,y:0,w:184,h:314},'d-moos':{x:0,y:314,w:195,h:357},'d-gelb':{x:195,y:314,w:184,h:357},'d-braun':{x:379,y:0,w:621,h:219},flur:{x:379,y:219,w:245,h:211,flur:true},'d-eingang':{x:379,y:430,w:621,h:241}};
@@ -1906,8 +1936,8 @@ function famDesired(){const out=[],end=ds(add(pd(TODAY),30));const CB=BOOK.filte
  const ev={};
  for(const b of CB){const a=areaOf(b);
   if(a==='mob'){const per=(b.mob&&b.mob.perDay)||1;for(const d of days(b.from,b.to)){if(d<TODAY||d>end)continue;out.push({id:`leva_${b.id}_m_${d}`,a,date:d,time:'',text:`Mobile Versorgung: ${shortN(b.name)}${per>1?' ('+per+'× täglich)':''}`})}continue}
-  if(b.from>=TODAY&&b.from<=end){ev[a+'|'+b.from]=1;const pay=Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0));out.push({id:`leva_${b.id}_a`,a,date:b.from,time:b.tA||'',text:`Bringen: ${lab(b)}${where(b)} · ${eur(pay)} kassieren`,img:{b,kind:'a',sum:pay}})}
-  if(b.to>=TODAY&&b.to<=end){ev[a+'|'+b.to]=1;out.push({id:`leva_${b.id}_d`,a,date:b.to,time:b.tB||'',text:`Abholen: ${lab(b)}${b.offen>0?' · Achtung: noch '+eur(+b.offen)+' kassieren':''}`,img:b.offen>0?{b,kind:'d',sum:+b.offen}:null})}}
+  if(b.from>=TODAY&&b.from<=end){ev[a+'|'+b.from]=1;const pay=Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0));out.push({id:`leva_${b.id}_a`,a,date:b.from,time:b.tA||'',text:`Bringen: ${lab(b)}${where(b)} · ${eur(pay)} kassieren`,img:{b,kind:'a',sum:pay},ph:phOf(custOf(b.name)).slice(0,3)})}
+  if(b.to>=TODAY&&b.to<=end){ev[a+'|'+b.to]=1;out.push({id:`leva_${b.id}_d`,a,date:b.to,time:b.tB||'',text:`Abholen: ${lab(b)}${b.offen>0?' · Achtung: noch '+eur(+b.offen)+' kassieren':''}`,img:b.offen>0?{b,kind:'d',sum:+b.offen}:null,ph:phOf(custOf(b.name)).slice(0,3)})}}
  const DN={mue:'Pension Münsingen',und:'Katzen Undingen versorgen',hun:'Hunde versorgen',kle:'Kleintiere versorgen'};
  for(let d=TODAY;d<=end;d=ds(add(pd(d),1)))for(const a of['mue','und','hun','kle']){if(ev[a+'|'+d])continue;if(CB.some(b=>areaOf(b)===a&&b.from<=d&&b.to>=d))out.push({id:`leva_day_${a}_${d}`,a,date:d,time:'',text:DN[a]})}
  return out}
@@ -1931,8 +1961,8 @@ function famState(t){window.__famState=t;const e=document.getElementById('famSt'
 async function famSync(){if(!window.LVFAM||FAM.on===false)return;if(famBusy){famAgain=true;return}const code=famCode();if(!code){famState('Noch nicht verbunden – Sync-Code der Familien APP eintragen');return}if(db&&!famBookSeen){famSoon(1500);return}famBusy=true;
  try{if(!famMem.length){famMem=(await LVFAM.list(code,'members')).filter(m=>m&&m.name);renderFam()}
   const want=famDesired(),seen={};let n=0;const todo=[];
-  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,w.img?'v3|'+(+w.img.b.total||0)+'|'+w.img.b.from+w.img.b.to+'|'+costOnly(w.img.b.text)+'|'+w.img.sum:''].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;todo.push({w,who,h,reg})}
-  const one=async({w,who,h,reg},i)=>{const old=reg?await LVFAM.get(code,'todos',w.id):null;const photos=w.img?[costImg(w.img.b,w.img.kind,w.img.sum)]:[];
+  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,(w.ph&&w.ph.length?'p'+w.ph.map(u=>u.length).join('.')+'|':'')+(w.img?'v3|'+(+w.img.b.total||0)+'|'+w.img.b.from+w.img.b.to+'|'+costOnly(w.img.b.text)+'|'+w.img.sum:'')].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;todo.push({w,who,h,reg})}
+  const one=async({w,who,h,reg},i)=>{const old=reg?await LVFAM.get(code,'todos',w.id):null;const photos=[...(w.ph||[]),...(w.img?[costImg(w.img.b,w.img.kind,w.img.sum)]:[])];
    await LVFAM.put(code,'todos',w.id,{list:'wd'+pd(w.date).getDay(),due:w.date,text:w.text,who:'',whos:who?[who]:[],weekly:false,prio:false,time:w.time,remMins:[],photos,doneOn:old&&old.doneOn||'',doneBy:old&&old.doneBy||'',doneTs:old&&old.doneTs||0,order:old&&old.order||Date.now()+i,src:'leva'});FAMREG[w.id]={h,d:w.date};n++};
   for(let i=0;i<todo.length;i+=8){if(todo.length>8)famState(`Übertrage To-Dos … ${i} von ${todo.length}`);await Promise.all(todo.slice(i,i+8).map((x,j)=>one(x,i+j)))}
   for(const id of Object.keys(FAMREG)){if(seen[id])continue;if(FAMREG[id].d<TODAY){delete FAMREG[id];n++;continue}await LVFAM.del(code,'todos',id);delete FAMREG[id];n++}
