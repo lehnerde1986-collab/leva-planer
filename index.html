@@ -696,7 +696,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612191015';window.LV_VERSION=APP_V;
+ const APP_V='202612191017';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1831,8 +1831,8 @@ $('#saveCC').onclick=async()=>{const cc={};CATS.forEach(([k])=>{const v=$('#cc-'
 $('#resetCC').onclick=()=>{CATS.forEach(([k])=>{$('#cc-'+k).value=CC0[k]})};
 
 // ---- Katzenfotos in der Kundenkartei ----
-const custOf=name=>KUN.find(c=>normN(c.name)===normN(name||''));
-const phOf=c=>[...(c&&Array.isArray(c.photos)?c.photos:[]),...(c&&Array.isArray(c.tiere)?c.tiere.flatMap(t=>t.photos||[]):[])].filter(u=>/^data:image\/(jpeg|png|webp);base64,/.test(u||''));
+function custOf(name){return KUN.find(c=>normN(c.name)===normN(name||''))}
+function phOf(c){return[...(c&&Array.isArray(c.photos)?c.photos:[]),...(c&&Array.isArray(c.tiere)?c.tiere.flatMap(t=>t.photos||[]):[])].filter(u=>/^data:image\/(jpeg|png|webp);base64,/.test(u||''))}
 function shrinkImg(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
 function phStrip(c,size){const P=phOf(c);if(!P.length)return'';return`<div class="cph" style="--s:${size||56}px">${P.map((u,i)=>`<button type="button" class="cphb" data-phc="${esc(c.id)}" data-phi="${i}" aria-label="Foto ${i+1} von ${esc(c.pets||c.name)} groß ansehen"><img src="${u}" alt=""></button>`).join('')}</div>`}
 function phBig(cid,i){const c=KUN.find(x=>x.id===cid);const P=phOf(c);if(!P[i])return;const back=$('#modal').classList.contains('on')?$('#sheet').innerHTML:null;
@@ -1854,8 +1854,8 @@ function openCustOld(id){const c=KUN.find(x=>x.id===id);if(!c)return;const P=phO
  $('#sheet').querySelectorAll('[data-phd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('sure');b.textContent='?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.classList.remove('sure');b.textContent='×'}},3000);return}const ph=P.filter((_,i)=>i!==+b.dataset.phd);await save(ph);toast('Foto gelöscht')})}
 function showReadPh(kc){let el=$('#custPh');if(!el){el=document.createElement('div');el.id='custPh';$('#readMsg').after(el)}el.innerHTML=kc&&phOf(kc).length?`<div class="cphr">${phStrip(kc,64)}<span class="small">${esc(kc.pets||kc.name)}</span></div>`:''}
 // ---- Tierprofile ----
-const petsOf=c=>{if(!c)return[];if(Array.isArray(c.tiere)&&c.tiere.length)return c.tiere;const names=String(c.pets||'').split(/\s*(?:,|\bund\b|&|\+|\/)\s*/i).map(s=>s.trim()).filter(Boolean);const L=(names.length?names:['']).map((n,i)=>({id:'t'+i,name:n,photos:i===0?(c.photos||[]):[]}));return L};
-const okImg=u=>/^data:image\/(jpeg|png|webp);base64,/.test(u||'');
+function petsOf(c){if(!c)return[];if(Array.isArray(c.tiere)&&c.tiere.length)return c.tiere;const names=String(c.pets||'').split(/\s*(?:,|\bund\b|&|\+|\/)\s*/i).map(s=>s.trim()).filter(Boolean);const L=(names.length?names:['']).map((n,i)=>({id:'t'+i,name:n,photos:i===0?(c.photos||[]):[]}));return L}
+function okImg(u){return/^data:image\/(jpeg|png|webp);base64,/.test(u||'')}
 const petAge=t=>{if(t.geb&&/^\d{4}-\d\d-\d\d$/.test(t.geb)){const g=pd(t.geb),n=pd(TODAY);let y=n.getFullYear()-g.getFullYear(),m=n.getMonth()-g.getMonth();if(n.getDate()<g.getDate())m--;if(m<0){y--;m+=12}return y>0?y+(y===1?' Jahr':' Jahre'):m+(m===1?' Monat':' Monate')}return t.alter||''};
 async function savePets(cid,tiere){const cur=KUN.find(x=>x.id===cid);if(!cur)return;const pets=tiere.map(t=>t.name).filter(Boolean).join(', ');await putCust({...cur,tiere,photos:[],pets:pets||cur.pets||''});famSoon(800)}
 function openCustK(id){const c=KUN.find(x=>x.id===id);if(!c)return;const T=petsOf(c);const ani=c.animal||'katze';
@@ -1902,7 +1902,7 @@ function openPetK(cid,idx){const c=KUN.find(x=>x.id===cid);if(!c)return;const T=
 function phShow(P,i,cap){const fake={id:'__tmp',photos:P,name:cap||'',pets:''};KUN.push(fake);try{phBig('__tmp',i)}finally{KUN.splice(KUN.indexOf(fake),1)}}
 let dictRec=null;function dictate(el,btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){el.focus();toast('Bitte das Mikrofon auf der Tastatur nutzen');return}if(dictRec){dictRec.stop();return}const r=new SR();dictRec=r;r.lang='de-DE';r.interimResults=false;r.continuous=false;btn.classList.add('rec');
  r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(' ').trim();if(t)el.value=(el.value.trim()?el.value.trim()+' ':'')+t};r.onerror=()=>{toast('Spracheingabe nicht möglich – bitte Tastatur-Mikrofon nutzen')};r.onend=()=>{dictRec=null;btn.classList.remove('rec')};try{r.start()}catch(e){dictRec=null;btn.classList.remove('rec')}}
-const aiKey=()=>{try{const k=localStorage.getItem('levaAiKey')||localStorage.getItem('lehnerskey')||'';return k.startsWith('sk-ant-')?k:''}catch(e){return''}};
+function aiKey(){try{const k=localStorage.getItem('levaAiKey')||localStorage.getItem('lehnerskey')||'';return k.startsWith('sk-ant-')?k:''}catch(e){return''}}
 async function petVision(photos,ani){const imgs=photos.slice(0,3);const prompt=`Du siehst Fotos einer ${ani==='hund'?'Hund':ani==='katze'?'Katze':'Tier'}. Beschreibe für eine Tierpension, woran man genau dieses Tier wiedererkennt. Antworte NUR mit JSON: {"merkmale":"2–4 markante Merkmale, kurz, mit · getrennt, z. B. sehr kurze spitze Ohren · weißer Fleck an der Brust","fell":"Fellfarbe und Zeichnung, kurz","rasse":"vermutete Rasse oder leer, wenn unklar"}. Deutsch, keine Einleitung.`;
  const toBlob=u=>{const [h,b]=u.split(',');const bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'})};
  let txt='';const sample=!window.LVSA&&typeof claude!=='undefined'?await claude.use('sample').catch(()=>null):null;
