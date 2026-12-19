@@ -164,6 +164,10 @@ details>summary{list-style:none;gap:10px}details>summary::-webkit-details-marker
 .task .pr .btn{flex:0 0 auto}.task .pr .btn.bad{padding:10px 14px}
 .task .row2{display:flex;gap:8px;margin-top:8px}.task .row2 .btn{flex:1}
 @media(prefers-reduced-motion:reduce){.tile,.tile svg,.tile .k,.tile .n,.tin{transition:none}}
+.pcards{display:flex;flex-direction:column;gap:8px}.pcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px solid var(--line);border-radius:16px}.pcard:focus-visible{outline:2px solid var(--pine);outline-offset:2px}.ptx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptx b{font-size:16px}.ptx small{color:var(--mut);font-size:13px;overflow-wrap:anywhere}.ptx .pmk{color:var(--pine)}.pch{color:var(--mut);font-size:22px;flex:none}
+.kav.big{width:58px;height:58px}.kav.sm{width:34px;height:34px}.kc-sug button{display:flex!important;align-items:center;gap:10px}.kc-sug button>span:last-child{min-width:0}.fsug{position:relative;z-index:5}
+.micw{position:relative}.micw textarea{padding-right:52px;width:100%;box-sizing:border-box}.pmic{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;border:0;background:#3d3d3d;color:var(--pine);display:flex;align-items:center;justify-content:center;cursor:pointer}.pmic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.pmic.rec{background:#e5484d;color:#fff}
+.aik{margin-top:12px}.aik summary{cursor:pointer;color:var(--mut);font-weight:600;font-size:14px}
 .kopen{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;min-width:0;border-radius:12px}.kopen:focus-visible{outline:2px solid var(--pine);outline-offset:3px}
 .kav{width:46px;height:46px;border-radius:50%;flex:none;background:#3d3d3d;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mut)}.kav img{width:100%;height:100%;object-fit:cover}.kav .bi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .cph{display:flex;gap:8px;flex-wrap:wrap}.cphb{all:unset;cursor:pointer;width:var(--s);height:var(--s);border-radius:12px;overflow:hidden;display:block;box-shadow:0 0 0 2px #fff2}.cphb img{width:100%;height:100%;object-fit:cover;display:block}.cphb:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
@@ -631,6 +635,7 @@ body.noFab .fab{display:none}
     <p class="note">Wird automatisch gefüllt, sobald du eine Kostenaufstellung erstellst. Erkennt die App einen Kunden wieder (auch bei abgeschnittenem Namen oder am Tiernamen), übernimmt sie Name, Tiere, Anzahl, Zimmer, Medigabe und Hol-/Bringservice vom letzten Mal.</p>
     <input id="kunQ" placeholder="Kunde oder Tier suchen" style="margin:6px 0 8px">
     <div id="kunList"></div>
+    <details class="aik" id="aiKeyBox" hidden><summary>KI-Schlüssel für die Foto-Erkennung</summary><p class="small" style="margin:6px 0">Nur für die installierte App nötig. Derselbe Claude-Schlüssel wie in der Familien APP (beginnt mit sk-ant-). Wird nur auf diesem Handy gespeichert.</p><div style="display:flex;gap:8px"><input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-…" style="flex:1;min-width:0"><button class="btn" id="aiKeyOk" style="flex:none">Speichern</button></div></details>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
     <h2 class="h2s">Statistik</h2>
@@ -691,7 +696,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612190821';window.LV_VERSION=APP_V;
+ const APP_V='202612191015';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1100,7 +1105,7 @@ function applyCust(c,j){lastRead.cust=c.id;if(c.animal&&!j.tierart){F.animal=c.a
  if(c.medi&&c.medi.on){Object.assign(M,JSON.parse(JSON.stringify(c.medi)))}if(c.hol&&c.hol.on){$('#cHol').checked=true;$('#hBetrag').value=c.hol.betrag?String(c.hol.betrag).replace('.',','):''}renderCalc()}
 function custFromForm(o){const id=lastRead.cust||(KUN.find(c=>normN(c.name)===normN(o.name))||{}).id||uid();const old=KUN.find(c=>c.id===id)||{aliases:[]};
  const al=new Set(old.aliases||[]);[normN(o.name),normN(lastRead.roh)].forEach(a=>{if(a&&a.length>=3)al.add(a)});
- return{id,name:o.name,animal:o.animal,tar:o.tar||'',mob:o.mob||old.mob||null,aliases:[...al].slice(-12),pets:o.pet||old.pets||'',count:o.count,type:o.type,loc:o.loc,medi:o.medi&&o.medi.on?o.medi:null,hol:o.hol&&o.hol.on?o.hol:null,photos:old.photos||[],visits:(old.visits||0)+1,updated:Date.now()}}
+ return{id,name:o.name,animal:o.animal,tar:o.tar||'',mob:o.mob||old.mob||null,aliases:[...al].slice(-12),pets:o.pet||old.pets||'',count:o.count,type:o.type,loc:o.loc,medi:o.medi&&o.medi.on?o.medi:null,hol:o.hol&&o.hol.on?o.hol:null,photos:old.photos||[],tiere:old.tiere||[],visits:(old.visits||0)+1,updated:Date.now()}}
 function applyRead(j,text){
  if(j.tierart==='mobil'){F.animal='mobil';setSeg('#sAnimal','mobil');if(Array.isArray(j.arten))MB.species=j.arten.filter(k=>SPEC.some(x=>x[0]===k));if(+j.besuche)MB.perDay=Math.min(3,Math.max(1,+j.besuche));animalUI()}
  if(j.tierart==='hund'||j.tierart==='kleintier'||j.tierart==='katze'){F.animal=j.tierart;setSeg('#sAnimal',F.animal);animalUI();if(F.animal!=='katze'){const t=pickTar(F.animal,(text||'')+' '+(j.tierdetail||''));if(t)$('#fTar').value=t.id;if(F.animal==='hund'&&/läufig/i.test(text||''))$('#cLauf').checked=true}}
@@ -1487,6 +1492,7 @@ $('#kunQ').addEventListener('input',renderKun);
 $('#stYear').addEventListener('change',renderStat);
 $('#kunList').addEventListener('click',e=>{const o=e.target.closest('[data-kop]');if(o){openCustK(o.dataset.kop);return}const b=e.target.closest('[data-kdel]');if(!b)return;if(b.dataset.sure){delCust(b.dataset.kdel);toast('Kunde gelöscht')}else{b.dataset.sure=1;b.classList.add('sure');b.setAttribute('aria-label','Wirklich löschen? Nochmal tippen');b.insertAdjacentHTML('beforeend','<span>Sicher?</span>');setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.classList.remove('sure');b.querySelector('span')?.remove()}},4000)}});
 renderKun();
+(()=>{const b=$('#aiKeyBox');if(!b)return;if(window.LVFAM){b.hidden=false;$('#aiKey').value=aiKey()?'••••••••':''}$('#aiKeyOk').onclick=()=>{const v=$('#aiKey').value.trim();if(v.startsWith('•'))return;if(v&&!v.startsWith('sk-ant-')){toast('Der Schlüssel beginnt mit sk-ant-');return}try{v?localStorage.setItem('levaAiKey',v):localStorage.removeItem('levaAiKey')}catch(e){}$('#aiKey').value=v?'••••••••':'';toast(v?'Schlüssel gespeichert':'Schlüssel entfernt')}})();
 
 // ---- Daten & Sync ----
 $('#expBtn').onclick=()=>copy(JSON.stringify({leva:1,REQ,BOOK,P,ROOMS,KUN}));
@@ -1766,7 +1772,7 @@ function openNewK(d){const st=d||TODAY;NB={A:st,B:null,m:st.slice(0,7),name:'',c
  <div class="total"><span>Preis</span><b id="nbPr">–</b></div><p class="small" id="nbPrS" style="margin:4px 0 0"></p>
  <div class="kc-two" style="margin-top:14px"><button class="btn sec" data-close>${svgI('x','bi')}Abbrechen</button><button class="btn" id="nbGo">Reservieren</button></div>`);
  const inp=$('#nbName'),sug=$('#nbSug');
- inp.oninput=()=>{NB.name=inp.value;const q=normN(inp.value);const L=q.length>=2?KUN.filter(c=>normN(c.name).includes(q)||(c.aliases||[]).some(a=>a.includes(q))).slice(0,6):[];sug.hidden=!L.length;
+ inp.oninput=()=>{NB.name=inp.value;const L=custSuggest(inp.value);sug.hidden=!L.length;
   sug.innerHTML=L.map(c=>{const lb=lastBook(c.name);return`<button type="button" data-cid="${esc(c.id)}"><b>${esc(c.name)}</b><small>${lb?'Letzte Buchung: '+esc(labOf(lb))+(lb.pet?' ('+esc(lb.pet)+')':'')+' · '+esc(cname(catOf(lb)))+' · '+esc(dmy(lb.from)):c.animal?esc((c.count||1)+' '+aw(c.animal,c.count||1))+(c.pets?' ('+esc(c.pets)+')':''):''}</small></button>`}).join('');
   sug.querySelectorAll('[data-cid]').forEach(x=>x.onclick=()=>takeCust(KUN.find(c=>c.id===x.dataset.cid)))};
  nbDraw()}
@@ -1826,7 +1832,7 @@ $('#resetCC').onclick=()=>{CATS.forEach(([k])=>{$('#cc-'+k).value=CC0[k]})};
 
 // ---- Katzenfotos in der Kundenkartei ----
 const custOf=name=>KUN.find(c=>normN(c.name)===normN(name||''));
-const phOf=c=>(c&&Array.isArray(c.photos)?c.photos:[]).filter(u=>/^data:image\/(jpeg|png|webp);base64,/.test(u||''));
+const phOf=c=>[...(c&&Array.isArray(c.photos)?c.photos:[]),...(c&&Array.isArray(c.tiere)?c.tiere.flatMap(t=>t.photos||[]):[])].filter(u=>/^data:image\/(jpeg|png|webp);base64,/.test(u||''));
 function shrinkImg(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
 function phStrip(c,size){const P=phOf(c);if(!P.length)return'';return`<div class="cph" style="--s:${size||56}px">${P.map((u,i)=>`<button type="button" class="cphb" data-phc="${esc(c.id)}" data-phi="${i}" aria-label="Foto ${i+1} von ${esc(c.pets||c.name)} groß ansehen"><img src="${u}" alt=""></button>`).join('')}</div>`}
 function phBig(cid,i){const c=KUN.find(x=>x.id===cid);const P=phOf(c);if(!P[i])return;const back=$('#modal').classList.contains('on')?$('#sheet').innerHTML:null;
@@ -1837,7 +1843,7 @@ function phBig(cid,i){const c=KUN.find(x=>x.id===cid);const P=phOf(c);if(!P[i])r
  let x0=null;ov.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});ov.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50&&P.length>1)show(k+(dx<0?1:-1))},{passive:true});
  document.body.appendChild(ov);ov.querySelector('.phx').focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-phc]');if(!b)return;e.preventDefault();e.stopPropagation();phBig(b.dataset.phc,+b.dataset.phi)},true);
-function openCustK(id){const c=KUN.find(x=>x.id===id);if(!c)return;const P=phOf(c);
+function openCustOld(id){const c=KUN.find(x=>x.id===id);if(!c)return;const P=phOf(c);
  openSheetK(sheetHead(esc(c.name))+`<p class="note" style="margin:0 0 10px">${esc(c.pets?c.pets+' · ':'')}${esc((c.count||1)+' '+aw(c.animal||'katze',c.count||1))}</p>
  <span class="kc-lbl" style="margin-top:0">Fotos der Tiere</span>
  <div class="cph cphe" style="--s:84px">${P.map((u,i)=>`<span class="cphw"><button type="button" class="cphb" data-phc="${esc(c.id)}" data-phi="${i}" aria-label="Foto ${i+1} groß ansehen"><img src="${u}" alt=""></button><button type="button" class="cphd" data-phd="${i}" aria-label="Foto ${i+1} löschen">×</button></span>`).join('')}${P.length<6?`<label class="cpha" aria-label="Foto hinzufügen"><input type="file" accept="image/*" id="cphIn" hidden multiple>${svgI('plus','bi')}<span>Foto</span></label>`:''}</div>
@@ -1847,6 +1853,75 @@ function openCustK(id){const c=KUN.find(x=>x.id===id);if(!c)return;const P=phOf(
  const inp=$('#cphIn');if(inp)inp.onchange=async()=>{const fs=[...inp.files].slice(0,6-P.length);if(!fs.length)return;toast('Foto wird gespeichert …');try{const add=[];for(const f of fs)add.push(await shrinkImg(f,560,.78));await save([...P,...add]);toast(add.length>1?add.length+' Fotos gespeichert':'Foto gespeichert')}catch(e){toast('Foto konnte nicht geladen werden')}};
  $('#sheet').querySelectorAll('[data-phd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('sure');b.textContent='?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.classList.remove('sure');b.textContent='×'}},3000);return}const ph=P.filter((_,i)=>i!==+b.dataset.phd);await save(ph);toast('Foto gelöscht')})}
 function showReadPh(kc){let el=$('#custPh');if(!el){el=document.createElement('div');el.id='custPh';$('#readMsg').after(el)}el.innerHTML=kc&&phOf(kc).length?`<div class="cphr">${phStrip(kc,64)}<span class="small">${esc(kc.pets||kc.name)}</span></div>`:''}
+// ---- Tierprofile ----
+const petsOf=c=>{if(!c)return[];if(Array.isArray(c.tiere)&&c.tiere.length)return c.tiere;const names=String(c.pets||'').split(/\s*(?:,|\bund\b|&|\+|\/)\s*/i).map(s=>s.trim()).filter(Boolean);const L=(names.length?names:['']).map((n,i)=>({id:'t'+i,name:n,photos:i===0?(c.photos||[]):[]}));return L};
+const okImg=u=>/^data:image\/(jpeg|png|webp);base64,/.test(u||'');
+const petAge=t=>{if(t.geb&&/^\d{4}-\d\d-\d\d$/.test(t.geb)){const g=pd(t.geb),n=pd(TODAY);let y=n.getFullYear()-g.getFullYear(),m=n.getMonth()-g.getMonth();if(n.getDate()<g.getDate())m--;if(m<0){y--;m+=12}return y>0?y+(y===1?' Jahr':' Jahre'):m+(m===1?' Monat':' Monate')}return t.alter||''};
+async function savePets(cid,tiere){const cur=KUN.find(x=>x.id===cid);if(!cur)return;const pets=tiere.map(t=>t.name).filter(Boolean).join(', ');await putCust({...cur,tiere,photos:[],pets:pets||cur.pets||''});famSoon(800)}
+function openCustK(id){const c=KUN.find(x=>x.id===id);if(!c)return;const T=petsOf(c);const ani=c.animal||'katze';
+ openSheetK(sheetHead(esc(c.name))+`<p class="note" style="margin:0 0 10px">${esc((c.count||1)+' '+aw(ani,c.count||1))}${c.type?' · '+(c.type==='einzel'?'Einzelzimmer':'Gruppenzimmer'):''}${c.loc&&LOCN[c.loc]?' · '+esc(LOCN[c.loc]):''}</p>
+ <div class="pcards">${T.map((t,i)=>{const P=(t.photos||[]).filter(okImg);const sub=[petAge(t),t.sex==='w'?(ani==='katze'?'Kätzin':'weiblich'):t.sex==='m'?(ani==='katze'?'Kater':'männlich'):'',t.kastr==='ja'?'kastriert':'',t.fell].filter(Boolean).join(' · ');
+  return`<button type="button" class="pcard" data-pet="${i}"><span class="kav big">${P[0]?`<img src="${P[0]}" alt="">`:svgI('photo','bi')}</span><span class="ptx"><b>${esc(t.name||'Ohne Namen')}</b><small>${esc(sub||'Profil antippen zum Ausfüllen')}</small>${t.merkmale?`<small class="pmk">✦ ${esc(t.merkmale)}</small>`:''}</span><span class="pch" aria-hidden="true">›</span></button>`}).join('')}</div>
+ <button class="btn sec kc-full" id="petAdd">${svgI('plus','bi')}Weiteres Tier hinzufügen</button>
+ <button class="btn sec kc-full" data-close>Fertig</button>`);
+ $('#sheet').querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>openPetK(id,+b.dataset.pet));
+ $('#petAdd').onclick=()=>openPetK(id,T.length)}
+function openPetK(cid,idx){const c=KUN.find(x=>x.id===cid);if(!c)return;const T=petsOf(c).map(t=>({...t}));const t=T[idx]||{id:uid(),name:'',photos:[]};const ani=c.animal||'katze';const kat=ani==='katze';
+ const P=(t.photos||[]).filter(okImg);const sx=(v,l)=>`<button type="button" data-sx="${v}" aria-pressed="${t.sex===v}">${l}</button>`,kx=(v,l)=>`<button type="button" data-kx="${v}" aria-pressed="${t.kastr===v}">${l}</button>`;
+ const fld=(k,l,ph,area)=>`<label for="pf_${k}">${l}</label>${area?`<div class="micw"><textarea id="pf_${k}" rows="3" placeholder="${esc(ph)}">${esc(t[k]||'')}</textarea><button type="button" class="pmic" data-mic="pf_${k}" aria-label="${esc(l)} einsprechen">${kSvg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}</button></div>`:`<input id="pf_${k}" value="${esc(t[k]||'')}" placeholder="${esc(ph)}">`}`;
+ openSheetK(sheetHead(esc(t.name||'Neues Tier'))+`<p class="note" style="margin:-4px 0 8px">${esc(c.name)}</p>
+ <span class="kc-lbl" style="margin-top:0">Fotos</span>
+ <div class="cph cphe" style="--s:84px">${P.map((u,i)=>`<span class="cphw"><button type="button" class="cphb" data-pbig="${i}" aria-label="Foto ${i+1} groß ansehen"><img src="${u}" alt=""></button><button type="button" class="cphd" data-phd="${i}" aria-label="Foto ${i+1} löschen">×</button></span>`).join('')}${P.length<6?`<label class="cpha" aria-label="Foto hinzufügen"><input type="file" accept="image/*" id="cphIn" hidden multiple>${svgI('plus','bi')}<span>Foto</span></label>`:''}</div>
+ ${fld('name','Name','z. B. Minka')}
+ <div class="row"><div><label for="pf_geb">Geburtsdatum</label><input id="pf_geb" type="date" value="${esc(t.geb||'')}"></div><div><label for="pf_alter">oder Alter ca.</label><input id="pf_alter" value="${esc(t.alter||'')}" placeholder="z. B. 5 Jahre"></div></div>
+ <span class="kc-lbl">Geschlecht</span><div class="seg" id="pfSx">${sx('w',kat?'Kätzin':'weiblich')}${sx('m',kat?'Kater':'männlich')}</div>
+ <span class="kc-lbl">Kastriert</span><div class="seg" id="pfKx">${kx('ja','Ja')}${kx('nein','Nein')}${kx('?','Unbekannt')}</div>
+ ${fld('rasse','Rasse',kat?'z. B. Europäisch Kurzhaar':'z. B. Labrador')}
+ ${fld('fell','Fellfarbe & Zeichnung','z. B. getigert, weiße Pfoten')}
+ <label for="pf_merkmale">Markante Merkmale</label><div class="micw"><textarea id="pf_merkmale" rows="3" placeholder="z. B. sehr kurze, spitze Ohren · Knickschwanz">${esc(t.merkmale||'')}</textarea><button type="button" class="pmic" data-mic="pf_merkmale" aria-label="Merkmale einsprechen">${kSvg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}</button></div>
+ <button type="button" class="btn sec kc-full" id="pfAI" ${P.length?'':'disabled'}>✨ Merkmale aus den Fotos erkennen</button><p class="small" id="pfMsg" style="margin:4px 0 0">${P.length?'':'Erst ein Foto hinzufügen, dann kann die KI markante Merkmale erkennen.'}</p>
+ ${fld('futter','Futter & Gewohnheiten','z. B. nur Nassfutter, 2× täglich',true)}
+ ${fld('gesund','Gesundheit & Medikamente','z. B. Schilddrüsentablette morgens',true)}
+ ${fld('charakter','Charakter & Verträglichkeit','z. B. scheu, verträgt sich gut mit anderen Katzen',true)}
+ ${fld('tierarzt','Tierarzt','Name / Telefon')}
+ ${fld('notiz','Notizen','',true)}
+ <div class="kc-two" style="margin-top:14px">${T[idx]?`<button class="btn sec badl" id="pfDel">${svgI('x','bi')}Tier entfernen</button>`:`<button class="btn sec" id="pfBack">Abbrechen</button>`}<button class="btn" id="pfOk">Speichern</button></div>`);
+ const st={sex:t.sex||'',kastr:t.kastr||'',photos:[...P]};
+ const grab=()=>{const g={...t,...st};['name','geb','alter','rasse','fell','merkmale','futter','gesund','charakter','tierarzt','notiz'].forEach(k=>{const e=$('#pf_'+k);if(e)g[k]=e.value.trim()});return g};
+ const persist=async(back)=>{const g=grab();const L=petsOf(KUN.find(x=>x.id===cid)).map(x=>({...x}));L[idx]=g;await savePets(cid,L);if(back)openCustK(cid)};
+ $('#pfSx').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.sex=st.sex===b.dataset.sx?'':b.dataset.sx;$('#pfSx').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.sx===st.sex)))};
+ $('#pfKx').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.kastr=st.kastr===b.dataset.kx?'':b.dataset.kx;$('#pfKx').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.kx===st.kastr)))};
+ const inp=$('#cphIn');if(inp)inp.onchange=async()=>{const fs=[...inp.files].slice(0,6-st.photos.length);if(!fs.length)return;toast('Foto wird gespeichert …');try{for(const f of fs)st.photos.push(await shrinkImg(f,560,.78));const g=grab();const L=petsOf(KUN.find(x=>x.id===cid)).map(x=>({...x}));L[idx]=g;await savePets(cid,L);openPetK(cid,idx);toast('Foto gespeichert')}catch(e){toast('Foto konnte nicht geladen werden')}};
+ $('#sheet').querySelectorAll('[data-phd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('sure');b.textContent='?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.classList.remove('sure');b.textContent='×'}},3000);return}st.photos=st.photos.filter((_,i)=>i!==+b.dataset.phd);const g=grab();const L=petsOf(KUN.find(x=>x.id===cid)).map(x=>({...x}));L[idx]=g;await savePets(cid,L);openPetK(cid,idx);toast('Foto gelöscht')});
+ $('#sheet').querySelectorAll('[data-pbig]').forEach(b=>b.onclick=()=>phShow(st.photos,+b.dataset.pbig,(t.name||'')+' · '+c.name));
+ $('#sheet').querySelectorAll('[data-mic]').forEach(b=>b.onclick=()=>dictate($('#'+b.dataset.mic),b));
+ $('#pfAI').onclick=async()=>{const m=$('#pfMsg'),btn=$('#pfAI');btn.disabled=true;m.textContent='Die KI schaut sich die Fotos an …';try{const r=await petVision(st.photos,ani);const add=(k,v)=>{const e=$('#pf_'+k);if(!e||!v)return;if(!e.value.trim())e.value=v;else if(k==='merkmale'&&!e.value.includes(v))e.value=e.value.trim()+' · '+v};add('merkmale',r.merkmale);add('fell',r.fell);add('rasse',r.rasse);m.textContent='Erkannt – bitte kurz prüfen und speichern.'}catch(e){m.textContent=e&&e.msg?e.msg:'Erkennung hat nicht geklappt – bitte später nochmal versuchen.'}btn.disabled=false};
+ $('#pfOk').onclick=async()=>{if(!$('#pf_name').value.trim()){toast('Bitte einen Namen eintragen');$('#pf_name').focus();return}await persist(true);toast('Profil gespeichert')};
+ if($('#pfBack'))$('#pfBack').onclick=()=>openCustK(cid);
+ if($('#pfDel'))$('#pfDel').onclick=async()=>{const b=$('#pfDel');if(!b.dataset.sure){b.dataset.sure=1;b.lastChild.textContent='Wirklich entfernen?';b.classList.remove('sec');b.classList.add('bad');return}const L=petsOf(KUN.find(x=>x.id===cid)).filter((_,i)=>i!==idx);await savePets(cid,L);openCustK(cid);toast('Tier entfernt')}}
+function phShow(P,i,cap){const fake={id:'__tmp',photos:P,name:cap||'',pets:''};KUN.push(fake);try{phBig('__tmp',i)}finally{KUN.splice(KUN.indexOf(fake),1)}}
+let dictRec=null;function dictate(el,btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){el.focus();toast('Bitte das Mikrofon auf der Tastatur nutzen');return}if(dictRec){dictRec.stop();return}const r=new SR();dictRec=r;r.lang='de-DE';r.interimResults=false;r.continuous=false;btn.classList.add('rec');
+ r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(' ').trim();if(t)el.value=(el.value.trim()?el.value.trim()+' ':'')+t};r.onerror=()=>{toast('Spracheingabe nicht möglich – bitte Tastatur-Mikrofon nutzen')};r.onend=()=>{dictRec=null;btn.classList.remove('rec')};try{r.start()}catch(e){dictRec=null;btn.classList.remove('rec')}}
+const aiKey=()=>{try{const k=localStorage.getItem('levaAiKey')||localStorage.getItem('lehnerskey')||'';return k.startsWith('sk-ant-')?k:''}catch(e){return''}};
+async function petVision(photos,ani){const imgs=photos.slice(0,3);const prompt=`Du siehst Fotos einer ${ani==='hund'?'Hund':ani==='katze'?'Katze':'Tier'}. Beschreibe für eine Tierpension, woran man genau dieses Tier wiedererkennt. Antworte NUR mit JSON: {"merkmale":"2–4 markante Merkmale, kurz, mit · getrennt, z. B. sehr kurze spitze Ohren · weißer Fleck an der Brust","fell":"Fellfarbe und Zeichnung, kurz","rasse":"vermutete Rasse oder leer, wenn unklar"}. Deutsch, keine Einleitung.`;
+ const toBlob=u=>{const [h,b]=u.split(',');const bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'})};
+ let txt='';const sample=!window.LVSA&&typeof claude!=='undefined'?await claude.use('sample').catch(()=>null):null;
+ if(sample){const lim=await sample.limits().catch(()=>null);if(!(lim&&lim.images))throw{msg:'Bilderkennung ist hier gerade nicht verfügbar.'};const r=await sample(prompt,{modelTier:'default',images:imgs.map(toBlob)});txt=r.text||''}
+ else{const key=aiKey();if(!key)throw{msg:'Für die Bilderkennung in der installierten App bitte unter Einstellungen → Kundenkartei einen Claude-Schlüssel eintragen (derselbe wie in der Familien APP).'};
+  const content=[...imgs.map(u=>({type:'image',source:{type:'base64',media_type:(u.match(/data:([^;]+)/)||[])[1]||'image/jpeg',data:u.split(',')[1]}})),{type:'text',text:prompt}];
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:600,messages:[{role:'user',content}]})});
+  if(!r.ok)throw{msg:r.status===401?'Der Claude-Schlüssel stimmt nicht.':'KI gerade nicht erreichbar ('+r.status+').'};const j=await r.json();txt=(j.content||[]).map(x=>x.text||'').join('')}
+ const m=txt.match(/\{[\s\S]*\}/);if(!m)throw{msg:'Die KI hat nichts Brauchbares geliefert.'};const o=JSON.parse(m[0]);return{merkmale:String(o.merkmale||'').trim(),fell:String(o.fell||'').trim(),rasse:String(o.rasse||'').trim()}}
+// ---- Kundensuche mit Vorschlägen ----
+function custSuggest(q){q=normN(q);if(!q)return[];const sc=c=>{const n=normN(c.name),ws=n.split(' '),pets=normN(petsOf(c).map(t=>t.name).join(' ')+' '+(c.pets||''));if(n.startsWith(q))return 0;if(ws.some(w=>w.startsWith(q)))return 1;if(pets.split(' ').some(w=>w.startsWith(q)))return 2;if(n.includes(q)||(c.aliases||[]).some(a=>a.includes(q)))return 3;return 9};
+ return KUN.map(c=>({c,s:sc(c)})).filter(x=>x.s<9).sort((a,b)=>a.s-b.s||String(a.c.name).localeCompare(String(b.c.name),'de')).slice(0,8).map(x=>x.c)}
+function sugHTML(L){return L.map(c=>{const T=petsOf(c),ph=phOf(c)[0];return`<button type="button" data-cid="${esc(c.id)}"><span class="kav sm">${ph?`<img src="${ph}" alt="">`:svgI('photo','bi')}</span><span><b>${esc(c.name)}</b><small>${esc([T.map(t=>t.name).filter(Boolean).join(', ')||c.pets||'',(c.count||1)+' '+aw(c.animal||'katze',c.count||1),c.loc&&LOCN[c.loc]?LOCN[c.loc]:''].filter(Boolean).join(' · '))}</small></span></button>`}).join('')}
+(()=>{const inp=$('#fName');if(!inp)return;let box=document.createElement('div');box.className='kc-sug fsug';box.hidden=true;inp.after(box);
+ const hide=()=>{box.hidden=true};inp.setAttribute('autocomplete','off');
+ inp.addEventListener('input',()=>{const L=custSuggest(inp.value);box.hidden=!L.length;box.innerHTML=sugHTML(L)});
+ inp.addEventListener('blur',()=>setTimeout(hide,200));
+ box.addEventListener('mousedown',e=>e.preventDefault());
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-cid]');if(!b)return;const c=KUN.find(x=>x.id===b.dataset.cid);if(!c)return;inp.value=c.name;hide();lastRead={...(lastRead||{}),roh:c.name,cust:c.id};try{applyCust(c,{})}catch(x){}try{showReadPh(c)}catch(x){}renderCalc();toast('Bestandskunde übernommen: '+c.name)})})();
 // ---- Grundriss Münsingen ----
 const FPW=1000,FPH=671;
 const FPR={'d-blau':{x:0,y:0,w:195,h:314},'d-rot':{x:195,y:0,w:184,h:314},'d-moos':{x:0,y:314,w:195,h:357},'d-gelb':{x:195,y:314,w:184,h:357},'d-braun':{x:379,y:0,w:621,h:219},flur:{x:379,y:219,w:245,h:211,flur:true},'d-eingang':{x:379,y:430,w:621,h:241}};
