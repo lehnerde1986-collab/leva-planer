@@ -475,6 +475,20 @@ body.noFab .fab{display:none}
 #v-preise>.card.fold>h2::after{width:26px;height:26px;border-radius:8px;background-size:16px}
 @media(min-width:1100px){#v-preise>.card.fold{margin:0 0 10px!important}}
 @media(max-width:380px){.kc-dq{grid-template-columns:repeat(2,16px);gap:12px 4px}.kc-dq i{min-width:16px;font-size:10px;padding:0 1px}.kc-b{padding:0 5px;gap:4px;font-size:11.5px}.kc-seg button{font-size:13px}}
+.tkrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+.tkp{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:5px 12px 5px 5px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);max-width:100%;color:var(--ink)}.tkp:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+.tkav{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--card);font-size:20px}.tkav img{width:100%;height:100%;object-fit:cover}
+.tkt{display:flex;flex-direction:column;min-width:0;line-height:1.15}.tkt b{font-size:15px}.tkt small{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkov{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}.sameov{z-index:78}
+.tkc{background:var(--card);color:var(--ink);border-radius:22px;padding:16px;width:min(100%,460px);max-height:88vh;overflow:auto;box-sizing:border-box}
+.tkh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}.tkh h3{margin:2px 0 0;font-size:22px;overflow-wrap:anywhere}.tkk{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.tkbig{all:unset;cursor:pointer;display:block;position:relative;width:100%;border-radius:14px;overflow:hidden}.tkbig img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.tkbig span{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;border-radius:8px;padding:2px 7px}
+.tkth{display:flex;gap:6px;margin-top:6px;overflow-x:auto}.tkth button{all:unset;cursor:pointer;flex:none;width:54px;height:54px;border-radius:10px;overflow:hidden}.tkth img{width:100%;height:100%;object-fit:cover}
+.tks{color:var(--mut);margin:10px 0 6px;font-size:15px;overflow-wrap:anywhere}
+.tkw{background:rgba(233,170,60,.18);color:var(--ink);border-left:4px solid #e9aa3c;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px;overflow-wrap:anywhere}
+.tkl{font-size:15px;line-height:1.4;margin:8px 0;overflow-wrap:anywhere}.tkl i{font-style:normal;color:var(--mut);display:block;font-size:13px}
+.kdup{border:1.5px solid #e9aa3c;border-radius:16px;padding:12px;margin:0 0 12px;background:rgba(233,170,60,.08)}.kdh{font-size:16px}.kdl{margin:0 0 8px;padding-left:18px}.kdl li{margin:3px 0;overflow-wrap:anywhere}
+.kdn{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.kdn button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;max-width:100%;overflow-wrap:anywhere}.kdn button[aria-pressed=true]{border-color:var(--pine);background:var(--pine);color:#1d1d1d;font-weight:600}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -696,7 +710,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612191017';window.LV_VERSION=APP_V;
+ const APP_V='202612191046';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1105,7 +1119,8 @@ function applyCust(c,j){lastRead.cust=c.id;if(c.animal&&!j.tierart){F.animal=c.a
  if(c.medi&&c.medi.on){Object.assign(M,JSON.parse(JSON.stringify(c.medi)))}if(c.hol&&c.hol.on){$('#cHol').checked=true;$('#hBetrag').value=c.hol.betrag?String(c.hol.betrag).replace('.',','):''}renderCalc()}
 function custFromForm(o){const id=lastRead.cust||(KUN.find(c=>normN(c.name)===normN(o.name))||{}).id||uid();const old=KUN.find(c=>c.id===id)||{aliases:[]};
  const al=new Set(old.aliases||[]);[normN(o.name),normN(lastRead.roh)].forEach(a=>{if(a&&a.length>=3)al.add(a)});
- return{id,name:o.name,animal:o.animal,tar:o.tar||'',mob:o.mob||old.mob||null,aliases:[...al].slice(-12),pets:o.pet||old.pets||'',count:o.count,type:o.type,loc:o.loc,medi:o.medi&&o.medi.on?o.medi:null,hol:o.hol&&o.hol.on?o.hol:null,photos:old.photos||[],tiere:old.tiere||[],visits:(old.visits||0)+1,updated:Date.now()}}
+ const nm=old.name&&(!cleanN(o.name)&&cleanN(old.name)||normN(old.name).split(' ').length>normN(o.name).split(' ').length&&nameSim(old.name,o.name))?old.name:o.name;
+ return{id,name:nm,animal:o.animal,tar:o.tar||'',mob:o.mob||old.mob||null,aliases:[...al].slice(-12),pets:o.pet||old.pets||'',count:o.count,type:o.type,loc:o.loc,medi:o.medi&&o.medi.on?o.medi:null,hol:o.hol&&o.hol.on?o.hol:null,photos:old.photos||[],tiere:old.tiere||[],visits:(old.visits||0)+1,updated:Date.now()}}
 function applyRead(j,text){
  if(j.tierart==='mobil'){F.animal='mobil';setSeg('#sAnimal','mobil');if(Array.isArray(j.arten))MB.species=j.arten.filter(k=>SPEC.some(x=>x[0]===k));if(+j.besuche)MB.perDay=Math.min(3,Math.max(1,+j.besuche));animalUI()}
  if(j.tierart==='hund'||j.tierart==='kleintier'||j.tierart==='katze'){F.animal=j.tierart;setSeg('#sAnimal',F.animal);animalUI();if(F.animal!=='katze'){const t=pickTar(F.animal,(text||'')+' '+(j.tierdetail||''));if(t)$('#fTar').value=t.id;if(F.animal==='hund'&&/läufig/i.test(text||''))$('#cLauf').checked=true}}
@@ -1145,7 +1160,7 @@ $('#readBtn').addEventListener('click',async()=>{
  if(!sample){
   try{let text=txt;
    if(imgBlob){if(!window.LVSA&&!txt)throw{code:'noimg'};if(window.LVSA)text=(await ocr(imgBlob))+'\n'+txt}
-   const j=parseLocal(text,TODAY);applyRead(j,text);lastRead={roh:j.roh||j.kunde||'',cust:null};const kc=findCust(j,text);if(kc)applyCust(kc,j);await ensureAnimal(j,kc);
+   const j=parseLocal(text,TODAY);applyRead(j,text);lastRead={roh:j.roh||j.kunde||'',cust:null};let kc=findCust(j,text);if(!kc)kc=await sameAsk(j);if(kc)applyCust(kc,j);await ensureAnimal(j,kc);
    const miss=[!j.kunde&&!kc&&'Kunde',!j.von&&'Datum',!j.anzahl&&!kc&&'Anzahl'].filter(Boolean);
    try{showReadPh(kc)}catch(e){}$('#readMsg').textContent=(kc?'Bekannter Kunde: '+kc.name+(kc.pets?' ('+kc.pets+')':'')+' – Angaben vom letzten Mal übernommen. ':'')+(miss.length?'Bitte ergänzen: '+miss.join(', ')+'.':'Bitte kurz prüfen.');
   }catch(e){$('#readMsg').textContent=e.code==='noimg'?'Automatisches Lesen von Bildern ist hier nicht verfügbar – bitte den Text einfügen.':'Konnte den Screenshot nicht lesen (Internet nötig beim ersten Mal) – bitte Angaben von Hand eintragen.'}
@@ -1161,7 +1176,7 @@ Fehlt das Jahr, nimm das nächste Vorkommen ab heute. Unbekanntes als leeren Str
   let opts={modelTier:'default'};
   if(imgBlob){const lim=await sample.limits().catch(()=>null);if(lim&&lim.images)opts.images=[imgBlob];else if(!txt)throw{code:'noimg'}}
   const r=await sample(prompt,opts);const m=(r.text||'').match(/\{[\s\S]*\}/);if(!m)throw{code:'parse'};
-  const j=JSON.parse(m[0]);applyRead(j,(j.tierdetail||'')+' '+txt);if(j.tierart==='unbekannt')j.tierart='';lastRead={roh:j.kunde||'',cust:null};const kc=findCust(j,(j.tiere||'')+' '+txt);if(kc)applyCust(kc,j);await ensureAnimal(j,kc);
+  const j=JSON.parse(m[0]);applyRead(j,(j.tierdetail||'')+' '+txt);if(j.tierart==='unbekannt')j.tierart='';lastRead={roh:j.kunde||'',cust:null};let kc=findCust(j,(j.tiere||'')+' '+txt);if(!kc)kc=await sameAsk(j);if(kc)applyCust(kc,j);await ensureAnimal(j,kc);
   try{showReadPh(kc)}catch(e){}$('#readMsg').textContent=(kc?'Bekannter Kunde: '+kc.name+(kc.pets?' ('+kc.pets+')':'')+' – Angaben vom letzten Mal übernommen. ':'')+'Ausgelesen – bitte kurz prüfen.';
  }catch(e){if(txt){applyRead(parseLocal(txt,TODAY));$('#readMsg').textContent='Ohne KI ausgelesen – bitte genau prüfen.'}else $('#readMsg').textContent=e.code==='noimg'?'Bilder kann ich hier nicht lesen – bitte den Text einfügen.':e.code==='not_granted'?'Auslesen wurde nicht erlaubt – Angaben bitte von Hand eintragen.':e.code==='rate_limited'?'Gerade zu viele Anfragen – bitte gleich nochmal.':'Konnte die Anfrage nicht sicher lesen – bitte Angaben von Hand prüfen.'}
  $('#readBtn').disabled=false;
@@ -1220,7 +1235,7 @@ $('#mkBtn').addEventListener('click',()=>{
  const old=editId&&REQ.find(x=>x.id===editId);
  const r={id:editId||uid(),...(items?items[0]:o),name:o.name||'Unbekannter Kunde',total:tot,days:calc(items?items[0]:o).L.length,text,created:old?old.created:Date.now(),fT:items?items[0].fT:ferienTouched,eT:items?items[0].eT:energieTouched};
  if(items){r.items=items.map(x=>({...x,total:calc(x).total}));r.nAll=items.length}else delete r.nAll;
- const wasEdit=!!editId;lastId=r.id;put('requests',r);if(r.name&&r.name!=='Unbekannter Kunde')putCust(custFromForm(o));
+ const wasEdit=!!editId;lastId=r.id;put('requests',r);if(r.name&&r.name!=='Unbekannter Kunde')saveCustForm(o);
  clearForm();renderTasks();show('aufgaben');window.scrollTo(0,0);
  toast(wasEdit?'Neu berechnet & kopiert':'Kopiert & Anfrage angelegt');
 });
@@ -1305,7 +1320,7 @@ function confirmFlow(id,stat){stat=stat==='r'?'r':'b';const r0=REQ.find(x=>x.id=
 // ---- Sheet ----
 function openSheet(h){$('#modal').classList.remove('mid');$('#sheet').innerHTML=h;$('#modal').classList.add('on')}
 function closeSheet(){$('#modal').classList.remove('on')}
-window.lvBack=()=>{if(TPK){tpkClose();return true}const d=document.querySelector('.dpm.on');if(d){d.querySelector('[data-x=no]')?.click();return true}if($('#pick')?.classList.contains('on')){$('#pick').classList.remove('on');return true}if($('#modal').classList.contains('on')){closeSheet();return true}return false};
+window.lvBack=()=>{const tko=[...document.querySelectorAll('.tkov')].pop();if(tko&&tko._no){tko._no();return true}if(TPK){tpkClose();return true}const d=document.querySelector('.dpm.on');if(d){d.querySelector('[data-x=no]')?.click();return true}if($('#pick')?.classList.contains('on')){$('#pick').classList.remove('on');return true}if($('#modal').classList.contains('on')){closeSheet();return true}return false};
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
@@ -1487,10 +1502,10 @@ renderTarEd();renderTx();
 function renderKun(){const el=document.getElementById('kunList');if(!el)return;const q=normN($('#kunQ').value);const L=[...KUN].filter(c=>!q||normN(c.name+' '+(c.pets||'')).includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'de'));
  const TR='<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>';
  const det=c=>[`${c.count||1} ${aw(c.animal,c.count||1)}`,...((c.animal||'katze')==='katze'?[c.type==='einzel'?'Einzelzimmer':'Gruppenzimmer',LOCN[c.loc]||'']:[(TAR.find(t=>t.id===c.tar)||{name:''}).name]),c.medi?'Medigabe':'',c.hol?'Hol-/Bringservice':''].filter(Boolean).map(esc).join(' · ');
- el.innerHTML=L.length?L.map(c=>{const P=typeof phOf==='function'?phOf(c):[];return`<div class="krow"><button type="button" class="kopen" data-kop="${esc(c.id)}" aria-label="${esc(c.name)} öffnen – Fotos"><span class="kav">${P[0]?`<img src="${P[0]}" alt="">`:svgI('photo','bi')}</span><span class="ktx"><b>${esc(c.name)}</b>${c.pets?' · '+esc(c.pets):''}<span class="small" style="display:block">${det(c)}${P.length?' · '+P.length+' Foto'+(P.length>1?'s':''):''}</span></span></button><button class="kdel" data-kdel="${esc(c.id)}" aria-label="${esc(c.name)} löschen" title="Löschen">${TR}</button></div>`}).join(''):'<p class="note">Noch keine Kunden gespeichert.</p>'}
+ el.innerHTML=(q?'':dupHTML())+(L.length?L.map(c=>{const P=typeof phOf==='function'?phOf(c):[];return`<div class="krow"><button type="button" class="kopen" data-kop="${esc(c.id)}" aria-label="${esc(c.name)} öffnen – Fotos"><span class="kav">${P[0]?`<img src="${P[0]}" alt="">`:svgI('photo','bi')}</span><span class="ktx"><b>${esc(c.name)}</b>${c.pets?' · '+esc(c.pets):''}<span class="small" style="display:block">${det(c)}${P.length?' · '+P.length+' Foto'+(P.length>1?'s':''):''}</span></span></button><button class="kdel" data-kdel="${esc(c.id)}" aria-label="${esc(c.name)} löschen" title="Löschen">${TR}</button></div>`}).join(''):'<p class="note">Noch keine Kunden gespeichert.</p>')}
 $('#kunQ').addEventListener('input',renderKun);
 $('#stYear').addEventListener('change',renderStat);
-$('#kunList').addEventListener('click',e=>{const o=e.target.closest('[data-kop]');if(o){openCustK(o.dataset.kop);return}const b=e.target.closest('[data-kdel]');if(!b)return;if(b.dataset.sure){delCust(b.dataset.kdel);toast('Kunde gelöscht')}else{b.dataset.sure=1;b.classList.add('sure');b.setAttribute('aria-label','Wirklich löschen? Nochmal tippen');b.insertAdjacentHTML('beforeend','<span>Sicher?</span>');setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.classList.remove('sure');b.querySelector('span')?.remove()}},4000)}});
+$('#kunList').addEventListener('click',e=>{if(e.target.closest('.kdup')){dupClick(e);return}const o=e.target.closest('[data-kop]');if(o){openCustK(o.dataset.kop);return}const b=e.target.closest('[data-kdel]');if(!b)return;if(b.dataset.sure){delCust(b.dataset.kdel);toast('Kunde gelöscht')}else{b.dataset.sure=1;b.classList.add('sure');b.setAttribute('aria-label','Wirklich löschen? Nochmal tippen');b.insertAdjacentHTML('beforeend','<span>Sicher?</span>');setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.classList.remove('sure');b.querySelector('span')?.remove()}},4000)}});
 renderKun();
 (()=>{const b=$('#aiKeyBox');if(!b)return;if(window.LVFAM){b.hidden=false;$('#aiKey').value=aiKey()?'••••••••':''}$('#aiKeyOk').onclick=()=>{const v=$('#aiKey').value.trim();if(v.startsWith('•'))return;if(v&&!v.startsWith('sk-ant-')){toast('Der Schlüssel beginnt mit sk-ant-');return}try{v?localStorage.setItem('levaAiKey',v):localStorage.removeItem('levaAiKey')}catch(e){}$('#aiKey').value=v?'••••••••':'';toast(v?'Schlüssel gespeichert':'Schlüssel entfernt')}})();
 
@@ -1695,7 +1710,7 @@ function openTermK(key){const[k,id,ii]=key.split('|');
  if(k==='a'){const r=REQ.find(x=>x.id===id);if(!r){closeSheet();return}const o=r.items&&r.items.length>1?r.items[+ii||0]:r;const cat=catOf(o);
   openSheetK(sheetHead(esc(r.name))+`<div class="kc-steps">${kStepB(2,'Kosten verschickt',true,false,'✉')}${kStepB(1,'Reserviert',false,true,'2')}${kStepB(3,'Bestätigt',false,true,'3')}</div>
   <p class="note" style="margin:-4px 0 8px">Offene Anfrage – die Kostenaufstellung ist schon beim Kunden. Wie hat er sich entschieden?</p>
-  <p class="note" style="margin:0"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${ccol(cat)};margin-right:6px"></span>${esc(cname(cat))} · ${esc(r.items&&r.items.length>1?r.items.map(labOf).join(' + '):labOf(o))}${o.pet?' ('+esc(o.pet)+')':''} · ${esc(dmy(r.from))} – ${esc(dmy(r.to))}</p>
+  <p class="note" style="margin:0"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${ccol(cat)};margin-right:6px"></span>${esc(cname(cat))} · ${esc(r.items&&r.items.length>1?r.items.map(labOf).join(' + '):labOf(o))}${o.pet?' ('+esc(o.pet)+')':''} · ${esc(dmy(r.from))} – ${esc(dmy(r.to))}</p>${tkPills(custOf(r.name),o.pet||(r.items||[]).map(x=>x.pet).filter(Boolean).join(', '))}
   <div class="kc-cost"><pre class="wa">${esc(costOnly(r.text))}</pre></div>
   <div class="kc-two"><button class="btn sec okb" id="tRes">${svgI('cal','bi')}Reservieren</button><button class="btn" id="tConf">Bestätigen</button></div>
   <div class="kc-two"><button class="btn sec" id="tEd">${svgI('edit','bi')}Ändern</button><button class="btn sec badl" id="tNo">${svgI('x','bi')}Absagen</button></div>
@@ -1707,7 +1722,7 @@ function openTermK(key){const[k,id,ii]=key.split('|');
  const mv=(b.moves||[]).map(m=>`<br>↪ verlegt von ${esc(room(m.from).name)} am ${esc(dm(m.at||b.from))}: „${esc(m.why)}“`).join('');
  const isMue=(b.animal||'katze')==='katze'&&rm.loc==='dottingen';
  openSheetK(sheetHead(esc(b.name))+`<div class="kc-steps">${kStepB(1,'Reserviert',true,false,'1')}${kStepB(2,'Kosten verschickt',sent,!sent,'✉')}${kStepB(3,'Bestätigt',!res,sent&&res,'3')}</div>
- <p class="note" style="margin:0"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${ccol(cat)};margin-right:6px"></span>${esc(cname(cat))} · ${esc(labOf(b))}${b.pet?' ('+esc(b.pet)+')':''} · ${esc(dmy(b.from))} – ${esc(dmy(b.to))}</p>
+ <p class="note" style="margin:0"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${ccol(cat)};margin-right:6px"></span>${esc(cname(cat))} · ${esc(labOf(b))}${b.pet?' ('+esc(b.pet)+')':''} · ${esc(dmy(b.from))} – ${esc(dmy(b.to))}</p>${tkPills(custOf(b.name),b.pet)}
  <div class="row" style="margin-top:4px"><div><label for="tTA">Bringen am ${esc(dm(b.from))}</label><input class="tpick" id="tTA" value="${esc(b.tA||'')}" placeholder="--:--" readonly inputmode="none"></div><div><label for="tTB">Abholen am ${esc(dm(b.to))}</label><input class="tpick" id="tTB" value="${esc(b.tB||'')}" placeholder="--:--" readonly inputmode="none"></div></div>
  ${isMue?`<div style="margin-top:10px">${hintFor(b)}</div><p class="note" style="margin:4px 0 0">Zimmer: <b style="color:var(--ink)">${esc(rm.name)}</b> <button class="btn sec" id="tRoom" style="min-height:36px;padding:4px 12px;font-size:14px;margin-left:6px">Ändern</button>${mv}</p>`:`<p class="note" style="margin:10px 0 0">${esc(rm.name)}${rm.loc&&rm.loc!=='mobil'?', '+esc(LOCN[rm.loc]):''}${mv}</p>`}
  <div class="kc-cost"><pre class="wa">${esc(costOnly(b.text))}</pre>${b.offen>0?`<p class="note" style="color:var(--warn);font-weight:700;margin:6px 0 0">Noch offen: ${eur(b.offen)}</p>`:''}</div>
@@ -1772,14 +1787,14 @@ function openNewK(d){const st=d||TODAY;NB={A:st,B:null,m:st.slice(0,7),name:'',c
  <div class="total"><span>Preis</span><b id="nbPr">–</b></div><p class="small" id="nbPrS" style="margin:4px 0 0"></p>
  <div class="kc-two" style="margin-top:14px"><button class="btn sec" data-close>${svgI('x','bi')}Abbrechen</button><button class="btn" id="nbGo">Reservieren</button></div>`);
  const inp=$('#nbName'),sug=$('#nbSug');
- inp.oninput=()=>{NB.name=inp.value;const L=custSuggest(inp.value);sug.hidden=!L.length;
+ inp.oninput=()=>{NB.name=inp.value;NB.cid=null;$('#nbKnown').hidden=true;const L=custSuggest(inp.value);sug.hidden=!L.length;
   sug.innerHTML=L.map(c=>{const lb=lastBook(c.name);return`<button type="button" data-cid="${esc(c.id)}"><b>${esc(c.name)}</b><small>${lb?'Letzte Buchung: '+esc(labOf(lb))+(lb.pet?' ('+esc(lb.pet)+')':'')+' · '+esc(cname(catOf(lb)))+' · '+esc(dmy(lb.from)):c.animal?esc((c.count||1)+' '+aw(c.animal,c.count||1))+(c.pets?' ('+esc(c.pets)+')':''):''}</small></button>`}).join('');
   sug.querySelectorAll('[data-cid]').forEach(x=>x.onclick=()=>takeCust(KUN.find(c=>c.id===x.dataset.cid)))};
  nbDraw()}
-const lastBook=name=>BOOK.filter(b=>normN(b.name)===normN(name)).sort((a,b)=>a.from<b.from?1:-1)[0];
-function takeCust(c){if(!c)return;const lb=lastBook(c.name)||{};const o={...c,...lb};NB.name=c.name;$('#nbName').value=c.name;$('#nbSug').hidden=true;
+const lastBook=name=>{const c=custOf(name);const S=new Set([normN(name),...(c?[normN(c.name),...(c.aliases||[])]:[])]);return BOOK.filter(b=>S.has(normN(b.name))).sort((a,b)=>a.from<b.from?1:-1)[0]};const _lbX=name=>BOOK.filter(b=>normN(b.name)===normN(name)).sort((a,b)=>a.from<b.from?1:-1)[0];
+function takeCust(c){if(!c)return;const lb=lastBook(c.name)||{};const o={...c,...lb};NB.name=c.name;NB.cid=c.id;$('#nbName').value=c.name;$('#nbSug').hidden=true;
  NB.cat=catOf({animal:o.animal||'katze',loc:o.loc,type:o.type,room:lb.room});NB.n=+o.count||1;NB.pet=lb.pet||c.pets||'';NB.tar=o.tar||'';NB.lauf=!!o.lauf;NB.hol=!!(o.hol&&o.hol.on);NB.holB=o.hol&&o.hol.betrag?String(o.hol.betrag).replace('.',','):'';if(o.mob)NB.mob={species:[...(o.mob.species||[])],perDay:o.mob.perDay||1,price:o.mob.price||'',km:o.mob.km||''};
- const k=$('#nbKnown');k.hidden=false;k.textContent='✓ Bestandskunde – Angaben der '+(lb.id?'letzten Buchung':'Kundenkartei')+' übernommen: '+labOf({...o,count:NB.n})+(NB.pet?' ('+NB.pet+')':'');nbDraw()}
+ const k=$('#nbKnown');k.hidden=false;k.innerHTML=esc('✓ Bestandskunde – Angaben der '+(lb.id?'letzten Buchung':'Kundenkartei')+' übernommen: '+labOf({...o,count:NB.n})+(NB.pet?' ('+NB.pet+')':''))+tkPills(c,NB.pet);nbDraw()}
 function nbObj(){const c=NB.cat;const animal={hun:'hund',kle:'kleintier',mob:'mobil'}[c]||'katze';const L=days(NB.A,NB.B||'');const num=v=>parseFloat(String(v||'').replace(',','.'))||0;
  const o={name:NB.name.trim(),pet:NB.pet.trim(),from:NB.A,to:NB.B,count:NB.n,animal,type:c==='ein'||c==='uein'?'einzel':'gruppe',loc:animal==='katze'?(c==='mue'||c==='ein'?'dottingen':'undingen'):animal==='mobil'?'mobil':'undingen',tar:animal==='hund'||animal==='kleintier'?(NB.tar||(TAR.find(t=>t.a===animal)||{}).id||''):'',lauf:animal==='hund'&&NB.lauf,hol:{on:animal!=='mobil'&&NB.hol,betrag:num(NB.holB)},ferien:animal==='katze'&&inFerien(L),energie:animal==='katze'&&inEnergie(L),medi:null,pauschal:0,mob:animal==='mobil'?{species:[...NB.mob.species],extra:'',perDay:NB.mob.perDay,price:num(NB.mob.price),km:num(NB.mob.km)}:null};
  return o}
@@ -1815,11 +1830,11 @@ async function nbSave(){if(!NB.B){toast('Bitte Abreisetag antippen');return}if(!
  if(o.animal==='katze'&&o.loc==='dottingen')rm=suggestMue({...o,id});
  if(!rm)rm=suggestRoom(o);if(!rm){toast('Kein passendes Zimmer gefunden');return}
  const bk={id,name:o.name,pet:o.pet,count:o.count,from:o.from,to:o.to,room:rm.id,type:o.type,total:c.total,text:waText(o,c),created:Date.now(),loc:rm.loc||o.loc,animal:o.animal,mob:o.mob,tar:o.tar,lauf:!!o.lauf,medi:null,hol:o.hol,ferien:o.ferien,energie:o.energie,pauschal:0,fT:false,eT:false,st:'r',sent:false};
- closeSheet();await put('bookings',bk);try{putCust(custFromBook(bk))}catch(e){}
+ const cid0=NB.cid;closeSheet();await put('bookings',bk);try{let cid=cid0;if(!cid&&!KUN.find(c=>normN(c.name)===normN(bk.name))){const c=dupCand(bk.name,bk.pet,bk.animal);if(c&&await askSame(c,bk.name))cid=c.id}putCust(custFromBook(bk,cid))}catch(e){}
  kStart=(+KN||7)===7?bk.from:(bk.from<kDays()[0]||bk.from>kDays().slice(-1)[0]?bk.from:kStart);renderK();
  toastU('Reserviert: '+bk.name+' · '+room(bk.room).name,async()=>{await del('bookings',bk.id)})}
-function custFromBook(b){const old=KUN.find(c=>normN(c.name)===normN(b.name))||{aliases:[]};const al=new Set(old.aliases||[]);const nn=normN(b.name);if(nn.length>=3)al.add(nn);
- return{...old,id:old.id||uid(),name:old.name||b.name,animal:b.animal,tar:b.tar||'',mob:b.mob||old.mob||null,aliases:[...al].slice(-12),pets:b.pet||old.pets||'',count:b.count,type:b.type,loc:b.loc,hol:b.hol&&b.hol.on?b.hol:null,medi:old.medi||null,visits:(old.visits||0)+1,updated:Date.now()}}
+function custFromBook(b,cid){const old=(cid&&KUN.find(c=>c.id===cid))||KUN.find(c=>normN(c.name)===normN(b.name))||{aliases:[]};const al=new Set(old.aliases||[]);const nn=normN(b.name);if(nn.length>=3)al.add(nn);
+ return{...old,id:old.id||uid(),name:old.name?(cleanN(b.name)&&(!cleanN(old.name)||normN(b.name).split(' ').length>normN(old.name).split(' ').length)&&nameSim(old.name,b.name)?b.name:old.name):b.name,animal:b.animal,tar:b.tar||'',mob:b.mob||old.mob||null,aliases:[...al].slice(-12),pets:b.pet||old.pets||'',count:b.count,type:b.type,loc:b.loc,hol:b.hol&&b.hol.on?b.hol:null,medi:old.medi||null,visits:(old.visits||0)+1,updated:Date.now()}}
 // ---- Neue Anfrage (Plus-Knopf) ----
 $('#fab').onclick=()=>{openSheetK(sheetHead('Neue Anfrage')+`<p class="note" style="margin:0 0 12px">Anfrage aus WhatsApp einlesen und Kostenaufstellung erstellen.</p><div class="kc-two"><button class="btn" id="fbShot">Screenshot</button><button class="btn sec" id="fbText">Text einfügen</button></div><button class="btn sec kc-full" id="fbCal">${svgI('cal','bi')}Bestandskunde direkt im Kalender eintragen</button><button class="btn sec kc-full" id="fbForm">Leeres Formular öffnen</button>`);
  const go=()=>{closeSheet();if(!editId)clearForm();show('anfrage');window.scrollTo(0,0)};
@@ -1831,7 +1846,7 @@ $('#saveCC').onclick=async()=>{const cc={};CATS.forEach(([k])=>{const v=$('#cc-'
 $('#resetCC').onclick=()=>{CATS.forEach(([k])=>{$('#cc-'+k).value=CC0[k]})};
 
 // ---- Katzenfotos in der Kundenkartei ----
-function custOf(name){return KUN.find(c=>normN(c.name)===normN(name||''))}
+function custOf(name){const n=normN(name||'');if(!n)return undefined;return KUN.find(c=>normN(c.name)===n)||(n.length>=3?KUN.find(c=>(c.aliases||[]).includes(n)):undefined)}
 function phOf(c){return[...(c&&Array.isArray(c.photos)?c.photos:[]),...(c&&Array.isArray(c.tiere)?c.tiere.flatMap(t=>t.photos||[]):[])].filter(u=>/^data:image\/(jpeg|png|webp);base64,/.test(u||''))}
 function shrinkImg(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
 function phStrip(c,size){const P=phOf(c);if(!P.length)return'';return`<div class="cph" style="--s:${size||56}px">${P.map((u,i)=>`<button type="button" class="cphb" data-phc="${esc(c.id)}" data-phi="${i}" aria-label="Foto ${i+1} von ${esc(c.pets||c.name)} groß ansehen"><img src="${u}" alt=""></button>`).join('')}</div>`}
@@ -1852,7 +1867,7 @@ function openCustOld(id){const c=KUN.find(x=>x.id===id);if(!c)return;const P=phO
  const save=async ph=>{const cur=KUN.find(x=>x.id===id)||c;await putCust({...cur,photos:ph});famSoon(800);openCustK(id)};
  const inp=$('#cphIn');if(inp)inp.onchange=async()=>{const fs=[...inp.files].slice(0,6-P.length);if(!fs.length)return;toast('Foto wird gespeichert …');try{const add=[];for(const f of fs)add.push(await shrinkImg(f,560,.78));await save([...P,...add]);toast(add.length>1?add.length+' Fotos gespeichert':'Foto gespeichert')}catch(e){toast('Foto konnte nicht geladen werden')}};
  $('#sheet').querySelectorAll('[data-phd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('sure');b.textContent='?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.classList.remove('sure');b.textContent='×'}},3000);return}const ph=P.filter((_,i)=>i!==+b.dataset.phd);await save(ph);toast('Foto gelöscht')})}
-function showReadPh(kc){let el=$('#custPh');if(!el){el=document.createElement('div');el.id='custPh';$('#readMsg').after(el)}el.innerHTML=kc&&phOf(kc).length?`<div class="cphr">${phStrip(kc,64)}<span class="small">${esc(kc.pets||kc.name)}</span></div>`:''}
+function showReadPh(kc){let el=$('#custPh');if(!el){el=document.createElement('div');el.id='custPh';$('#readMsg').after(el)}el.innerHTML=kc?tkPills(kc,$('#fPet')?.value||''):''}
 // ---- Tierprofile ----
 function petsOf(c){if(!c)return[];if(Array.isArray(c.tiere)&&c.tiere.length)return c.tiere;const names=String(c.pets||'').split(/\s*(?:,|\bund\b|&|\+|\/)\s*/i).map(s=>s.trim()).filter(Boolean);const L=(names.length?names:['']).map((n,i)=>({id:'t'+i,name:n,photos:i===0?(c.photos||[]):[]}));return L}
 function okImg(u){return/^data:image\/(jpeg|png|webp);base64,/.test(u||'')}
@@ -2061,6 +2076,72 @@ function renderFam(){const box=$('#famBox');if(!box)return;if(!window.LVFAM){box
  $('#famOn').onchange=async e=>{FAM.on=e.target.checked;await saveFam();if(FAM.on)famSoon(0);else famState('Ausgeschaltet')};
  $('#famGo').onclick=async()=>{const v=$('#famCode').value.trim().toUpperCase();if(!/^DL-[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(v)){toast('Bitte den Code so eingeben: DL-XXXX-XXXX');return}FAM.code=v;famMem=[];FAMREG={};await saveFam();famState('Verbinde …');try{famMem=(await LVFAM.list(v,'members')).filter(m=>m&&m.name)}catch(e){famState('Verbindung fehlgeschlagen: '+((e&&(e.code||e.message))||''));return}if(!famMem.length){famState('Unter diesem Code wurde keine Familie gefunden – bitte Code prüfen.');renderFam();return}renderFam();famSoon(0);toast('Familien APP verbunden')};
  box.querySelectorAll('[data-fo]').forEach(s=>s.onchange=async()=>{FAM.own={...(FAM.own||{}),[s.dataset.fo]:s.value};await saveFam();famSoon(0)})}
+
+// ---- Tierkarte & doppelte Kunden ----
+function sameTok(x,y,m){if(!x||!y)return false;if(x===y)return true;const mn=Math.min(x.length,y.length);return mn>=(m||4)&&(x.startsWith(y)||y.startsWith(x))}
+function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
+function petTok(a,b){return sameTok(a,b,3)||(a.length>=4&&b.length>=4&&lev1(a,b))}
+function surN(n){const w=normN(n).split(' ').filter(t=>t.length>=3);const l=w.filter(t=>t.length>=4);return(l.length?l:w).slice(-1)[0]||''}
+function nameSim(a,b){const sa=surN(a),sb=surN(b),ta=normN(a).split(' '),tb=normN(b).split(' ');return!!(sa&&sb)&&(tb.some(t=>sameTok(sa,t))||ta.some(t=>sameTok(sb,t)))}
+function petNames(c){const s=new Set();petsOf(c).forEach(t=>normN(t.name).split(' ').forEach(x=>x&&s.add(x)));normN(c.pets).split(' ').forEach(x=>x&&s.add(x));return[...s]}
+function petSim(a,b){const A=petNames(a),B=petNames(b);if(!A.length||!B.length)return true;return A.some(x=>B.some(y=>petTok(x,y)))}
+function isDup(a,b){if(!a||!b||a.id===b.id)return false;if((a.notDup||[]).includes(b.id)||(b.notDup||[]).includes(a.id))return false;if(a.animal&&b.animal&&a.animal!==b.animal)return false;return nameSim(a.name,b.name)&&petSim(a,b)}
+function dupGroups(){const p={};const f=x=>p[x]===x?x:(p[x]=f(p[x]));KUN.forEach(c=>p[c.id]=c.id);
+ for(let i=0;i<KUN.length;i++)for(let j=i+1;j<KUN.length;j++)if(isDup(KUN[i],KUN[j]))p[f(KUN[i].id)]=f(KUN[j].id);
+ const G={};KUN.forEach(c=>{(G[f(c.id)]=G[f(c.id)]||[]).push(c)});return Object.values(G).filter(g=>g.length>1)}
+function dupCand(name,pet,animal){if(!normN(name))return null;const me={id:'_new',name,pets:pet||'',animal};return KUN.find(c=>normN(c.name)!==normN(name)&&isDup(c,me))||null}
+const cleanN=n=>/^[A-Za-zÄÖÜäöüßéè][A-Za-zÄÖÜäöüßéè .'-]*$/.test(String(n||'').trim());
+function bestName(names){const L=names.map(n=>String(n||'').trim()).filter(Boolean);const C=L.filter(cleanN);const S=C.length?C:L;const fr=n=>L.filter(x=>normN(x)===normN(n)).length;
+ return[...S].sort((a,b)=>normN(b).split(' ').length-normN(a).split(' ').length||fr(b)-fr(a)||a.length-b.length)[0]||''}
+const PETF=['geb','alter','sex','kastr','rasse','fell','merkmale','futter','gesund','charakter','tierarzt','notiz'];
+function mergePets(M,base){const all=[];[base,...M.filter(c=>c.id!==base.id)].forEach(c=>{const T=petsOf(c).map(t=>({...t,photos:[...(t.photos||[])]}));if(Array.isArray(c.tiere)&&c.tiere.length&&(c.photos||[]).length&&T[0])T[0].photos.push(...c.photos);T.forEach(t=>all.push(t))});
+ const CL=[];all.forEach(t=>{const n=normN(t.name);let cl=n?CL.find(k=>k.some(x=>normN(x.name)&&petTok(normN(x.name).split(' ')[0],n.split(' ')[0]))):CL[0];if(!cl){cl=[];CL.push(cl)}cl.push(t)});
+ const out=CL.map(k=>{const ns=k.map(t=>String(t.name||'').trim()).filter(Boolean);const fr=n=>ns.filter(x=>normN(x)===normN(n)).length;const name=[...ns].sort((a,b)=>fr(b)-fr(a)||b.length-a.length)[0]||'';
+  const r={id:k[0].id||uid(),name};PETF.forEach(f=>{const v=k.map(t=>t[f]).find(v=>v!=null&&String(v).trim()!=='');if(v!=null)r[f]=v});r.photos=[...new Set(k.flatMap(t=>t.photos||[]).filter(okImg))].slice(0,6);return r});
+ const keep=out.filter(t=>t.name||t.photos.length||PETF.some(f=>t[f]));return keep.length?keep:out.slice(0,1)}
+async function mergeCust(ids,name){const M=ids.map(id=>KUN.find(c=>c.id===id)).filter(Boolean);if(M.length<2)return null;
+ const w={};M.forEach(c=>{if(c.loc)w[c.loc]=(w[c.loc]||0)+(+c.visits||1)});const loc=Object.keys(w).sort((a,b)=>w[b]-w[a])[0];
+ const base=[...M].sort((a,b)=>((b.loc===loc)-(a.loc===loc))||((+b.visits||1)-(+a.visits||1))||((b.updated||0)-(a.updated||0)))[0];
+ const T=mergePets(M,base);const al=new Set();M.forEach(c=>{(c.aliases||[]).forEach(a=>al.add(a));const n=normN(c.name);if(n.length>=3)al.add(n)});
+ const nd=new Set();M.forEach(c=>(c.notDup||[]).forEach(x=>{if(!ids.includes(x))nd.add(x)}));const pick=k=>base[k]||M.map(c=>c[k]).find(Boolean)||null;
+ const r={...base,name:name||bestName(M.map(c=>c.name)),loc:loc||base.loc,aliases:[...al].slice(-24),tiere:T,photos:[],pets:T.map(t=>t.name).filter(Boolean).join(', ')||base.pets||'',visits:M.reduce((s,c)=>s+(+c.visits||1),0),medi:pick('medi'),hol:pick('hol'),mob:pick('mob'),notDup:[...nd],updated:Date.now()};
+ await putCust(r);for(const c of M)if(c.id!==base.id)await delCust(c.id);try{famSoon(1500)}catch(e){}return r}
+function dupHTML(){const G=dupGroups();window.DUPG=G;if(!G.length)return'';
+ return G.map((g,gi)=>{const nm=bestName(g.map(c=>c.name));const opts=[...new Set(g.map(c=>String(c.name||'').trim()).filter(cleanN))];if(!opts.includes(nm))opts.unshift(nm);
+  return`<div class="kdup" data-g="${gi}"><b class="kdh">⚠ Doppelt angelegt?</b><p class="small" style="margin:2px 0 6px">${g.length} Einträge sehen nach demselben Kunden aus:</p><ul class="kdl">${g.map(c=>`<li><b>${esc(c.name)}</b>${c.pets?' · '+esc(c.pets):''} <span class="small">${esc([LOCN[c.loc],phOf(c).length?phOf(c).length+' Foto'+(phOf(c).length>1?'s':''):''].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>
+  <span class="kc-lbl">Zusammenführen als</span><div class="kdn">${opts.map(o=>`<button type="button" data-dn="${esc(o)}" aria-pressed="${o===nm}">${esc(o)}</button>`).join('')}</div>
+  <div class="kc-two" style="margin-top:10px"><button type="button" class="btn sec" data-dno>Verschiedene Kunden</button><button type="button" class="btn" data-dgo>Zusammenführen</button></div></div>`}).join('')}
+async function dupClick(e){const card=e.target.closest('.kdup');if(!card)return false;const g=(window.DUPG||[])[+card.dataset.g];if(!g)return true;
+ const n=e.target.closest('[data-dn]');if(n){card.querySelectorAll('[data-dn]').forEach(x=>x.setAttribute('aria-pressed',x===n));return true}
+ if(e.target.closest('[data-dgo]')){const nm=(card.querySelector('[data-dn][aria-pressed=true]')||{}).dataset?.dn;const r=await mergeCust(g.map(c=>c.id),nm);if(r)toast('Zusammengeführt: '+r.name);return true}
+ if(e.target.closest('[data-dno]')){for(const c of g){const ids=g.filter(x=>x.id!==c.id).map(x=>x.id);await putCust({...c,notDup:[...new Set([...(c.notDup||[]),...ids])]})}toast('Als verschiedene Kunden gemerkt');return true}return true}
+function askSame(c,name){return new Promise(res=>{document.querySelectorAll('.sameov').forEach(x=>x.remove());const ov=document.createElement('div');ov.className='tkov sameov';ov.setAttribute('role','dialog');const ph=phOf(c)[0];
+ ov.innerHTML=`<div class="tkc"><h3 style="margin:0 0 6px">Gibt es diesen Kunden schon?</h3><p class="note" style="margin:0 0 10px">„${esc(name)}“ sieht aus wie ein Kunde aus der Kartei:</p>
+ <div class="tkp" style="pointer-events:none;width:100%"><span class="tkav">${ph?`<img src="${ph}" alt="">`:'🐾'}</span><span class="tkt"><b>${esc(c.name)}</b><small>${esc([petsOf(c).map(t=>t.name).filter(Boolean).join(', ')||c.pets,LOCN[c.loc]].filter(Boolean).join(' · '))}</small></span></div>
+ <button type="button" class="btn kc-full" data-y style="margin-top:12px">Ja, das ist ${esc(c.name)}</button><button type="button" class="btn sec kc-full" data-n>Nein, neuen Kunden anlegen</button></div>`;
+ const done=v=>{ov.remove();res(v)};ov.querySelector('[data-y]').onclick=()=>done(true);ov.querySelector('[data-n]').onclick=()=>done(false);ov._no=()=>done(false);document.body.appendChild(ov)})}
+async function sameAsk(j){try{const name=$('#fName').value||j.kunde||'';const c=dupCand(name,$('#fPet')?.value||j.tiere||'',(typeof F!=='undefined'&&F.animal)||'');lastRead.asked=1;if(!c)return null;return await askSame(c,name)?c:null}catch(e){return null}}
+async function saveCustForm(o){try{if(!lastRead.cust&&!lastRead.asked&&!KUN.find(c=>normN(c.name)===normN(o.name))){const c=dupCand(o.name,o.pet,o.animal);lastRead.asked=1;if(c&&await askSame(c,o.name))lastRead.cust=c.id}}catch(e){}putCust(custFromForm(o))}
+function petsFor(c,petStr){const T=petsOf(c);const ns=String(petStr||'').split(/\s*(?:,|\bund\b|&|\+|\/)\s*/i).map(x=>normN(x).split(' ')[0]).filter(Boolean);
+ if(!ns.length)return T.map((t,i)=>[t,i]);const s=T.map((t,i)=>[t,i]).filter(([t])=>ns.some(n=>petTok(n,normN(t.name).split(' ')[0]||'')));return s.length?s:T.map((t,i)=>[t,i])}
+const tkHas=t=>(t.photos||[]).some(okImg)||PETF.some(f=>t[f]&&String(t[f]).trim());
+function tkPills(c,petStr){if(!c)return'';const L=petsFor(c,petStr).filter(([t])=>tkHas(t));if(!L.length)return'';
+ return`<div class="tkrow">${L.map(([t,i])=>{const ph=(t.photos||[]).filter(okImg)[0];return`<button type="button" class="tkp" data-tkc="${esc(c.id)}" data-tki="${i}" aria-label="Tierkarte von ${esc(t.name||c.name)} öffnen"><span class="tkav">${ph?`<img src="${ph}" alt="">`:'🐾'}</span><span class="tkt"><b>Tierkarte</b><small>${esc(t.name||'')}</small></span><span class="pch" aria-hidden="true">›</span></button>`}).join('')}</div>`}
+function tkOff(c,i){if(!Array.isArray(c.tiere)||!c.tiere.length)return 0;let o=(c.photos||[]).filter(okImg).length;for(let k=0;k<i;k++)o+=(c.tiere[k].photos||[]).filter(okImg).length;return o}
+function openTK(cid,i){const c=KUN.find(x=>x.id===cid);if(!c)return;const t=petsOf(c)[i];if(!t)return;const ani=c.animal||'katze',kat=ani==='katze';const P=(t.photos||[]).filter(okImg),off=tkOff(c,i);
+ const sub=[t.sex==='w'?(kat?'Kätzin':'weiblich'):t.sex==='m'?(kat?'Kater':'männlich'):'',t.kastr==='ja'?'kastriert':t.kastr==='nein'?'nicht kastriert':'',petAge(t),[t.rasse,t.fell].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+ const row=(l,v)=>v&&String(v).trim()?`<div class="tkl"><i>${l}</i>${esc(v)}</div>`:'';
+ document.querySelectorAll('.tkov:not(.sameov)').forEach(x=>x.remove());const ov=document.createElement('div');ov.className='tkov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Tierkarte '+(t.name||''));
+ ov.innerHTML=`<div class="tkc"><div class="tkh"><div style="min-width:0"><small class="tkk">Tierkarte · ${esc(c.name)}</small><h3>${kat?'🐱':ani==='hund'?'🐶':'🐾'} ${esc(t.name||'Ohne Namen')}</h3></div><button type="button" class="kc-x" data-tkx aria-label="Schließen">${XSV}</button></div>
+ ${P.length?`<button type="button" class="tkbig" data-tkph="${off}"><img src="${P[0]}" alt="Foto von ${esc(t.name||'')}">${P.length>1?`<span>1/${P.length}</span>`:''}</button>${P.length>1?`<div class="tkth">${P.map((u,k)=>`<button type="button" data-tkph="${off+k}"><img src="${u}" alt="Foto ${k+1}"></button>`).join('')}</div>`:''}`:''}
+ ${sub?`<p class="tks">${esc(sub)}</p>`:''}${t.gesund&&String(t.gesund).trim()?`<div class="tkw">💊 ${esc(t.gesund)}</div>`:''}
+ ${row('Erkennen',t.merkmale)}${row('Futter',t.futter)}${row('Wesen',t.charakter)}${row('Tierarzt',t.tierarzt)}${row('Notizen',t.notiz)}
+ ${tkHas(t)&&!sub&&!PETF.some(f=>f!=='sex'&&f!=='kastr'&&t[f])?'<p class="note">Noch keine weiteren Angaben.</p>':''}
+ <button type="button" class="btn sec kc-full" data-tked style="margin-top:12px">${svgI('edit','bi')}Profil bearbeiten</button></div>`;
+ const close=()=>ov.remove();ov._no=close;ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-tkx]')){close();return}const p=e.target.closest('[data-tkph]');if(p){phBig(cid,+p.dataset.tkph);return}if(e.target.closest('[data-tked]')){close();openPetK(cid,i)}};
+ document.body.appendChild(ov)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tkc]');if(!b)return;e.preventDefault();e.stopPropagation();openTK(b.dataset.tkc,+b.dataset.tki)});
+function custForB(b){return custOf(b&&b.name)}
 
 // ---- Navigation ----
 function show(v){document.body.classList.toggle('noFab',v==='anfrage'||v==='preise');if(v==='kalender'){renderK();requestAnimationFrame(kSticky)}document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='belegung')requestAnimationFrame(()=>{fpPlace();$('#occHW').scrollLeft=$('#occW').scrollLeft;renderOccSum()})}
