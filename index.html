@@ -519,6 +519,7 @@ body.noFab .fab{display:none}
 #kcal .kc-dh .hol{color:#c4372e}
 #kcal .kc-heads{box-shadow:none}
 #kcal .kc-dh{padding-bottom:6px}
+#r9.on{background:color-mix(in srgb,var(--pine) 22%,var(--card));color:var(--ink);border-color:var(--pine)}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -741,7 +742,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612201851';window.LV_VERSION=APP_V;
+ const APP_V='202612201854';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -881,7 +882,7 @@ Liebe Grüße
 
 Familie Lehner 🌺`;
 let TX={};
-const F={animal:'katze',count:1,type:'gruppe',loc:'dottingen'};let MB={species:[],perDay:1};const tarOf=o=>TAR.find(t=>t.id===o.tar&&t.a===o.animal)||TAR.find(t=>t.a===o.animal)||null;
+const F={animal:'katze',count:1,type:'gruppe',loc:'dottingen',r9on:false};let MB={species:[],perDay:1};const tarOf=o=>TAR.find(t=>t.id===o.tar&&t.a===o.animal)||TAR.find(t=>t.a===o.animal)||null;
 let ferienTouched=false,energieTouched=false;
 
 const enPer=()=>P.energieArt!=='besuch';
@@ -901,15 +902,18 @@ function calc(o){
  const pa=+o.pauschal>0?+o.pauschal:0;
  const FD=pa?[]:L.filter(isFer),useF=!!o.ferien&&FD.length>0,split=useF&&FD.length<L.length,allF=useF&&!split,daily=allF?dailyF:dailyN;
  const en=o.energie?enAmt(n):0,mg=medGaben(o,L),med=mg*P.medi,hol=o.hol&&o.hol.on?(+o.hol.betrag||0):0;
- if(split){const mk=(LL,f)=>{const dd=f?dailyF:dailyN,sun=LL.filter(isSun).length,base=LL.length*dd,sur=sun*dd*P.zuschlag/100,fer=f?P.ferien*n:0;return{L:LL,f,daily:dd,sun,base,sur,fer,zs:base+sur+fer}};
-  const runs=[];for(const d of L){const fe=isFer(d),r=runs[runs.length-1];if(r&&r.f===fe)r.L.push(d);else runs.push({f:fe,L:[d]})}const blocks=runs.map(r=>mk(r.L,r.f));const S=k=>blocks.reduce((a,x)=>a+x[k],0);
-  const base=S('base'),sur=S('sur'),fer=S('fer'),sun=S('sun');
-  return{L,n,daily:dailyN,dailyF,sun,base,sur,fer,en,pa:0,mg,med,hol,lf,t,ani,blocks,total:base+sur+fer+en+med+hol+lf}}
+ const ES=ani==='katze'&&o.type==='gruppe'&&!pa&&Array.isArray(o.r9)&&o.r9.length?new Set(o.r9):null,mix=!!ES&&L.some(d=>ES.has(d))&&L.some(d=>!ES.has(d));
+ const dailyE=P.einzel+P.weitere*(n-1),dailyEF=o.loc==='dottingen'?num(P.einzelF,P.einzel)+num(P.weitereF,P.weitere)*(n-1):dailyE;
+ if(split||mix){const mk=(LL,f,e,fo)=>{const dd=e?(f?dailyEF:dailyE):(f?dailyF:dailyN),sun=LL.filter(isSun).length,base=LL.length*dd,sur=sun*dd*P.zuschlag/100,fer=f&&fo?P.ferien*n:0;return{L:LL,f,e,daily:dd,sun,base,sur,fer,zs:base+sur+fer}};
+  const runs=[];for(const d of L){const fe=useF&&isFer(d),e=mix&&ES.has(d),r=runs[runs.length-1];if(r&&r.f===fe&&r.e===e)r.L.push(d);else runs.push({f:fe,e,L:[d]})}
+  const blocks=runs.map((r,i)=>mk(r.L,r.f,r.e,r.f&&!(i&&runs[i-1].f)));const S=k=>blocks.reduce((a,x)=>a+x[k],0);
+  const base=S('base'),sur=S('sur'),fer=o.ferien&&!useF?P.ferien*n:S('fer'),sun=S('sun');
+  return{L,n,daily:dailyN,dailyF,sun,base,sur,fer,en,pa:0,mg,med,hol,lf,t,ani,blocks,mix,eDays:mix?L.filter(d=>ES.has(d)).length:0,total:base+sur+fer+en+med+hol+lf}}
  const sun=pa?0:L.filter(isSun).length,base=pa||L.length*daily,sur=sun*daily*P.zuschlag/100;
  const fer=o.ferien?P.ferien*n:0;
  return{L,n,daily,dailyF,allF,sun,base,sur,fer,en,pa,mg,med,hol,lf,t,ani,total:base+sur+fer+en+med+hol+lf};
 }
-function form(){return{name:$('#fName').value.trim(),pet:$('#fPet').value.trim(),from:$('#fFrom').value,to:$('#fTo').value,count:F.count,type:F.animal==='katze'?F.type:'gruppe',loc:F.animal==='katze'?F.loc:F.animal==='mobil'?'mobil':'undingen',animal:F.animal,ferien:$('#cFerien').checked,energie:$('#cEnergie').checked,medi:JSON.parse(JSON.stringify(M)),hol:{on:F.animal!=='mobil'&&$('#cHol').checked,betrag:parseFloat(($('#hBetrag').value||'').replace(',','.'))||0},pauschal:parseFloat(($('#fPausch').value||'').replace(',','.'))||0,mob:F.animal==='mobil'?{species:[...MB.species],extra:$('#mSpecX').value.trim(),perDay:MB.perDay,price:parseFloat(($('#mPrice').value||'').replace(',','.'))||0,km:parseFloat(($('#mKm').value||'').replace(',','.'))||0}:null,tar:F.animal==='katze'||F.animal==='mobil'?'':$('#fTar').value,lauf:F.animal==='hund'&&$('#cLauf').checked}}
+function form(){return{name:$('#fName').value.trim(),pet:$('#fPet').value.trim(),from:$('#fFrom').value,to:$('#fTo').value,count:F.count,type:F.animal==='katze'?F.type:'gruppe',loc:F.animal==='katze'?F.loc:F.animal==='mobil'?'mobil':'undingen',animal:F.animal,ferien:$('#cFerien').checked,energie:$('#cEnergie').checked,medi:JSON.parse(JSON.stringify(M)),hol:{on:F.animal!=='mobil'&&$('#cHol').checked,betrag:parseFloat(($('#hBetrag').value||'').replace(',','.'))||0},pauschal:parseFloat(($('#fPausch').value||'').replace(',','.'))||0,r9:F.animal==='katze'&&F.type==='gruppe'&&F.r9on?aloneList({from:$('#fFrom').value,to:$('#fTo').value,loc:F.loc}):null,mob:F.animal==='mobil'?{species:[...MB.species],extra:$('#mSpecX').value.trim(),perDay:MB.perDay,price:parseFloat(($('#mPrice').value||'').replace(',','.'))||0,km:parseFloat(($('#mKm').value||'').replace(',','.'))||0}:null,tar:F.animal==='katze'||F.animal==='mobil'?'':$('#fTar').value,lauf:F.animal==='hund'&&$('#cLauf').checked}}
 
 const rngT=LL=>{const a=LL[0],b=LL[LL.length-1];return`*${dm(a)} - ${dmy(b).slice(0,6)}${b.slice(2,4)}*\n`};
 function costLines(o,c){
@@ -920,10 +924,11 @@ function costLines(o,c){
  const mue=o.loc==='dottingen',gF=+P.gruppeF||P.gruppe,eF=mue?(+P.einzelF||P.einzel):P.einzel,wF=mue?(+P.weitereF||P.weitere):P.weitere;
  const ez=(a,b)=>`${eur(a)}/ Tag${n>1?`, jede weitere Katze ${eur(b)}/ Tag`:''}`;
  if(c.pa)t+=`${o.type==='gruppe'?'Gruppenzimmer':'Einzelzimmer'}:\nPauschalpreis\n\n`;
+ else if(c.mix){const anyF=c.blocks.some(k=>k.f);t+=`Gruppenzimmer: ${eur(P.gruppe)}/ Tag pro Katze${anyF&&gF!==P.gruppe?`, in den Ferien ${eur(gF)}`:''}\nEinzelzimmer (an Tagen ohne andere Katze): ${eur(P.einzel)}/ Tag${anyF&&eF!==P.einzel?`, in den Ferien ${eur(eF)}`:''}\n\n`}
  else if(o.type==='gruppe')t+=c.blocks&&gF!==P.gruppe?`Gruppenzimmer:\n*Außerhalb der Ferien* ${eur(P.gruppe)}/ Tag pro Katze\n*In den Ferien* ${eur(gF)}/ Tag pro Katze\n\n`:`Gruppenzimmer:\n${eur(c.allF?gF:P.gruppe)}/ Tag pro Katze\n\n`;
  else t+=c.blocks&&(eF!==P.einzel||wF!==P.weitere)?`Einzelzimmer:\n*Außerhalb der Ferien* ${ez(P.einzel,P.weitere)}\n*In den Ferien* ${ez(eF,wF)}\n\n`:`Einzelzimmer:\n${c.allF?ez(eF,wF):ez(P.einzel,P.weitere)}\n\n`;
- const dl=(LL,dd,f)=>o.type==='gruppe'?`(${LL.length} ${LL.length===1?'Tag':'Tage'}) x ${n>1?n+' Katzen x ':''}${eur(f?gF:P.gruppe)} = ${eur(LL.length*dd)}\n`:`(${LL.length} ${LL.length===1?'Tag':'Tage'}) x ${eur(dd)}${kz?' ('+kz+')':''} = ${eur(LL.length*dd)}\n`;
- if(c.blocks){c.blocks.forEach((k,i)=>{t+=(i?'\n':'')+rngT(k.L)+dl(k.L,k.daily,k.f);if(k.sun)t+=`${k.sun} x Sonn.- u. Feiertag = ${eur(k.sur)}\n`;if(k.fer)t+=`Ferien-Pausch.${n>1?' ('+kz+')':''} = ${eur(k.fer)}\n`;t+=`---------\nZS: *${eur(k.zs)}*\n`});t+='\n';
+ const dl=(LL,dd,f,e)=>c.mix?`(${LL.length} ${LL.length===1?'Tag':'Tage'}) ${e?'Einzelzimmer':'Gruppenzimmer'} x ${eur(dd)} = ${eur(LL.length*dd)}\n`:o.type==='gruppe'?`(${LL.length} ${LL.length===1?'Tag':'Tage'}) x ${n>1?n+' Katzen x ':''}${eur(f?gF:P.gruppe)} = ${eur(LL.length*dd)}\n`:`(${LL.length} ${LL.length===1?'Tag':'Tage'}) x ${eur(dd)}${kz?' ('+kz+')':''} = ${eur(LL.length*dd)}\n`;
+ if(c.blocks){c.blocks.forEach((k,i)=>{t+=(i?'\n':'')+rngT(k.L)+dl(k.L,k.daily,k.f,k.e);if(k.sun)t+=`${k.sun} x Sonn.- u. Feiertag = ${eur(k.sur)}\n`;if(k.fer)t+=`Ferien-Pausch.${n>1?' ('+kz+')':''} = ${eur(k.fer)}\n`;t+=`---------\nZS: *${eur(k.zs)}*\n`});t+='\n';
   if(c.en)t+=`${enTxt(c)}\n`;if(c.med)t+=`Medigabe: ${c.mg} x ${eur(P.medi)} = ${eur(c.med)}\n`;if(c.hol)t+=`Hol- u. Bringservice = ${eur(c.hol)}\n`;return t}
  t+=`*${dm(o.from)} - ${dmy(o.to).slice(0,6)}${o.to.slice(2,4)}*\n`;
  t+=c.pa?`(${c.L.length} Tage) x ${n} ${n>1?'Katzen':'Katze'} Pauschalbetrag = ${eur(c.base)}\n`:o.type==='gruppe'?`(${c.L.length} Tage) x ${n>1?n+' Katzen x ':''}${eur(c.allF?gF:P.gruppe)} = ${eur(c.base)}\n`:`(${c.L.length} Tage) x ${eur(c.daily)}${kz?' ('+kz+')':''} = ${eur(c.base)}\n`;
@@ -1051,9 +1056,14 @@ function renderMedi(){$('#cMedi').checked=M.on;$('#mediBox').hidden=!M.on;['Arr'
  const g=medGaben({medi:M},days($('#fFrom').value,$('#fTo').value));$('#mSum').textContent=M.on?(n?`${g} Gaben × ${eur(P.medi)} = ${eur(g*P.medi)}`+(n>2?` (Tage dazwischen: ${n-2})`:''):'Bitte erst Anreise und Abreise eintragen.'):''}
 $('#cHol').addEventListener('change',()=>{if($('#cHol').checked)setTimeout(()=>$('#hBetrag').focus(),0);renderCalc()});$('#hBetrag').addEventListener('input',renderCalc);
 function aloneDays(o,skip){const L=days(o.from,o.to);return L.filter(d=>!BOOK.some(b=>b.id!==skip&&(b.animal||'katze')==='katze'&&d>=b.from&&d<=b.to&&(room(b.room).loc||b.loc)===o.loc)).length}
-function rule9(){const o=form(),L=days(o.from,o.to);if((o.animal||'katze')!=='katze'||o.type!=='gruppe'||o.count!==1||!L.length){$('#r9').hidden=true;return}const a=aloneDays(o);if(!a){$('#r9').hidden=true;return}
+function aloneList(o,skip){const sk=skip||(typeof editId!=='undefined'?editId:null);return days(o.from,o.to).filter(d=>!BOOK.some(b=>b.id!==sk&&b.req!==sk&&(b.animal||'katze')==='katze'&&d>=b.from&&d<=b.to&&(room(b.room).loc||b.loc)===o.loc))}
+function rule9(){const o=form(),L=days(o.from,o.to);const box=$('#r9'),bt=$('#r9b');
+ if(F.r9on&&o.type==='gruppe'&&(o.animal||'katze')==='katze'&&L.length){const a=(o.r9||[]).length;box.hidden=false;box.classList.add('on');
+  $('#r9t').textContent=a?`✓ Regel 9 berücksichtigt: An ${a} von ${L.length} Tagen ist ${o.pet||'die Katze'} allein in ${LOCN[o.loc]} – nur diese Tage werden als Einzelzimmer berechnet, die übrigen als Gruppenzimmer.`:`Regel 9: Im Zeitraum sind inzwischen an allen Tagen andere Katzen da – es wird komplett als Gruppenzimmer berechnet.`;
+  bt.innerHTML=svgI('x','bi')+'Wieder komplett als Gruppenzimmer';return}
+ box.classList.remove('on');bt.innerHTML=svgI('refresh','bi')+'Als Einzelzimmer berechnen';if((o.animal||'katze')!=='katze'||o.type!=='gruppe'||o.count!==1||!L.length){$('#r9').hidden=true;return}const a=aloneDays(o);if(!a){$('#r9').hidden=true;return}
  $('#r9').hidden=false;$('#r9t').textContent=a===L.length?`Hinweis Regel 9: Im gewählten Zeitraum ist aktuell keine andere Katze in ${LOCN[o.loc]} angemeldet. Azra wäre allein – dann wird ein Einzelzimmer berechnet.`.replace('Azra',o.pet||'Die Katze'):`Hinweis Regel 9: An ${a} von ${L.length} Tagen ist aktuell keine andere Katze in ${LOCN[o.loc]} angemeldet.`}
-$('#r9b').onclick=()=>{F.type='einzel';setSeg('#sType','einzel');renderCalc()};
+$('#r9b').onclick=()=>{if(F.r9on){F.r9on=false;renderCalc();return}const o=form(),L=days(o.from,o.to),a=aloneList(o).length;if(a&&a<L.length){F.r9on=true}else{F.type='einzel';setSeg('#sType','einzel')}renderCalc()};
 function animalUI(){const a=F.animal,cat=a==='katze',mob=a==='mobil';$('#catOnly').hidden=!cat;$('#tarBox').hidden=cat||mob;$('#mobBox').hidden=!mob;$('#lHol').hidden=mob;if(mob){$('#holBox').hidden=true;renderMob()}$('#lfBox').hidden=a!=='hund';$('#lCount').textContent='Anzahl '+ANI[a].p;$('#lmCats').textContent='Für wie viele '+ANI[a].p+'?';$('#fCount').setAttribute('aria-label','Andere Anzahl '+ANI[a].p);
  if(!cat&&!mob){const sel=$('#fTar'),cur=sel.value,L=TAR.filter(t=>t.a===a);if(sel.dataset.a!==a||sel.options.length!==L.length){sel.innerHTML=L.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} – ${+t.price?eur(+t.price)+'/Tag':'Preis fehlt'}</option>`).join('');sel.dataset.a=a;if(L.some(t=>t.id===cur))sel.value=cur}
   const t=TAR.find(x=>x.id===sel.value);$('#tarNote').textContent=t&&!+t.price?'Für diesen Tarif ist noch kein Preis hinterlegt – bitte unter Einstellungen eintragen.':'';$('#lfHint').textContent='(+'+eur(P.laeufig)+'/Tag)'}}
@@ -1068,7 +1078,7 @@ function renderCalc(){try{fCalDraw()}catch(e){}animalUI();renderMedi();setTimeou
  autoFlags();const o=form(),c=calc(o);
  if(!c.L.length){$('#lines').innerHTML='<p class="note">Bitte Anreise und Abreise eintragen.</p>';$('#total').textContent='0 €';renderPos();return}
  const W=aw(o.animal,c.n);const rows=o.animal==='mobil'?[[c.pa?`${c.L.length} Tage × ${c.per} Besuch(e) – Pauschalbetrag`:`${c.visits} Besuche × ${eur(c.pr)}`,c.base]]:c.pa?[[`${c.L.length} Tage × ${c.n} ${W} – Pauschalbetrag`,c.base]]:o.animal!=='katze'?[[`${c.L.length} Tage × ${eur(c.daily)}${c.n>1?' ('+c.n+' '+W+')':''}`,c.base]]:[[`${c.L.length} Tage × ${o.type==='gruppe'?(c.n>1?c.n+' Katzen × ':'')+eur(c.daily/c.n):eur(c.daily)}`,c.base]];
- if(c.blocks)rows.splice(0,1,...c.blocks.map(k=>[`${k.f?'In den Ferien':'Außerhalb der Ferien'}: ${k.L.length} ${k.L.length===1?'Tag':'Tage'} × ${eur(k.daily)}`,k.base]));
+ if(c.blocks)rows.splice(0,1,...c.blocks.map(k=>[`${c.mix?(k.e?'Einzelzimmer':'Gruppenzimmer')+(k.f?' (Ferien)':''):k.f?'In den Ferien':'Außerhalb der Ferien'}: ${k.L.length} ${k.L.length===1?'Tag':'Tage'} × ${eur(k.daily)}`,k.base]));
  if(c.lf)rows.push(['Läufige Hündin',c.lf]);if(c.kmc)rows.push([`Kilometerpauschale (${c.visits} × ${String(c.km).replace('.',',')} km)`,c.kmc]);
  if(c.sun)rows.push([`${c.sun} × Sonn-/Feiertag${o.animal==='mobil'?'sbesuch':''}`,c.sur]);
  if(c.fer)rows.push(['Ferienpauschale',c.fer]);if(c.en)rows.push(['Energiepauschale',c.en]);if(c.med)rows.push([`Medigabe (${c.mg} × ${eur(P.medi)})`,c.med]);if(c.hol)rows.push(['Hol- und Bringservice',c.hol]);
@@ -1243,7 +1253,7 @@ function waTextMulti(items){let t='',sum=0;const feet=[];
  return t+`---------------------\nGesamt: *${eur(sum)}*\n\n`+feet.join('\n\n━━━━━━━━━━━━━━\n\n')}
 function loadItem(o){Object.assign(F,{animal:o.animal||'katze',count:o.count||1,type:o.type||'gruppe',loc:o.loc==='undingen'||o.loc==='dottingen'?o.loc:'dottingen'});setSeg('#sAnimal',F.animal);
  MB={species:[...((o.mob&&o.mob.species)||[])],perDay:(o.mob&&o.mob.perDay)||1};$('#mSpecX').value=(o.mob&&o.mob.extra)||'';$('#mPrice').value=o.mob&&o.mob.price?String(o.mob.price).replace('.',','):'';$('#mKm').value=o.mob&&o.mob.km?String(o.mob.km).replace('.',','):'';
- animalUI();if(o.tar)$('#fTar').value=o.tar;$('#cLauf').checked=!!o.lauf;setCount(F.count);$('#fPausch').value=o.pauschal?String(o.pauschal).replace('.',','):'';setSeg('#sType',F.type);setSeg('#sLoc',F.loc);
+ animalUI();if(o.tar)$('#fTar').value=o.tar;$('#cLauf').checked=!!o.lauf;setCount(F.count);$('#fPausch').value=o.pauschal?String(o.pauschal).replace('.',','):'';setSeg('#sType',F.type);setSeg('#sLoc',F.loc);F.r9on=!!(o.r9&&o.r9.length);
  $('#fPet').value=o.pet||'';if(o.from)$('#fFrom').value=o.from;if(o.to)$('#fTo').value=o.to;
  ferienTouched=!!o.fT;energieTouched=!!o.eT;Object.assign(M,o.medi?JSON.parse(JSON.stringify(o.medi)):{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});
  $('#cHol').checked=!!(o.hol&&o.hol.on);$('#hBetrag').value=o.hol&&o.hol.betrag?String(o.hol.betrag).replace('.',','):'';$('#cFerien').checked=!!o.ferien;$('#cEnergie').checked=!!o.energie}
@@ -1274,7 +1284,7 @@ $('#mkBtn').addEventListener('click',()=>{
  toast(wasEdit?'Neu berechnet & kopiert':'Kopiert & Anfrage angelegt');
 });
 function setEditUI(){const r=editId&&REQ.find(x=>x.id===editId);$('#editBan').style.display=editId?'flex':'none';$('#editTxt').textContent=r?'Du bearbeitest die Anfrage von '+r.name+'.':'';$('#mkBtn').textContent=editId?'Änderungen speichern, neu berechnen & kopieren':'Kostenaufstellung erstellen & kopieren'}
-function clearForm(){try{showReadPh(null)}catch(e){}POS=[];lastRead={roh:'',cust:null};MB={species:[],perDay:1};['#mSpecX','#mPrice','#mKm'].forEach(q=>$(q).value='');$('#cLauf').checked=false;$('#cHol').checked=false;$('#hBetrag').value='';Object.assign(M,{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});['#fName','#fPet','#fFrom','#fTo','#paste'].forEach(s=>$(s).value='');Object.assign(F,{animal:'katze',count:1,type:'gruppe',loc:'dottingen'});setSeg('#sAnimal','katze');setCount(1);$('#fPausch').value='';setSeg('#sType','gruppe');setSeg('#sLoc','dottingen');
+function clearForm(){try{showReadPh(null)}catch(e){}POS=[];lastRead={roh:'',cust:null};MB={species:[],perDay:1};['#mSpecX','#mPrice','#mKm'].forEach(q=>$(q).value='');$('#cLauf').checked=false;$('#cHol').checked=false;$('#hBetrag').value='';Object.assign(M,{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});['#fName','#fPet','#fFrom','#fTo','#paste'].forEach(s=>$(s).value='');Object.assign(F,{animal:'katze',count:1,type:'gruppe',loc:'dottingen',r9on:false});setSeg('#sAnimal','katze');setCount(1);$('#fPausch').value='';setSeg('#sType','gruppe');setSeg('#sLoc','dottingen');
  imgBlob=null;$('#file').value='';$('#drop').classList.remove('has');$('#dropTxt').textContent='';setTextBox(false);$('#readMsg').textContent='';ferienTouched=energieTouched=false;editId=null;setEditUI();renderCalc()}
 function editReq(id){const r=REQ.find(x=>x.id===id);if(!r)return;clearForm();editId=id;
  if(r.items&&r.items.length>1){$('#fName').value=r.name||'';const it=r.items.map(x=>{const y={...x};delete y.total;return y});POS=it.slice(0,-1);loadItem(it[it.length-1]);setEditUI();renderCalc();show('anfrage');window.scrollTo(0,0);return}
