@@ -757,7 +757,7 @@ nav button:active{transform:scale(.94)}nav button{transition:transform .08s}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612201926';window.LV_VERSION=APP_V;
+ const APP_V='202612201932';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1852,8 +1852,11 @@ function kcDayB(s,A,B,lbl){const cl=['kc-md'];if(A&&B&&s>A&&s<B)cl.push('in');if
  return`<button type="button" class="${cl.join(' ')}" data-dd="${s}" aria-label="${esc(pd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${isFer(s)?', Schulferien':''}${holName(s)?', '+esc(holName(s)):''}" aria-pressed="${s===A||s===B}">${lbl?`<small class="kc-ml">${esc(lbl)}</small>`:''}<span>${pd(s).getDate()}</span></button>`}
 const KWH=()=>['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<span class="kc-mw">${w}</span>`).join('');
 /* 4 Wochen ab der Startwoche, darunter (Tablet quer: daneben) auf Wunsch weitere ganze Monate */
-function kcStrip(base,extra,AB,attr){const[A,B]=AB;const b=pd(base),y0=b.getFullYear(),m0=b.getMonth()+1;
- let h=`<div class="kc-mo"><div class="kc-mh"><button type="button" ${attr}="-1" aria-label="Monat wieder schließen"${extra?'':' disabled style="visibility:hidden"'}>‹</button><b>${MON[m0-1]} ${y0}</b><button type="button" ${attr}="1" aria-label="Nächsten Monat öffnen"${extra>=3?' disabled style="visibility:hidden"':''}>›</button></div>${kcMonth(y0,m0,A,B)}</div>`;
+function kcStrip(base,extra,AB,attr){const[A,B]=AB;const b=pd(base),y0=b.getFullYear(),m0=b.getMonth()+1,st=pd(wkStart(base));
+ const end=extra?new Date(y0,m0,0):new Date(st.getFullYear(),st.getMonth(),st.getDate()+34);let g=KWH();
+ for(let d=new Date(st);d<=end;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))g+=kcDayB(ds(d),A,B,(d>st&&d.getDate()===1)?MON[d.getMonth()].slice(0,3):'');
+ const mE=end.getMonth()+1,yE=end.getFullYear(),ttl=(mE===m0&&yE===y0)?`${MON[m0-1]} ${y0}`:`${MON[m0-1]}${yE!==y0?' '+y0:''} – ${MON[mE-1]} ${yE}`;
+ let h=`<div class="kc-mo"><div class="kc-mh"><button type="button" ${attr}="-1" aria-label="Monat wieder schließen"${extra?'':' disabled style="visibility:hidden"'}>‹</button><b>${ttl}</b><button type="button" ${attr}="1" aria-label="Nächsten Monat öffnen"${extra>=3?' disabled style="visibility:hidden"':''}>›</button></div><div class="kc-mg">${g}</div></div>`;
  for(let k=1;k<=extra;k++){const md=new Date(y0,m0-1+k,1),y=md.getFullYear(),m=md.getMonth()+1;h+=`<div class="kc-mo"><div class="kc-mh kc-mh1"><b>${MON[m-1]} ${y}</b></div>${kcMonth(y,m,A,B)}</div>`}
  return`<div class="kc-mos${extra?' two':''}">${h}</div>`}
 function openNewK(d){const st=d||TODAY;NB={A:st,B:null,m:st.slice(0,7),x:0,base:st,name:'',cat:null,n:1,pet:'',tar:'',lauf:false,hol:false,holB:'',mob:{species:[],perDay:1,price:P.mobil||'',km:''},known:''};
@@ -2224,7 +2227,7 @@ function custForB(b){return custOf(b&&b.name)}
 // ---- Anfrage: Zeitraum inline + Einlesen-Plus ----
 const FC={base:null,x:0,own:null};
 function fCalDraw(){const el=document.getElementById('fCal');if(!el)return;const A=$('#fFrom').value||'',B=$('#fTo').value||'',key=A+'|'+B;
- if(!FC.base||key!==FC.own){FC.base=A||TODAY;{const b0=pd(FC.base);FC.x=A&&B?Math.max(0,Math.min(3,(pd(B).getFullYear()-b0.getFullYear())*12+pd(B).getMonth()-b0.getMonth())):0}FC.own=key}const fmt=d=>d?pd(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}):'–';
+ if(!FC.base||key!==FC.own){FC.base=A||TODAY;{const b0=pd(FC.base),e=pd(wkStart(FC.base));e.setDate(e.getDate()+34);FC.x=A&&B&&B>ds(e)?Math.max(1,Math.min(3,(pd(B).getFullYear()-b0.getFullYear())*12+pd(B).getMonth()-b0.getMonth())):0}FC.own=key}const fmt=d=>d?pd(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}):'–';
  const L=A&&B?days(A,B):[],fd=L.filter(isFer).length;
  el.innerHTML=`<div class="kc-range"><div class="rf${!A?' act':''}"><small>Anreise</small><b>${esc(fmt(A))}</b></div><span style="color:var(--mut)" aria-hidden="true">→</span><div class="rf${A&&!B?' act':''}"><small>Abreise</small><b>${esc(fmt(B))}</b></div></div>
  ${kcStrip(FC.base,FC.x,[A,B],'data-fm')}
