@@ -710,7 +710,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612201814';window.LV_VERSION=APP_V;
+ const APP_V='202612201834';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1782,7 +1782,15 @@ function askWhy(b,to,done){const from=b.room;
   const cur=BOOK.find(x=>x.id===b.id)||b;closeSheet();await put('bookings',{...cur,room:to,moves:[...(cur.moves||[]),mv]});toast(shortN(b.name)+' → '+room(to).name+' · gespeichert')}}
 // ---- Neue Buchung aus dem Kalender ----
 let NB=null;
-function openNewK(d){const st=d||TODAY;NB={A:st,B:null,m:st.slice(0,7),name:'',cat:null,n:1,pet:'',tar:'',lauf:false,hol:false,holB:'',mob:{species:[],perDay:1,price:P.mobil||'',km:''},known:''};
+function lastWk(s){const x=pd(s),last=new Date(x.getFullYear(),x.getMonth()+1,0);const mon=new Date(last.getFullYear(),last.getMonth(),last.getDate()-((last.getDay()+6)%7));return ds(x)>=ds(mon)}
+function kcMonth(y,m,A,B,cls){const first=new Date(y,m-1,1),off=(first.getDay()+6)%7,last=new Date(y,m,0).getDate();
+ let g=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<span class="kc-mw">${w}</span>`).join('')+'<span></span>'.repeat(off);
+ for(let i=1;i<=last;i++){const s=ds(new Date(y,m-1,i));const cl=['kc-md'];if(cls)cl.push(cls);if(A&&B&&s>A&&s<B)cl.push('in');if(s===A)cl.push('st');if(s===B)cl.push('en');if(s===A&&B&&B>A)cl.push('rs');if(s===B&&A&&B>A)cl.push('re');if(isFer(s))cl.push('fer');if(isSun(s))cl.push('sun');if(s===TODAY)cl.push('td');
+  g+=`<button type="button" class="${cl.join(' ')}" data-dd="${s}" aria-label="${esc(pd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${isFer(s)?', Schulferien':''}${holName(s)?', '+esc(holName(s)):''}" aria-pressed="${s===A||s===B}"><span>${i}</span></button>`}
+ return`<div class="kc-mg">${g}</div>`}
+function kcMonths(y,m,two,attr,AB){const L=[[y,m]];if(two){const d=new Date(y,m,1);L.push([d.getFullYear(),d.getMonth()+1])}
+ return L.map(([yy,mm],i)=>`<div class="kc-mo"><div class="kc-mh"><button type="button" ${attr}="-1" aria-label="Monat zurück"${i>0?' style="visibility:hidden"':''}>‹</button><b>${MON[mm-1]} ${yy}</b><button type="button" ${attr}="1" aria-label="Monat vor"${i<L.length-1?' style="visibility:hidden"':''}>›</button></div>${kcMonth(yy,mm,AB[0],AB[1])}</div>`).join('')}
+function openNewK(d){const st=d||TODAY;NB={A:st,B:null,m:st.slice(0,7),two:false,name:'',cat:null,n:1,pet:'',tar:'',lauf:false,hol:false,holB:'',mob:{species:[],perDay:1,price:P.mobil||'',km:''},known:''};
  openSheetK(sheetHead('Buchung eintragen')+`<div id="nbCal"></div>
  <label for="nbName">Kunde</label><input id="nbName" placeholder="Name eintippen …" autocomplete="off"><div class="kc-sug" id="nbSug" hidden></div><div class="kc-known" id="nbKnown" hidden></div>
  <span class="kc-lbl">Farbe</span><div class="kc-chips" id="nbChips"></div>
@@ -1801,14 +1809,11 @@ function takeCust(c){if(!c)return;const lb=lastBook(c.name)||{};const o={...c,..
 function nbObj(){const c=NB.cat;const animal={hun:'hund',kle:'kleintier',mob:'mobil'}[c]||'katze';const L=days(NB.A,NB.B||'');const num=v=>parseFloat(String(v||'').replace(',','.'))||0;
  const o={name:NB.name.trim(),pet:NB.pet.trim(),from:NB.A,to:NB.B,count:NB.n,animal,type:c==='ein'||c==='uein'?'einzel':'gruppe',loc:animal==='katze'?(c==='mue'||c==='ein'?'dottingen':'undingen'):animal==='mobil'?'mobil':'undingen',tar:animal==='hund'||animal==='kleintier'?(NB.tar||(TAR.find(t=>t.a===animal)||{}).id||''):'',lauf:animal==='hund'&&NB.lauf,hol:{on:animal!=='mobil'&&NB.hol,betrag:num(NB.holB)},ferien:animal==='katze'&&inFerien(L),energie:animal==='katze'&&inEnergie(L),medi:null,pauschal:0,mob:animal==='mobil'?{species:[...NB.mob.species],extra:'',perDay:NB.mob.perDay,price:num(NB.mob.price),km:num(NB.mob.km)}:null};
  return o}
-function nbDraw(){const A=NB.A,B=NB.B;const[y,m]=NB.m.split('-').map(Number);const first=new Date(y,m-1,1),off=(first.getDay()+6)%7,last=new Date(y,m,0).getDate();
- let g=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<span class="kc-mw">${w}</span>`).join('')+'<span></span>'.repeat(off);
- for(let i=1;i<=last;i++){const s=ds(new Date(y,m-1,i));const cl=['kc-md'];if(A&&B&&s>A&&s<B)cl.push('in');if(s===A)cl.push('st');if(s===B)cl.push('en');if(s===A&&B&&B>A)cl.push('rs');if(s===B&&A&&B>A)cl.push('re');if(isFer(s))cl.push('fer');if(isSun(s))cl.push('sun');if(s===TODAY)cl.push('td');
-  g+=`<button type="button" class="${cl.join(' ')}" data-dd="${s}" aria-label="${esc(pd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${isFer(s)?', Schulferien':''}${holName(s)?', '+esc(holName(s)):''}" aria-pressed="${s===A||s===B}"><span>${i}</span></button>`}
+function nbDraw(){const A=NB.A,B=NB.B;const[y,m]=NB.m.split('-').map(Number);
  const fmt=s=>s?pd(s).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}):'–';
  const L=days(A,B||''),fd=L.filter(isFer).length;
  $('#nbCal').innerHTML=`<div class="kc-range"><div class="rf${!B?'':''}"><small>Anreise</small><b>${esc(fmt(A))}</b></div><span style="color:var(--mut)">→</span><div class="rf${A&&!B?' act':''}"><small>Abreise</small><b>${esc(fmt(B))}</b></div></div>
- <div class="kc-mh"><button type="button" data-mm="-1" aria-label="Monat zurück">‹</button><b>${MON[m-1]} ${y}</b><button type="button" data-mm="1" aria-label="Monat vor">›</button></div><div class="kc-mg">${g}</div>
+ <div class="kc-mos${NB.two?' two':''}">${kcMonths(y,m,NB.two,'data-mm',[A,B])}</div>
  <div class="kc-mi"><span><i></i>Schulferien</span><span style="color:#ff9b96">rot = Sonn- und Feiertag</span></div><div class="kc-dur">${L.length?`${L.length} ${L.length===1?'Tag':'Tage'}${fd?` · davon ${fd} in den Ferien`:''}`:'Abreisetag antippen'}</div>`;
  $('#nbCal').querySelectorAll('[data-dd]').forEach(x=>x.onclick=()=>{const s=x.dataset.dd;if(!NB.A||NB.B||s<NB.A){NB.A=s;NB.B=null}else NB.B=s;nbDraw()});
  $('#nbCal').querySelectorAll('[data-mm]').forEach(x=>x.onclick=()=>{const d=new Date(y,m-1+(+x.dataset.mm),1);NB.m=ds(d).slice(0,7);nbDraw()});
@@ -2153,7 +2158,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tkc]');if(
 function custForB(b){return custOf(b&&b.name)}
 
 // ---- Navigation ----
-function show(v){document.body.classList.toggle('noFab',v==='anfrage'||v==='preise');if(v==='kalender'){renderK();requestAnimationFrame(kSticky)}document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='belegung')requestAnimationFrame(()=>{fpPlace();$('#occHW').scrollLeft=$('#occW').scrollLeft;renderOccSum()})}
+function show(v){document.body.classList.toggle('noFab',!(v==='kalender'||v==='aufgaben'));if(v==='kalender'){renderK();requestAnimationFrame(kSticky)}document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='belegung')requestAnimationFrame(()=>{fpPlace();$('#occHW').scrollLeft=$('#occW').scrollLeft;renderOccSum()})}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 function renderAll(){for(const k in _gc)delete _gc[k];renderTasks();renderCal();renderK();renderOcc();renderFP();renderCalc();renderStat()}
 function renderStat(){const sel=$('#stYear'),box=$('#statBox');if(!sel||!box)return;const now=new Date().getFullYear();
