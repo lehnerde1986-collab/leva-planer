@@ -647,6 +647,8 @@ html,body{overflow-x:clip}
 .wh-ph{width:36px;height:36px;border-radius:50%;flex:none;overflow:hidden}.wh-ph img{width:100%;height:100%;object-fit:cover;display:block}
 .wh-none{color:var(--mut);text-align:center;margin:0;padding:6px 10px;font-size:14px}
 @media(prefers-reduced-motion:reduce){.wh{animation:none}}
+
+body.kbd nav,body.kbd .fab{display:none!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -874,7 +876,7 @@ html,body{overflow-x:clip}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612210016';window.LV_VERSION=APP_V;
+ const APP_V='202612210018';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2476,6 +2478,13 @@ lsLoad();renderTarEd();renderTx();renderKun();setTimeout(()=>{if(!db)cleanup()},
  db.doc('settings/prices').onSnapshot(s=>{if(s.exists){P={...P,...s.data()};renderPrices();renderCC();renderCalc();renderK()}},fail);
 })();
 }
+</script>
+
+<script>
+(()=>{let base=window.innerHeight;const vv=window.visualViewport;const typ=()=>{const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/^(checkbox|radio|button|file|range|color|submit)$/i.test(a.type)))};
+ const chk=()=>{const h=vv?vv.height:window.innerHeight;if(!typ()&&h>base)base=h;const kb=typ()&&(h<base*0.8);document.body.classList.toggle('kbd',kb)};
+ if(vv)vv.addEventListener('resize',chk);addEventListener('resize',chk);document.addEventListener('focusin',()=>setTimeout(chk,250));document.addEventListener('focusout',()=>setTimeout(chk,250));
+ addEventListener('orientationchange',()=>setTimeout(()=>{base=window.innerHeight;chk()},400))})();
 </script>
 </body>
 </html>
