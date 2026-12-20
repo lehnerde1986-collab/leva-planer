@@ -520,14 +520,19 @@ body.noFab .fab{display:none}
 #kcal .kc-heads{box-shadow:none}
 #kcal .kc-dh{padding-bottom:6px}
 #r9.on{background:color-mix(in srgb,var(--pine) 22%,var(--card));color:var(--ink);border-color:var(--pine)}
-/* Knöpfe mit Tiefe + Drück-Feedback */
-:where(.btn,.seg button,.kc-chip,.navbtn,.kc-tday,.kc-mh button,.pv-plus,.tkp,.kdn button,.kc-vb,.rdTwo button,.posDrop){box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 3px 0 rgba(0,0,0,.38),0 7px 12px -8px rgba(0,0,0,.65);transition:transform .08s ease,box-shadow .08s ease,filter .08s ease;-webkit-tap-highlight-color:transparent}
-:where(.btn:not(.sec),.seg button[aria-pressed=true],.kc-chip[aria-pressed=true],.kdn button[aria-pressed=true]){background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.07))}
-:where(.btn,.seg button,.kc-chip,.navbtn,.kc-tday,.kc-mh button,.pv-plus,.tkp,.kdn button,.kc-vb,.rdTwo button,.posDrop):active:not(:disabled){transform:translateY(2px) scale(.985);box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 1px 0 rgba(0,0,0,.38);filter:brightness(.94)}
-.fab{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 0 #6f8f63,0 10px 18px -6px rgba(0,0,0,.6);transition:transform .08s,box-shadow .08s}
-.fab:active{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.25),0 1px 0 #6f8f63}
+/* Knöpfe glänzend und plastisch (wie Liefer-App) */
+:where(.btn,.seg button,.kc-chip,.navbtn,.kc-tday,.kc-mh button,.pv-plus,.tkp,.kdn button,.kc-vb,.rdTwo button,.posDrop){box-shadow:inset 0 14px 12px -11px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.28),0 2px 0 rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s,filter .08s;-webkit-tap-highlight-color:transparent}
+:where(.btn:not(.sec):not(.ghost),.seg button[aria-pressed=true],.kc-chip[aria-pressed=true],.kdn button[aria-pressed=true],.pv-plus[aria-expanded=true]){box-shadow:inset 0 16px 14px -12px rgba(255,255,255,.62),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(0,0,0,.18),0 2px 0 rgba(0,0,0,.4),0 4px 10px rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(255,255,255,.35)}
+:where(.btn,.seg button,.kc-chip,.navbtn,.kc-tday,.kc-mh button,.pv-plus,.tkp,.kdn button,.kc-vb,.rdTwo button,.posDrop):active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.35)!important;filter:brightness(.95)}
+.fab{box-shadow:inset 0 18px 16px -12px rgba(255,255,255,.62),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -4px 0 rgba(0,0,0,.18),0 3px 0 rgba(0,0,0,.35),0 8px 18px -4px rgba(0,0,0,.55);transition:transform .08s,box-shadow .08s}
+.fab:active{transform:translateY(3px);box-shadow:inset 0 2px 6px rgba(0,0,0,.3)}
 nav button:active{transform:scale(.94)}nav button{transition:transform .08s}
-@media(prefers-reduced-motion:reduce){:where(.btn,.seg button,.kc-chip,.navbtn,.fab){transition:none}}
+.btn[aria-disabled=true]{filter:grayscale(.85) brightness(.75);opacity:.6;box-shadow:none!important;text-shadow:none!important}
+.btn[aria-disabled=true]:active{transform:none!important;filter:grayscale(.85) brightness(.75)!important}
+:where(.btn:not(.sec):not(.ghost),.seg button[aria-pressed=true],.kc-chip[aria-pressed=true]){background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.08))}
+#lines>div{display:flex;gap:10px;align-items:flex-start}#lines>div>span:first-child{min-width:0;flex:1}#lines>div>span:last-child{flex:none;white-space:nowrap}
+.nmHint{color:#ff8a80;font-weight:700;font-size:13.5px;margin:6px 2px 0}
+@media(prefers-reduced-motion:reduce){:where(.btn,.seg button,.kc-chip,.navbtn,.kc-tday,.kc-mh button,.pv-plus,.tkp,.kdn button,.kc-vb,.rdTwo button,.posDrop),.fab{transition:none}}
 @keyframes tkFadeIn{from{background:rgba(0,0,0,0)}to{background:rgba(0,0,0,.6)}}
 @keyframes tkFadeOut{from{background:rgba(0,0,0,.6)}to{background:rgba(0,0,0,0)}}
 @keyframes tkPopIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
@@ -773,7 +778,7 @@ nav button:active{transform:scale(.94)}nav button{transition:transform .08s}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612201948';window.LV_VERSION=APP_V;
+ const APP_V='202612201951';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1112,7 +1117,7 @@ $('#mPer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function renderMob(){$('#mSpec').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',MB.species.includes(b.dataset.x)));setSeg('#mPer',MB.perDay);
  if(!$('#mPrice').value&&+P.mobil&&document.activeElement!==$('#mPrice'))$('#mPrice').value=String(P.mobil).replace('.',',');
  const n=days($('#fFrom').value,$('#fTo').value).length;$('#mobSum').textContent=n?`${n} Tage × ${MB.perDay} = ${n*MB.perDay} Besuche`+(parseFloat(($('#mKm').value||'').replace(',','.'))?` · Kilometerpauschale ${eur(P.km)}/km`:''):''}
-function renderCalc(){try{fCalDraw()}catch(e){}animalUI();renderMedi();setTimeout(rule9);$('#holBox').hidden=!$('#cHol').checked;
+function renderCalc(){try{fCalDraw()}catch(e){}try{mkGate()}catch(e){}animalUI();renderMedi();setTimeout(rule9);$('#holBox').hidden=!$('#cHol').checked;
  autoFlags();const o=form(),c=calc(o);
  if(!c.L.length){$('#lines').innerHTML='<p class="note">Bitte Anreise und Abreise eintragen.</p>';$('#total').textContent='0 €';renderPos();return}
  const W=aw(o.animal,c.n);const rows=o.animal==='mobil'?[[c.pa?`${c.L.length} Tage × ${c.per} Besuch(e) – Pauschalbetrag`:`${c.visits} Besuche × ${eur(c.pr)}`,c.base]]:c.pa?[[`${c.L.length} Tage × ${c.n} ${W} – Pauschalbetrag`,c.base]]:o.animal!=='katze'?[[`${c.L.length} Tage × ${eur(c.daily)}${c.n>1?' ('+c.n+' '+W+')':''}`,c.base]]:[[`${c.L.length} Tage × ${o.type==='gruppe'?(c.n>1?c.n+' Katzen × ':'')+eur(c.daily/c.n):eur(c.daily)}`,c.base]];
@@ -1308,6 +1313,10 @@ $('#posList').addEventListener('click',e=>{const b=e.target.closest('button');if
  if(b.dataset.pe!==undefined){const i=+b.dataset.pe;const cur=curItem();const o=POS[i];POS[i]=cur;loadItem(o);POS.push(POS.splice(i,1)[0]);renderCalc();toast('Tier wird bearbeitet');$('#posEd').scrollIntoView({behavior:'smooth',block:'center'})}});
 $('#posDrop').addEventListener('click',()=>{if(!POS.length)return;loadItem(POS.pop());renderCalc();toast('Tier verworfen')});
 
+const nameOk=()=>(($('#fName').value||'').match(/[A-Za-zÄÖÜäöüßÀ-ÿ]/g)||[]).length>=3;
+function mkGate(){const b=$('#mkBtn');if(!b)return;const ok=nameOk();b.setAttribute('aria-disabled',String(!ok));if(ok){const h=$('#nmHint');if(h)h.remove()}}
+$('#fName').addEventListener('input',mkGate);
+$('#mkBtn').addEventListener('click',e=>{if(!nameOk()){e.stopImmediatePropagation();let h=$('#nmHint');if(!h){h=document.createElement('p');h.id='nmHint';h.className='nmHint';h.setAttribute('role','alert');($('#fName').closest('.pv-in')||$('#fName')).after(h)}h.textContent=($('#fName').value||'').trim()?'Bitte einen richtigen Namen eintragen (mindestens 3 Buchstaben).':'Bitte Namen eintragen.';toast(h.textContent)}},true);
 $('#mkBtn').addEventListener('click',()=>{
  const o=form(),c=calc(o);
  if(!c.L.length){toast('Bitte Anreise und Abreise eintragen');return}
