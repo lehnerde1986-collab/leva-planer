@@ -631,6 +631,22 @@ html,body{overflow-x:clip}
 .kc-t .bt.tight{gap:2px;padding:0 3px}.kc-t .bt.tight .tp,.kc-t .bt.tight .eu{font-size:9px;padding:0 3px;line-height:14px}
 .kc-t .bt.wrap{flex-wrap:wrap;height:auto;min-height:27px;padding-top:3px;padding-bottom:3px;row-gap:2px}.kc-t .bt.wrap .eu{margin-left:0}
 .kc-t.rdt .rds i+i{margin-left:-8px}.kc-t.rdt .rds i{width:10px;height:10px}.kc-t.rdt .hd{gap:2px;padding:0 2px 0 3px}.kc-t.rdt .okb{width:13px;height:13px;font-size:9px}.kc-t.rdt .env{font-size:8.5px;padding:0 2px}.kc-t .bt .rds{margin-left:auto}
+
+.wh-f{position:relative;flex:1;min-width:0;display:flex}.wh-f input{flex:1;min-width:0;padding-right:52px}
+.wh-cv{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:9px;cursor:pointer;background:#3d3d3d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d0d0cb' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/18px no-repeat;transition:transform .2s}
+.wh-cv.on{transform:translateY(-50%) rotate(180deg)}
+.wh{position:relative;margin-top:8px;background:#232322;border:1px solid #444;border-radius:16px;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.5);animation:whIn .2s ease}
+@keyframes whIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.wh-sc{height:236px;overflow-y:auto;scroll-snap-type:y mandatory;padding:94px 10px;box-sizing:border-box;scrollbar-width:none;position:relative;z-index:1}
+.wh-sc::-webkit-scrollbar{display:none}
+.wh-band{position:absolute;left:8px;right:8px;top:50%;height:52px;transform:translateY(-50%);border:1.5px solid #b5d9a5;background:rgba(181,217,165,.12);border-radius:12px;pointer-events:none;z-index:0}
+.wh-i{scroll-snap-align:center;display:flex;align-items:center;gap:10px;width:100%;height:48px;margin:0;padding:0 10px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:opacity .1s}
+.wh-t{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
+.wh-t b{font-size:16px;font-weight:700;flex:none}.wh-t small{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wh-i.c .wh-t b{font-size:19px;font-weight:800}.wh-i.c .wh-t small{color:#cfcfc9}
+.wh-ph{width:36px;height:36px;border-radius:50%;flex:none;overflow:hidden}.wh-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.wh-none{color:var(--mut);text-align:center;margin:0;padding:6px 10px;font-size:14px}
+@media(prefers-reduced-motion:reduce){.wh{animation:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -651,7 +667,7 @@ html,body{overflow-x:clip}
   <div class="nfwrap">
     <div class="card">
       <div class="pv-step" style="margin-top:0"><i>1</i>Kunde</div>
-      <div class="pv-in"><input id="fName" aria-label="Kunde" placeholder="Name eintippen …"><button type="button" class="pv-plus" id="rdPlus" aria-expanded="false" aria-controls="rdPop" aria-label="Anfrage aus WhatsApp einlesen und automatisch ausfüllen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 4.9L17.8 9.8l-4.9 1.9L11 16.6l-1.9-4.9L4.2 9.8l4.9-1.9z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button></div>
+      <div class="pv-in"><span class="wh-f"><input id="fName" aria-label="Kunde" placeholder="Name eintippen …"><button type="button" class="wh-cv" id="whBtn" aria-expanded="false" aria-label="Kundenliste aufklappen"></button></span><button type="button" class="pv-plus" id="rdPlus" aria-expanded="false" aria-controls="rdPop" aria-label="Anfrage aus WhatsApp einlesen und automatisch ausfüllen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 4.9L17.8 9.8l-4.9 1.9L11 16.6l-1.9-4.9L4.2 9.8l4.9-1.9z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button></div>
       <div class="pv-pop" id="rdPop" hidden><button type="button" id="bShot"><span class="pvi" data-i="photo"></span><span>Screenshot einlesen<small>WhatsApp-Bild – füllt alles automatisch aus</small></span></button><button type="button" id="bText" aria-expanded="false" aria-controls="textBox"><span class="pvi" data-i="clip"></span><span>Text einfügen<small>kopierte Nachricht einfügen und auslesen</small></span></button></div>
       <label class="drop" id="drop"><input type="file" id="file" accept="image/*"><span id="dropTxt"></span></label>
       <div id="textBox" hidden>
@@ -858,7 +874,7 @@ html,body{overflow-x:clip}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612210010';window.LV_VERSION=APP_V;
+ const APP_V='202612210016';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2145,12 +2161,21 @@ async function petVision(photos,ani){const imgs=photos.slice(0,3);const prompt=`
 function custSuggest(q){q=normN(q);if(!q)return[];const sc=c=>{const n=normN(c.name),ws=n.split(' '),pets=normN(petsOf(c).map(t=>t.name).join(' ')+' '+(c.pets||''));if(n.startsWith(q)||normN(splitN(c.name).last).startsWith(q))return 0;if(ws.some(w=>w.startsWith(q)))return 1;if(pets.split(' ').some(w=>w.startsWith(q)))return 2;if(n.includes(q)||(c.aliases||[]).some(a=>a.includes(q)))return 3;return 9};
  return KUN.map(c=>({c,s:sc(c)})).filter(x=>x.s<9).sort((a,b)=>a.s-b.s||cmpN(a.c.name,b.c.name)).slice(0,8).map(x=>x.c)}
 function sugHTML(L){return L.map(c=>{const T=petsOf(c),ph=phOf(c)[0];return`<button type="button" data-cid="${esc(c.id)}"><span class="kav sm">${ph?`<img src="${ph}" alt="">`:svgI('photo','bi')}</span><span><b>${esc(dispN(c.name))}</b><small>${esc([T.map(t=>t.name).filter(Boolean).join(', ')||c.pets||'',(c.count||1)+' '+aw(c.animal||'katze',c.count||1),c.loc&&LOCN[c.loc]?LOCN[c.loc]:''].filter(Boolean).join(' · '))}</small></span></button>`}).join('')}
-(()=>{const inp=$('#fName');if(!inp)return;let box=document.createElement('div');box.className='kc-sug fsug';box.hidden=true;(inp.closest('.pv-in')||inp).after(box);
- const hide=()=>{box.hidden=true};inp.setAttribute('autocomplete','off');
- inp.addEventListener('input',()=>{const L=custSuggest(inp.value);box.hidden=!L.length;box.innerHTML=sugHTML(L)});
- inp.addEventListener('blur',()=>setTimeout(hide,200));
- box.addEventListener('mousedown',e=>e.preventDefault());
- box.addEventListener('click',e=>{const b=e.target.closest('[data-cid]');if(!b)return;const c=KUN.find(x=>x.id===b.dataset.cid);if(!c)return;inp.value=c.name;hide();inp.blur();lastRead={...(lastRead||{}),roh:c.name,cust:c.id};try{applyCust(c,{})}catch(x){}try{showReadPh(c)}catch(x){}renderCalc();toast('Bestandskunde übernommen: '+c.name)})})();
+const ANW={katze:['Katze','Katzen'],hund:['Hund','Hunde'],kleintier:['Kleintier','Kleintiere'],mobil:['Tier','Tiere']};
+function whList(q){q=normN(q||'');const all=[...KUN].sort((a,b)=>cmpN(a.name,b.name));if(!q)return all;const L=all.filter(c=>normN(splitN(c.name).last).startsWith(q));return L.length?L:custSuggest(q)}
+function whItem(c){const ani=c.animal||'katze',n=+c.count||1,T=petsOf(c),ph=phOf(c)[0];const pets=T.map(t=>t.name).filter(Boolean).join(', ')||c.pets||'';
+ return`<button type="button" class="wh-i" data-cid="${esc(c.id)}"><span class="wh-t"><b>${esc(splitN(c.name).last||shortN(c.name))}</b><small>${esc((n>1?n+' ':'')+(ANW[ani]||ANW.katze)[n>1?1:0])}${pets?' · '+esc(pets):''}</small></span><span class="wh-ph">${ph?`<img src="${ph}" alt="">`:''}</span></button>`}
+(()=>{const inp=$('#fName'),btn=$('#whBtn');if(!inp)return;const box=document.createElement('div');box.className='wh';box.hidden=true;box.innerHTML='<div class="wh-sc" role="listbox" aria-label="Kunden"></div><div class="wh-band" aria-hidden="true"></div>';(inp.closest('.pv-in')||inp).after(box);const sc=box.querySelector('.wh-sc');
+ inp.setAttribute('autocomplete','off');let raf=0;
+ const mark=()=>{raf=0;const r=sc.getBoundingClientRect(),mid=r.top+r.height/2;let best=null,bd=1e9;sc.querySelectorAll('.wh-i').forEach(el=>{const q=el.getBoundingClientRect(),d=Math.abs(q.top+q.height/2-mid);el.classList.remove('c','n1','n2');if(d<bd){bd=d;best=el}el.style.opacity=Math.max(.25,1-d/150)});if(best)best.classList.add('c')};
+ sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(mark)},{passive:true});
+ const fill=()=>{const L=whList(inp.value);sc.innerHTML=L.length?L.map(whItem).join(''):'<p class="wh-none">Kein Kunde gefunden – wird als neuer Kunde angelegt.</p>';sc.scrollTop=0;requestAnimationFrame(mark)};
+ const open=o=>{box.hidden=!o;btn.setAttribute('aria-expanded',String(o));btn.classList.toggle('on',o);if(o)fill()};
+ btn.addEventListener('mousedown',e=>e.preventDefault());
+ btn.onclick=()=>{open(box.hidden);if(!box.hidden)inp.blur()};
+ inp.addEventListener('input',()=>{if(inp.value.trim()){if(box.hidden)open(true);else fill()}else if(!box.hidden)fill()});
+ document.addEventListener('click',e=>{if(!box.hidden&&!e.target.closest('.wh')&&!e.target.closest('.wh-f'))open(false)});
+ sc.addEventListener('click',e=>{const b=e.target.closest('[data-cid]');if(!b)return;const c=KUN.find(x=>x.id===b.dataset.cid);if(!c)return;inp.value=c.name;open(false);inp.blur();lastRead={...(lastRead||{}),roh:c.name,cust:c.id};try{applyCust(c,{})}catch(x){}try{showReadPh(c)}catch(x){}renderCalc();toast('Bestandskunde übernommen: '+c.name)})})();
 // ---- Grundriss Münsingen ----
 const FPW=1000,FPH=671;
 const FPR={'d-blau':{x:0,y:0,w:195,h:314},'d-rot':{x:195,y:0,w:184,h:314},'d-moos':{x:0,y:314,w:195,h:357},'d-gelb':{x:195,y:314,w:184,h:357},'d-braun':{x:379,y:0,w:621,h:219},flur:{x:379,y:219,w:245,h:211,flur:true},'d-eingang':{x:379,y:430,w:621,h:241}};
