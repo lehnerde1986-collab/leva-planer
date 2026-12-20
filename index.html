@@ -535,6 +535,10 @@ nav button:active{transform:scale(.94)}nav button{transition:transform .08s}
 .tkov{animation:tkFadeIn .24s ease both}.tkov .tkc{animation:tkPopIn .32s cubic-bezier(.2,.85,.25,1) both}
 .tkov.out{animation:tkFadeOut .2s ease both;pointer-events:none}.tkov.out .tkc{animation:tkPopOut .2s cubic-bezier(.4,0,.6,1) both}
 @media(prefers-reduced-motion:reduce){.tkov,.tkov .tkc,.tkov.out,.tkov.out .tkc{animation:none}}
+.kc-mixc{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}.kc-mixc span{border-radius:999px;padding:4px 11px;font-weight:700;font-size:13px}
+.kc-mixc .g{background:rgba(181,217,165,.18);border:1px solid rgba(181,217,165,.5)}.kc-mixc .e{background:rgba(233,160,60,.18);border:1px solid #e9a03c}
+.kc-mi i.lg{background:rgba(181,217,165,.35);height:10px;border-radius:3px}.kc-mi i.le{background:repeating-linear-gradient(135deg,#e9a03c 0 3px,transparent 3px 6px);height:10px;border-radius:3px;border:1px solid #e9a03c}
+.kc-md.ez:not(.st):not(.en){background:repeating-linear-gradient(135deg,rgba(233,160,60,.55) 0 5px,rgba(181,217,165,.18) 5px 10px)!important}.kc-md.ez.st span,.kc-md.ez.en span{box-shadow:0 0 0 3px #e9a03c}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -757,7 +761,7 @@ nav button:active{transform:scale(.94)}nav button{transition:transform .08s}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612201939';window.LV_VERSION=APP_V;
+ const APP_V='202612201942';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2236,9 +2240,11 @@ const FC={base:null,x:0,own:null};
 function fCalDraw(){const el=document.getElementById('fCal');if(!el)return;const A=$('#fFrom').value||'',B=$('#fTo').value||'',key=A+'|'+B;
  if(!FC.base||key!==FC.own){FC.base=A||TODAY;{const b0=pd(FC.base),e=pd(wkStart(FC.base));e.setDate(e.getDate()+34);FC.x=A&&B&&B>ds(e)?Math.max(1,Math.min(3,(pd(B).getFullYear()-b0.getFullYear())*12+pd(B).getMonth()-b0.getMonth())):0}FC.own=key}const fmt=d=>d?pd(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}):'–';
  const L=A&&B?days(A,B):[],fd=L.filter(isFer).length;
+ let EZ=[];try{if(F.r9on&&F.type==='gruppe'&&F.animal==='katze'&&L.length)EZ=aloneList({from:A,to:B,loc:F.loc})}catch(e){}if(!(EZ.length&&EZ.length<L.length))EZ=[];
  el.innerHTML=`<div class="kc-range"><div class="rf${!A?' act':''}"><small>Anreise</small><b>${esc(fmt(A))}</b></div><span style="color:var(--mut)" aria-hidden="true">→</span><div class="rf${A&&!B?' act':''}"><small>Abreise</small><b>${esc(fmt(B))}</b></div></div>
- ${kcStrip(FC.base,FC.x,[A,B],'data-fm')}
- <div class="kc-mi"><span><i></i>Schulferien</span><span style="color:#ff9b96">rot = Sonn- und Feiertag</span></div><div class="kc-dur" aria-live="polite">${L.length?`${L.length} ${L.length===1?'Tag':'Tage'}${fd?` · davon ${fd} in den Ferien`:''}`:A?'Abreisetag antippen':'Anreisetag antippen'}</div>`}
+ ${EZ.length?`<div class="kc-mixc"><span class="g">Gruppenzimmer ${L.length-EZ.length} ${L.length-EZ.length===1?'Tag':'Tage'}</span><span class="e">Einzelzimmer ${EZ.length} ${EZ.length===1?'Tag':'Tage'}</span></div>`:''}${kcStrip(FC.base,FC.x,[A,B],'data-fm')}
+ <div class="kc-mi">${EZ.length?'<span><i class="lg"></i>Gruppenzimmer</span><span><i class="le"></i>Einzelzimmer (allein)</span>':''}<span><i></i>Schulferien</span><span style="color:#ff9b96">rot = Sonn- und Feiertag</span></div><div class="kc-dur" aria-live="polite">${L.length?`${L.length} ${L.length===1?'Tag':'Tage'}${fd?` · davon ${fd} in den Ferien`:''}`:A?'Abreisetag antippen':'Anreisetag antippen'}</div>`;
+ if(EZ.length)EZ.forEach(d=>el.querySelectorAll(`[data-dd="${d}"]`).forEach(x=>{x.classList.add('ez');x.setAttribute('aria-label',x.getAttribute('aria-label')+', Einzelzimmer')}))}
 document.addEventListener('click',e=>{const c=e.target.closest('#fCal');if(!c)return;const mv=e.target.closest('[data-fm]');
  if(mv){const d=+mv.dataset.fm;kcNavAnim(c,d,()=>{FC.x=Math.max(0,Math.min(3,FC.x+d));fCalDraw()});return}
  const t=e.target.closest('[data-dd]');if(!t)return;const d=t.dataset.dd;let A=$('#fFrom').value||'',B=$('#fTo').value||'';
