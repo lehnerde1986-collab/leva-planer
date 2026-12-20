@@ -539,6 +539,18 @@ nav button:active{transform:scale(.94)}nav button{transition:transform .08s}
 .kc-mixc .g{background:rgba(181,217,165,.18);border:1px solid rgba(181,217,165,.5)}.kc-mixc .e{background:rgba(233,160,60,.18);border:1px solid #e9a03c}
 .kc-mi i.lg{background:rgba(181,217,165,.35);height:10px;border-radius:3px}.kc-mi i.le{background:repeating-linear-gradient(135deg,#e9a03c 0 3px,transparent 3px 6px);height:10px;border-radius:3px;border:1px solid #e9a03c}
 .kc-md.ez:not(.st):not(.en){background:repeating-linear-gradient(135deg,rgba(233,160,60,.55) 0 5px,rgba(181,217,165,.18) 5px 10px)!important}.kc-md.ez.st span,.kc-md.ez.en span{box-shadow:0 0 0 3px #e9a03c}
+/* Zeitraum als Kacheln (Variante c) */
+.kc-mg .kc-md{height:44px}
+.kc-mg .kc-md.in,.kc-mg .kc-md.rs,.kc-mg .kc-md.re,.kc-mg .kc-md.ez:not(.st):not(.en){background:none!important}
+.kc-mg .kc-md.inr::before{content:'';position:absolute;inset:3px 2px;border-radius:10px;background:rgba(181,217,165,.26);z-index:0}
+.kc-mg .kc-md.inr.ez::before{background:repeating-linear-gradient(135deg,rgba(233,160,60,.75) 0 5px,rgba(233,160,60,.25) 5px 10px)}
+.kc-mg .kc-md.st::before{background:var(--pine);border-radius:10px 22px 22px 10px}
+.kc-mg .kc-md.en::before{background:var(--pine);border-radius:22px 10px 10px 22px}
+.kc-mg .kc-md.st.en::before{border-radius:22px}
+.kc-mg .kc-md.ez.st::before,.kc-mg .kc-md.ez.en::before{background:var(--pine);box-shadow:inset 0 0 0 3px #e9a03c}
+.kc-mg .kc-md.st span,.kc-mg .kc-md.en span{background:none!important;box-shadow:none!important;color:#1f2a1c!important;font-weight:900;flex-direction:column;line-height:1;width:auto;height:auto;opacity:1;text-decoration:none}
+.kc-mg .kc-md.st span::after,.kc-mg .kc-md.en span::after{font-size:9px;font-weight:800;margin-top:2px}
+.kc-mg .kc-md.st span::after{content:'An ▸'}.kc-mg .kc-md.en span::after{content:'◂ Ab'}.kc-mg .kc-md.st.en span::after{content:'An · Ab'}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -761,7 +773,7 @@ nav button:active{transform:scale(.94)}nav button{transition:transform .08s}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612201942';window.LV_VERSION=APP_V;
+ const APP_V='202612201947';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1859,7 +1871,7 @@ function kcNavAnim(box,dir,apply){const red=matchMedia('(prefers-reduced-motion:
  const h=el.offsetHeight;el.style.overflow='hidden';const a=el.animate([{height:'0px',opacity:0,transform:'translateY(-10px)'},{height:h+'px',opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
  a.onfinish=()=>{el.style.overflow=''};setTimeout(()=>{try{el.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},120)}
 function wkStart(d){const x=pd(d);return ds(new Date(x.getFullYear(),x.getMonth(),x.getDate()-((x.getDay()+6)%7)))}
-function kcDayB(s,A,B,lbl){const cl=['kc-md'];if(A&&B&&s>A&&s<B)cl.push('in');if(s===A)cl.push('st');if(s===B)cl.push('en');if(s===A&&B&&B>A)cl.push('rs');if(s===B&&A&&B>A)cl.push('re');if(isFer(s))cl.push('fer');if(isSun(s))cl.push('sun');if(s===TODAY)cl.push('td');if(s<TODAY)cl.push('past');
+function kcDayB(s,A,B,lbl){const cl=['kc-md'];if(A&&B&&s>A&&s<B)cl.push('in');if(s===A)cl.push('st');if(s===B)cl.push('en');if(s===A&&B&&B>A)cl.push('rs');if(s===B&&A&&B>A)cl.push('re');if(isFer(s))cl.push('fer');if(isSun(s))cl.push('sun');if(s===TODAY)cl.push('td');if(s<TODAY)cl.push('past');if((A&&B&&s>A&&s<B)||s===A||s===B)cl.push('inr');
  return`<button type="button" class="${cl.join(' ')}" data-dd="${s}" aria-label="${esc(pd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${isFer(s)?', Schulferien':''}${holName(s)?', '+esc(holName(s)):''}" aria-pressed="${s===A||s===B}">${lbl?`<small class="kc-ml">${esc(lbl)}</small>`:''}<span>${pd(s).getDate()}</span></button>`}
 const KWH=()=>['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<span class="kc-mw">${w}</span>`).join('');
 /* 4 Wochen ab der Startwoche, darunter (Tablet quer: daneben) auf Wunsch weitere ganze Monate */
