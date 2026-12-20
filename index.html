@@ -528,6 +528,13 @@ body.noFab .fab{display:none}
 .fab:active{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.25),0 1px 0 #6f8f63}
 nav button:active{transform:scale(.94)}nav button{transition:transform .08s}
 @media(prefers-reduced-motion:reduce){:where(.btn,.seg button,.kc-chip,.navbtn,.fab){transition:none}}
+@keyframes tkFadeIn{from{background:rgba(0,0,0,0)}to{background:rgba(0,0,0,.6)}}
+@keyframes tkFadeOut{from{background:rgba(0,0,0,.6)}to{background:rgba(0,0,0,0)}}
+@keyframes tkPopIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes tkPopOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(14px) scale(.96)}}
+.tkov{animation:tkFadeIn .24s ease both}.tkov .tkc{animation:tkPopIn .32s cubic-bezier(.2,.85,.25,1) both}
+.tkov.out{animation:tkFadeOut .2s ease both;pointer-events:none}.tkov.out .tkc{animation:tkPopOut .2s cubic-bezier(.4,0,.6,1) both}
+@media(prefers-reduced-motion:reduce){.tkov,.tkov .tkc,.tkov.out,.tkov.out .tkc{animation:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -2190,7 +2197,7 @@ function askSame(c,name){return new Promise(res=>{document.querySelectorAll('.sa
  ov.innerHTML=`<div class="tkc"><h3 style="margin:0 0 6px">Gibt es diesen Kunden schon?</h3><p class="note" style="margin:0 0 10px">„${esc(name)}“ sieht aus wie ein Kunde aus der Kartei:</p>
  <div class="tkp" style="pointer-events:none;width:100%"><span class="tkav">${ph?`<img src="${ph}" alt="">`:'🐾'}</span><span class="tkt"><b>${esc(c.name)}</b><small>${esc([petsOf(c).map(t=>t.name).filter(Boolean).join(', ')||c.pets,LOCN[c.loc]].filter(Boolean).join(' · '))}</small></span></div>
  <button type="button" class="btn kc-full" data-y style="margin-top:12px">Ja, das ist ${esc(c.name)}</button><button type="button" class="btn sec kc-full" data-n>Nein, neuen Kunden anlegen</button></div>`;
- const done=v=>{ov.remove();res(v)};ov.querySelector('[data-y]').onclick=()=>done(true);ov.querySelector('[data-n]').onclick=()=>done(false);ov._no=()=>done(false);document.body.appendChild(ov)})}
+ const done=v=>{if(ov._c)return;ov._c=1;ov.classList.add('out');setTimeout(()=>ov.remove(),200);res(v)};ov.querySelector('[data-y]').onclick=()=>done(true);ov.querySelector('[data-n]').onclick=()=>done(false);ov._no=()=>done(false);document.body.appendChild(ov)})}
 async function sameAsk(j){try{const name=$('#fName').value||j.kunde||'';const c=dupCand(name,$('#fPet')?.value||j.tiere||'',(typeof F!=='undefined'&&F.animal)||'');lastRead.asked=1;if(!c)return null;return await askSame(c,name)?c:null}catch(e){return null}}
 async function saveCustForm(o){try{if(!lastRead.cust&&!lastRead.asked&&!KUN.find(c=>normN(c.name)===normN(o.name))){const c=dupCand(o.name,o.pet,o.animal);lastRead.asked=1;if(c&&await askSame(c,o.name))lastRead.cust=c.id}}catch(e){}putCust(custFromForm(o))}
 function petsFor(c,petStr){const T=petsOf(c);const ns=String(petStr||'').split(/\s*(?:,|\bund\b|&|\+|\/)\s*/i).map(x=>normN(x).split(' ')[0]).filter(Boolean);
@@ -2209,7 +2216,7 @@ function openTK(cid,i){const c=KUN.find(x=>x.id===cid);if(!c)return;const t=pets
  ${row('Erkennen',t.merkmale)}${row('Futter',t.futter)}${row('Wesen',t.charakter)}${row('Tierarzt',t.tierarzt)}${row('Notizen',t.notiz)}
  ${tkHas(t)&&!sub&&!PETF.some(f=>f!=='sex'&&f!=='kastr'&&t[f])?'<p class="note">Noch keine weiteren Angaben.</p>':''}
  <button type="button" class="btn sec kc-full" data-tked style="margin-top:12px">${svgI('edit','bi')}Profil bearbeiten</button></div>`;
- const close=()=>ov.remove();ov._no=close;ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-tkx]')){close();return}const p=e.target.closest('[data-tkph]');if(p){phBig(cid,+p.dataset.tkph);return}if(e.target.closest('[data-tked]')){close();openPetK(cid,i)}};
+ const close=()=>{if(ov._c)return;ov._c=1;ov.classList.add('out');setTimeout(()=>ov.remove(),matchMedia('(prefers-reduced-motion: reduce)').matches?0:200)};ov._no=close;ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-tkx]')){close();return}const p=e.target.closest('[data-tkph]');if(p){phBig(cid,+p.dataset.tkph);return}if(e.target.closest('[data-tked]')){close();openPetK(cid,i)}};
  document.body.appendChild(ov)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tkc]');if(!b)return;e.preventDefault();e.stopPropagation();openTK(b.dataset.tkc,+b.dataset.tki)});
 function custForB(b){return custOf(b&&b.name)}
