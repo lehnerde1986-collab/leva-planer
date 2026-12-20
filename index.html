@@ -506,7 +506,7 @@ body.noFab .fab{display:none}
 @media(orientation:landscape) and (min-width:900px) and (min-height:560px){.kc-mos.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}.kc-mos.two .kc-mo+.kc-mo{border-top:0;padding-top:0}}
 .kc-mh1{justify-content:center;min-height:40px}.kc-mh button[disabled]{pointer-events:none}
 .kc-md .kc-ml{position:absolute;top:-3px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;color:var(--pine);line-height:1;z-index:2;pointer-events:none}
-.kc-md.past span{opacity:.4}
+.kc-md.past span{opacity:.4}.kc-md.past.st span,.kc-md.past.en span{opacity:1}
 #fCal .kc-range{margin-bottom:2px}
 @media(min-width:700px){#fCal{max-width:640px}}@media(orientation:landscape) and (min-width:900px) and (min-height:560px){#fCal:has(.kc-mos.two){max-width:none}}
 </style>
@@ -731,7 +731,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612201842';window.LV_VERSION=APP_V;
+ const APP_V='202612201846';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1809,6 +1809,13 @@ function kcMonth(y,m,A,B,cls){const first=new Date(y,m-1,1),off=(first.getDay()+
  for(let i=1;i<=last;i++){const s=ds(new Date(y,m-1,i));const cl=['kc-md'];if(cls)cl.push(cls);if(A&&B&&s>A&&s<B)cl.push('in');if(s===A)cl.push('st');if(s===B)cl.push('en');if(s===A&&B&&B>A)cl.push('rs');if(s===B&&A&&B>A)cl.push('re');if(isFer(s))cl.push('fer');if(isSun(s))cl.push('sun');if(s===TODAY)cl.push('td');
   g+=`<button type="button" class="${cl.join(' ')}" data-dd="${s}" aria-label="${esc(pd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${isFer(s)?', Schulferien':''}${holName(s)?', '+esc(holName(s)):''}" aria-pressed="${s===A||s===B}"><span>${i}</span></button>`}
  return`<div class="kc-mg">${g}</div>`}
+function kcNavAnim(box,dir,apply){const red=matchMedia('(prefers-reduced-motion: reduce)').matches;const mos=box&&box.querySelector('.kc-mos');const side=()=>{const m=box.querySelector('.kc-mos');return m&&getComputedStyle(m).gridTemplateColumns.split(' ').length>1};
+ if(dir<0){const el=mos&&mos.querySelector('.kc-mo:last-child:not(:first-child)');if(!el||red||!el.animate){apply();return}const h=el.offsetHeight;el.style.overflow='hidden';
+  el.animate(side()?[{opacity:1,transform:'none'},{opacity:0,transform:'translateX(24px)'}]:[{height:h+'px',opacity:1},{height:'0px',opacity:0,paddingTop:'0px'}],{duration:240,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).onfinish=apply;return}
+ apply();if(red)return;const el=box.querySelector('.kc-mos .kc-mo:last-child:not(:first-child)');if(!el||!el.animate)return;
+ if(side()){el.animate([{opacity:0,transform:'translateX(28px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});return}
+ const h=el.offsetHeight;el.style.overflow='hidden';const a=el.animate([{height:'0px',opacity:0,transform:'translateY(-10px)'},{height:h+'px',opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+ a.onfinish=()=>{el.style.overflow=''};setTimeout(()=>{try{el.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},120)}
 function wkStart(d){const x=pd(d);return ds(new Date(x.getFullYear(),x.getMonth(),x.getDate()-((x.getDay()+6)%7)))}
 function kcDayB(s,A,B,lbl){const cl=['kc-md'];if(A&&B&&s>A&&s<B)cl.push('in');if(s===A)cl.push('st');if(s===B)cl.push('en');if(s===A&&B&&B>A)cl.push('rs');if(s===B&&A&&B>A)cl.push('re');if(isFer(s))cl.push('fer');if(isSun(s))cl.push('sun');if(s===TODAY)cl.push('td');if(s<TODAY)cl.push('past');
  return`<button type="button" class="${cl.join(' ')}" data-dd="${s}" aria-label="${esc(pd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${isFer(s)?', Schulferien':''}${holName(s)?', '+esc(holName(s)):''}" aria-pressed="${s===A||s===B}">${lbl?`<small class="kc-ml">${esc(lbl)}</small>`:''}<span>${pd(s).getDate()}</span></button>`}
@@ -1849,7 +1856,7 @@ function nbDraw(){const A=NB.A,B=NB.B;const[y,m]=NB.m.split('-').map(Number);
  ${kcStrip(NB.base||TODAY,NB.x||0,[A,B],'data-mm')}
  <div class="kc-mi"><span><i></i>Schulferien</span><span style="color:#ff9b96">rot = Sonn- und Feiertag</span></div><div class="kc-dur">${L.length?`${L.length} ${L.length===1?'Tag':'Tage'}${fd?` · davon ${fd} in den Ferien`:''}`:'Abreisetag antippen'}</div>`;
  $('#nbCal').querySelectorAll('[data-dd]').forEach(x=>x.onclick=()=>{const s=x.dataset.dd;if(!NB.A||NB.B||s<NB.A){NB.A=s;NB.B=null}else NB.B=s;nbDraw()});
- $('#nbCal').querySelectorAll('[data-mm]').forEach(x=>x.onclick=()=>{NB.x=Math.max(0,Math.min(3,(NB.x||0)+(+x.dataset.mm)));nbDraw()});
+ $('#nbCal').querySelectorAll('[data-mm]').forEach(x=>x.onclick=()=>{const d=+x.dataset.mm;kcNavAnim($('#nbCal'),d,()=>{NB.x=Math.max(0,Math.min(3,(NB.x||0)+d));nbDraw()})});
  $('#nbChips').innerHTML=CATS.map(([k,n,s])=>`<button type="button" class="kc-chip" data-c="${k}" aria-pressed="${NB.cat===k}" style="--c:${ccol(k)}"><i></i>${esc(n)}<small>${esc(s)}</small></button>`).join('');
  $('#nbChips').querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{if(NB.cat!==x.dataset.c){NB.cat=x.dataset.c;NB.tar='';NB.n=Math.min(NB.n,4)||1}nbDraw()});
  const c=NB.cat,ani={hun:'hund',kle:'kleintier',mob:'mobil'}[c]||'katze',seg=(k,vals,cur,lab)=>`<div class="seg" data-sg="${k}">${vals.map(v=>`<button type="button" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${lab?lab(v):v}</button>`).join('')}</div>`;
@@ -2197,7 +2204,7 @@ function fCalDraw(){const el=document.getElementById('fCal');if(!el)return;const
  ${kcStrip(FC.base,FC.x,[A,B],'data-fm')}
  <div class="kc-mi"><span><i></i>Schulferien</span><span style="color:#ff9b96">rot = Sonn- und Feiertag</span></div><div class="kc-dur" aria-live="polite">${L.length?`${L.length} ${L.length===1?'Tag':'Tage'}${fd?` · davon ${fd} in den Ferien`:''}`:A?'Abreisetag antippen':'Anreisetag antippen'}</div>`}
 document.addEventListener('click',e=>{const c=e.target.closest('#fCal');if(!c)return;const mv=e.target.closest('[data-fm]');
- if(mv){FC.x=Math.max(0,Math.min(3,FC.x+(+mv.dataset.fm)));fCalDraw();return}
+ if(mv){const d=+mv.dataset.fm;kcNavAnim(c,d,()=>{FC.x=Math.max(0,Math.min(3,FC.x+d));fCalDraw()});return}
  const t=e.target.closest('[data-dd]');if(!t)return;const d=t.dataset.dd;let A=$('#fFrom').value||'',B=$('#fTo').value||'';
  if(!A||B||d<A){A=d;B=''}else B=d;$('#fFrom').value=A;$('#fTo').value=B;FC.own=A+'|'+B;
  if(A&&B){for(const el of [$('#fTo'),$('#fFrom')]){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}}
