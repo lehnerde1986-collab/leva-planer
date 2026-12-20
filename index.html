@@ -509,6 +509,16 @@ body.noFab .fab{display:none}
 .kc-md.past span{opacity:.4}.kc-md.past.st span,.kc-md.past.en span{opacity:1}
 #fCal .kc-range{margin-bottom:2px}
 @media(min-width:700px){#fCal{max-width:640px}}@media(orientation:landscape) and (min-width:900px) and (min-height:560px){#fCal:has(.kc-mos.two){max-width:none}}
+/* Kalender hell */
+#kcal{--card:#f7f7f4;--ink:#202124;--mut:#66675f;--line:#dcdcd5;--bg:#ffffff;color:var(--ink)}
+#kcal .kc-cl>div{background:#ebebe5}
+#kcal .kc-cl>div.fer{background:#f7e2df}
+#kcal .kc-cl>div.t{background:#dfead7}
+#kcal .kc-dh.t{background:#5b6170}#kcal .kc-dh.t b{color:#fff}#kcal .kc-dh.t small{color:#e6e9ef}
+#kcal .kc-dh b[style*="ff9b96"]{color:#d0392f!important}#kcal .kc-dh.t b[style*="ff9b96"]{color:#ffb4ae!important}
+#kcal .kc-dh .hol{color:#c4372e}
+#kcal .kc-heads{box-shadow:none}
+#kcal .kc-dh{padding-bottom:6px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -731,7 +741,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612201846';window.LV_VERSION=APP_V;
+ const APP_V='202612201847';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1672,7 +1682,7 @@ function renderK(){const box=$('#kcal');if(!box)return;
  let h=`<div class="kc-vp"><div class="kc-trk" style="width:${KT/n*100}%;transform:translateX(${-KB/KT*100}%)" data-b="${KB}" data-t="${KT}"><div class="kc-heads${FB?' hasfb':''}" style="${gt}">`+FB+DA.map(d=>{const here=EH.filter(e=>e.from<=d&&e.to>=d);const hn=holName(d);
   const sq=CATS.map(([k])=>{const L=here.filter(e=>e.cat===k);const c1=L.filter(e=>e.st!=='a').reduce((a,e)=>a+e.cnt,0),q=L.filter(e=>e.st==='a').reduce((a,e)=>a+e.cnt,0);return c1||q?`<i class="${c1?'':'qo'}" style="--c:${ccol(k)}" title="${esc(cname(k))}">${c1||''}${q?`<sup>+${q}</sup>`:''}</i>`:''}).join('');
   const lab=CATS.map(([k])=>{const c1=here.filter(e=>e.cat===k&&e.st!=='a').reduce((a,e)=>a+e.cnt,0),q=here.filter(e=>e.cat===k&&e.st==='a').reduce((a,e)=>a+e.cnt,0);return c1||q?`, ${cname(k)} ${c1}${q?' plus '+q+' angefragt':''}`:''}).join('');
-  return`<button class="kc-dh${d===TODAY?' t':''}" data-kd="${d}" aria-label="Tagesübersicht ${esc(pd(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${esc(lab)}"><small>${KDOW[pd(d).getDay()].toUpperCase()}</small><b style="${isSun(d)?'color:#ff9b96':''}">${pd(d).getDate()}</b><span class="hol">${hn?esc(shortHol(hn)):''}</span><span class="kc-dq${n<=3?' wide':''}">${sq}</span></button>`}).join('')+'</div>';
+  return`<button class="kc-dh${d===TODAY?' t':''}" data-kd="${d}" aria-label="Tagesübersicht ${esc(pd(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${esc(lab)}"><small>${KDOW[pd(d).getDay()].toUpperCase()}</small><b style="${isSun(d)?'color:#ff9b96':''}">${pd(d).getDate()}</b><span class="hol">${hn?esc(shortHol(hn)):''}</span></button>`}).join('')+'</div>';
  h+=`<div class="kc-bw"><div class="kc-cl" style="${gt}">`+DA.map(d=>`<div class="${isFer(d)?'fer ':''}${d===TODAY?'t':''}"></div>`).join('')+'</div>';
  const bar=(e,showT)=>{const a=e.from<F0?F0:e.from,z=e.to>L0?L0:e.to,sA=a===e.from,sE=z===e.to,span=ix(z)-ix(a)+1,vA=a<f?f:a,vZ=z>l?l:z,vs=Math.max(1,ix(vZ)-ix(vA)+1),pre=ix(vA)-ix(a);
   const sAv=sA&&e.from>=f;const tA=sAv&&showT&&e.arr?`<span class="tm ok1">▶ ${e.tA?esc(e.tA)+' ':''}✓ ${eur(+e.arr.paid||0)}</span>`:sAv&&showT&&(e.tA||e.from>=TODAY)?`<span class="tm${e.tA?'':' q'}">▶ ${esc(e.tA||'?')}</span>`:'';
@@ -1694,7 +1704,7 @@ function renderK(){const box=$('#kcal');if(!box)return;
  if(!EV.length)h+=`<div class="kc-none" style="${pad}">In diesem Zeitraum ist nichts eingetragen.<br>Tippe auf einen Tag, um eine Buchung einzutragen.</div>`;
  box.innerHTML=h+'</div></div></div>';kSticky()}
 addEventListener('resize',()=>requestAnimationFrame(kSticky));
-let kMiniT=0;addEventListener('scroll',()=>{if(kMiniT)return;kMiniT=requestAnimationFrame(()=>{kMiniT=0;const k=document.getElementById('kcal');if(!k||!k.offsetParent)return;const t=k.getBoundingClientRect().top,was=k.classList.contains('mini');const on=was?t<0:t<-24;if(on!==was)k.classList.toggle('mini',on)})},{passive:true});
+let kMiniT=0;addEventListener('scroll',()=>{if(kMiniT)return;kMiniT=requestAnimationFrame(()=>{kMiniT=0;const k=document.getElementById('kcal');if(!k||!k.offsetParent)return;const t=k.getBoundingClientRect().top,was=k.classList.contains('mini');const on=false;if(on!==was)k.classList.toggle('mini',on)})},{passive:true});
 function kSticky(){const vp=$('#kcal .kc-vp');if(!vp||!vp.offsetWidth)return;const L=vp.getBoundingClientRect().left;$('#kcal').querySelectorAll('.kc-fb').forEach(b=>{const r=b.getBoundingClientRect();const pre=Math.max(0,Math.min(L-r.left+4,r.width-140));b.style.paddingLeft=(pre+10)+'px'});$('#kcal').querySelectorAll('.kc-b').forEach(b=>{const r=b.getBoundingClientRect();const pre=Math.max(0,Math.min(L-r.left+4,r.width-40));b.style.paddingLeft=(pre>0?pre+7:7)+'px'})}
 function renderKLeg(){const el=$('#kLeg');if(!el)return;el.innerHTML=CATS.map(([k])=>`<span style="--c:${ccol(k)}"><i></i>${esc(cname(k))}</span>`).join('')+'<span style="border:1.5px dashed #888;background:none">Anfrage</span><span>▨ reserviert</span><span><b style="display:inline-flex;width:16px;height:16px;border-radius:50%;background:#fff;color:#2f6b2a;font-size:10px;align-items:center;justify-content:center">✓</b> bestätigt</span><span><b class="kc-ks">✉!</b> Kosten noch nicht verschickt</span><span><b class="kc-ks ok">✉✓</b> verschickt</span><span><b style="color:#f2b648">?</b> Uhrzeit fehlt</span><span style="background:#e5484d;color:#fff">Schulferien BW</span>'}
 const kVw=o=>{$('#kVw').classList.toggle('open',o);$('#kVwB').setAttribute('aria-expanded',String(o))};$('#kVwB').onclick=e=>{e.stopPropagation();kVw(!$('#kVw').classList.contains('open'))};document.addEventListener('click',e=>{if(!e.target.closest('#kVw'))kVw(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')kVw(false)});
