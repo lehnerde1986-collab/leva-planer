@@ -556,6 +556,17 @@ nav button:active{transform:scale(.94)}nav button{transition:transform .08s}
 .kc-mg .kc-md.st span,.kc-mg .kc-md.en span{background:none!important;box-shadow:none!important;color:#1f2a1c!important;font-weight:900;flex-direction:column;line-height:1;width:auto;height:auto;opacity:1;text-decoration:none}
 .kc-mg .kc-md.st span::after,.kc-mg .kc-md.en span::after{font-size:9px;font-weight:800;margin-top:2px}
 .kc-mg .kc-md.st span::after{content:'An ▸'}.kc-mg .kc-md.en span::after{content:'◂ Ab'}.kc-mg .kc-md.st.en span::after{content:'An · Ab'}
+.kc-cg{height:10px}.kc-cg.q{height:14px;margin:0 10px;border-top:1px dashed var(--line);margin-top:8px}
+.kohd{display:flex;align-items:center;gap:10px;margin:22px 0 4px}.kohd b{font-size:16px}
+.kinfo{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--pine);background:transparent;color:var(--pine);font:800 15px 'Fira Sans';font-style:italic;cursor:pointer;flex:none}
+.kinfo[aria-expanded=true]{background:var(--pine);color:#1f2a1c}
+.kinfot{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.5}
+.kord{list-style:none;margin:0;padding:0;display:grid;gap:6px;touch-action:none}
+.ko{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 12px 6px 6px;user-select:none;transition:box-shadow .15s,transform .15s}
+.ko i{width:14px;height:14px;border-radius:4px;background:var(--c);flex:none}.ko .kon{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ko small{color:var(--mut)}
+.koh{width:38px;height:38px;display:grid;place-items:center;font-size:22px;color:var(--mut);cursor:grab;border-radius:10px;touch-action:none}.koh:focus-visible{outline:2px solid var(--pine)}
+.ko.drag{box-shadow:0 8px 20px rgba(0,0,0,.5);transform:scale(1.02);border-color:var(--pine);position:relative;z-index:2}.ko.drag .koh{cursor:grabbing;color:var(--pine)}
+#lines>div>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -700,11 +711,16 @@ nav button:active{transform:scale(.94)}nav button{transition:transform .08s}
     <button class="btn big" id="saveR">Zimmer speichern</button>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
-    <h2 class="h2s">Kalenderfarben</h2>
+    <h2 class="h2s">Kalenderfarben &amp; Reihenfolge</h2>
     <p class="note">Jeder Bereich hat im Kalender seine eigene Farbe. Die Zimmerfarben oben bleiben für die Belegung und den Zimmerpunkt.</p>
     <div class="prices" id="ccEd"></div>
     <button class="btn big" id="saveCC">Farben speichern</button>
     <button class="btn sec" id="resetCC" style="width:100%;margin-top:8px">Standardfarben zurücksetzen</button>
+    <div class="kohd"><b>Reihenfolge im Kalender</b><button type="button" class="kinfo" id="kOrdInfoB" aria-expanded="false" aria-controls="kOrdInfo" aria-label="Wie wird sortiert?">i</button></div>
+    <div class="note kinfot" id="kOrdInfo" hidden><b>So wird im Kalender sortiert:</b><br>1. Die Bereiche stehen als Blöcke untereinander – in der Reihenfolge, die du hier festlegst.<br>2. Innerhalb eines Bereichs steht oben, wer als Nächstes abgeholt wird (Abreisetag), darunter die späteren.<br>3. Bei gleichem Abreisetag alphabetisch nach Nachnamen.<br>4. Offene Anfragen (noch nicht reserviert) stehen gestrichelt ganz unten.<br>Die Reihenfolge hängt nicht von der angezeigten Woche ab – beim Wischen bleibt jeder Gast in seiner Zeile.</div>
+    <p class="note" style="margin:6px 0 8px">Am Griff ≡ festhalten und nach oben oder unten ziehen.</p>
+    <ol class="kord" id="kOrd"></ol>
+    <button class="btn sec" id="kOrdReset" style="width:100%;margin-top:8px">Standard-Reihenfolge</button>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
     <h2 class="h2s">WhatsApp-Texte</h2>
@@ -778,7 +794,7 @@ nav button:active{transform:scale(.94)}nav button{transition:transform .08s}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612201951';window.LV_VERSION=APP_V;
+ const APP_V='202612201956';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1126,8 +1142,10 @@ function renderCalc(){try{fCalDraw()}catch(e){}try{mkGate()}catch(e){}animalUI()
  if(AG&&c.sun){AG.forEach(g=>{if(g.sun)rows.push([`${g.sun} × Sonn-/Feiertag ${g.lab} (je ${eur(g.sur/g.sun)})`,g.sur])})}else if(c.sun)rows.push([`${c.sun} × Sonn-/Feiertag${o.animal==='mobil'?'sbesuch':''}`,c.sur]);
  if(c.fer)rows.push(['Ferienpauschale',c.fer]);if(c.en)rows.push(['Energiepauschale',c.en]);if(c.med)rows.push([`Medigabe (${c.mg} × ${eur(P.medi)})`,c.med]);if(c.hol)rows.push(['Hol- und Bringservice',c.hol]);
  $('#lines').innerHTML=rows.map(r=>`<div><span>${esc(r[0])}</span><span>${eur(r[1])}</span></div>`).join('')+(c.L.filter(isSun).length?`<p class="small">Zuschlagstage: ${c.L.filter(isSun).map(d=>dm(d)+(holName(d)?' '+holName(d):'')).map(esc).join(', ')}</p>`:'');
- $('#total').textContent=eur(c.total);renderPos();
+ $('#total').textContent=eur(c.total);renderPos();fitLines();
 }
+function fitLines(){document.querySelectorAll('#lines>div').forEach(r=>{const a=r.children[0],b=r.children[1];if(!a)return;a.style.fontSize='';b&&(b.style.fontSize='');let fs=parseFloat(getComputedStyle(a).fontSize)||16;const min=Math.max(11,fs*.7);while(a.scrollWidth>a.clientWidth+1&&fs>min){fs-=.5;a.style.fontSize=fs+'px';if(b)b.style.fontSize=fs+'px'}})}
+addEventListener('resize',()=>requestAnimationFrame(fitLines));
 
 // ---- Segment-Buttons ----
 $('#sCount').innerHTML=[1,2,3,4].map(n=>`<button data-x="${n}" aria-pressed="${n===1}">${n}</button>`).join('')+'<input id="fCount" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="99" placeholder="Andere" aria-label="Andere Anzahl Katzen" style="flex:1 1 90px;width:auto;text-align:center">';
@@ -1752,12 +1770,11 @@ function renderK(){const box=$('#kcal');if(!box)return;
  const key=e=>{let b=1e15;if(e.tA&&e.from>=f&&e.from<=l)b=Math.min(b,ix(e.from)*1e4+tMin(e.tA));if(e.tB&&e.to>=f&&e.to<=l)b=Math.min(b,ix(e.to)*1e4+tMin(e.tB));return b};
  const ord=k=>CATS.findIndex(c=>c[0]===k);const byCat=(x,y)=>ord(x.cat)-ord(y.cat)||(x.from<y.from?-1:x.from>y.from?1:0)||(x.to<y.to?-1:x.to>y.to?1:0);
  const open=e=>(!e.tA&&e.from>=TODAY&&e.from>=f&&e.from<=l)||(!e.tB&&e.to>=TODAY&&e.to>=f&&e.to<=l);
- const B=E.filter(e=>e.st!=='a'),T=B.filter(e=>key(e)<1e15).sort((x,y)=>key(x)-key(y)),U=B.filter(e=>key(e)>=1e15&&open(e)).sort(byCat),O=B.filter(e=>key(e)>=1e15&&!open(e)).sort(byCat),Q=E.filter(e=>e.st==='a').sort(byCat);
- const inV=e=>e.to>=f&&e.from<=l;const srt=L=>[...L.filter(inV),...L.filter(e=>!inV(e))];
- if(T.length)h+=`<div class="kc-gh" style="${pad}"><span style="color:var(--pine)">⏱</span>Mit fester Uhrzeit – nach Uhrzeit</div>`+srt(T).map(e=>bar(e,true)).join('');
- if(U.length)h+=`<div class="kc-gh" style="${pad}"><span style="color:#f2b648">?</span>Ohne Uhrzeit – noch zu klären</div>`+srt(U).map(e=>bar(e,true)).join('');
- if(O.length)h+=`<div class="kc-gh" style="${pad}">Weitere Gäste im Zeitraum</div>`+srt(O).map(e=>bar(e,true)).join('');
- if(Q.length)h+=`<div class="kc-gh" style="${pad}">Offene Anfragen – noch nicht reserviert</div>`+srt(Q).map(e=>bar(e,false)).join('');
+ const KO=kOrder(),ko=k=>{const i=KO.indexOf(k);return i<0?99:i};
+ const bySort=(x,y)=>ko(x.cat)-ko(y.cat)||(x.to<y.to?-1:x.to>y.to?1:0)||cmpN(x.name,y.name);
+ const B2=E.filter(e=>e.st!=='a').sort(bySort),Q2=E.filter(e=>e.st==='a').sort(bySort);let lastC=null;
+ h+=B2.map(e=>{const g=lastC!==null&&lastC!==e.cat;lastC=e.cat;return(g?'<div class="kc-cg" aria-hidden="true"></div>':'')+bar(e,true)}).join('');
+ if(Q2.length)h+=`<div class="kc-cg q" aria-hidden="true"></div>`+Q2.map(e=>bar(e,false)).join('');
  if(!EV.length)h+=`<div class="kc-none" style="${pad}">In diesem Zeitraum ist nichts eingetragen.<br>Tippe auf einen Tag, um eine Buchung einzutragen.</div>`;
  box.innerHTML=h+'</div></div></div>';kSticky()}
 addEventListener('resize',()=>requestAnimationFrame(kSticky));
@@ -1952,7 +1969,18 @@ function custFromBook(b,cid){const old=(cid&&KUN.find(c=>c.id===cid))||KUN.find(
 $('#fab').onclick=()=>{closeSheet();if(!editId)clearForm();show('anfrage');window.scrollTo(0,0)};
 $('#nfBack').onclick=()=>{if(editId)clearForm();show('kalender')};
 // ---- Kalenderfarben ----
-function renderCC(){const el=$('#ccEd');if(!el)return;el.innerHTML=CATS.map(([k])=>`<div><label for="cc-${k}">${esc(cname(k))}</label><input type="color" id="cc-${k}" value="${ccol(k)}"></div>`).join('')}
+const KORD0=['mue','hun','ein','und','uein','kle','mob'];
+function kOrder(){const o=Array.isArray(P.kord)?P.kord.filter(k=>CATS.some(c=>c[0]===k)):[];return[...o,...KORD0.filter(k=>!o.includes(k))]}
+function renderKOrd(){const el=$('#kOrd');if(!el)return;el.innerHTML=kOrder().map((k,i)=>`<li class="ko" data-k="${k}" style="--c:${ccol(k)}"><span class="koh" role="button" tabindex="0" aria-label="${esc(cname(k))} verschieben – Pfeiltasten hoch/runter">≡</span><i></i><span class="kon">${esc(cname(k))}</span><small>${i+1}.</small></li>`).join('')}
+async function saveKOrd(){P.kord=[...$('#kOrd').querySelectorAll('.ko')].map(x=>x.dataset.k);lsSave();renderKOrd();try{renderK()}catch(e){}if(db){try{await db.doc('settings/prices').set({...P})}catch(e){toast('Speichern fehlgeschlagen');return}}toast('Reihenfolge gespeichert')}
+(()=>{const ul=$('#kOrd');if(!ul)return;let drag=null,sy=0;
+ ul.addEventListener('pointerdown',e=>{const h=e.target.closest('.koh');if(!h)return;e.preventDefault();drag=h.closest('.ko');drag.classList.add('drag');sy=e.clientY;ul.setPointerCapture(e.pointerId)});
+ ul.addEventListener('pointermove',e=>{if(!drag)return;const L=[...ul.querySelectorAll('.ko')].filter(x=>x!==drag);let before=null;for(const x of L){const r=x.getBoundingClientRect();if(e.clientY<r.top+r.height/2){before=x;break}}if(before!==drag.nextSibling)ul.insertBefore(drag,before)});
+ const end=()=>{if(!drag)return;drag.classList.remove('drag');drag=null;saveKOrd()};ul.addEventListener('pointerup',end);ul.addEventListener('pointercancel',end);
+ ul.addEventListener('keydown',e=>{const h=e.target.closest('.koh');if(!h)return;const li=h.closest('.ko');if(e.key==='ArrowUp'&&li.previousElementSibling){e.preventDefault();ul.insertBefore(li,li.previousElementSibling);const k=li.dataset.k;saveKOrd().then(()=>ul.querySelector(`[data-k="${k}"] .koh`).focus())}if(e.key==='ArrowDown'&&li.nextElementSibling){e.preventDefault();ul.insertBefore(li.nextElementSibling,li);const k=li.dataset.k;saveKOrd().then(()=>ul.querySelector(`[data-k="${k}"] .koh`).focus())}});
+ $('#kOrdInfoB').onclick=()=>{const n=$('#kOrdInfo'),o=n.hidden;n.hidden=!o;$('#kOrdInfoB').setAttribute('aria-expanded',String(o))};
+ $('#kOrdReset').onclick=()=>{P.kord=[...KORD0];renderKOrd();saveKOrd()};setTimeout(()=>{try{renderKOrd()}catch(e){}},0)})();
+function renderCC(){try{renderKOrd()}catch(e){}const el=$('#ccEd');if(!el)return;el.innerHTML=CATS.map(([k])=>`<div><label for="cc-${k}">${esc(cname(k))}</label><input type="color" id="cc-${k}" value="${ccol(k)}"></div>`).join('')}
 $('#saveCC').onclick=async()=>{const cc={};CATS.forEach(([k])=>{const v=$('#cc-'+k).value;if(/^#[0-9a-f]{6}$/i.test(v))cc[k]=v});P.cc=cc;lsSave();if(db){try{await db.doc('settings/prices').set({...P})}catch(e){toast('Speichern fehlgeschlagen');return}}renderAll();toast('Farben gespeichert')};
 $('#resetCC').onclick=()=>{CATS.forEach(([k])=>{$('#cc-'+k).value=CC0[k]})};
 
