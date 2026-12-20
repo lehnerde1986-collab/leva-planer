@@ -649,6 +649,11 @@ html,body{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){.wh{animation:none}}
 
 body.kbd nav,body.kbd .fab{display:none!important}
+
+.wh.few .wh-sc{height:auto;max-height:none;padding:6px;scroll-snap-type:none}
+.wh.few .wh-band{display:none}
+.wh.few .wh-i{height:50px;border-radius:12px;border:1.5px solid transparent;margin:2px 0}
+.wh.few .wh-i.c{border-color:#b5d9a5;background:rgba(181,217,165,.12)}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -876,7 +881,7 @@ body.kbd nav,body.kbd .fab{display:none!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612210018';window.LV_VERSION=APP_V;
+ const APP_V='202612210020';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2169,9 +2174,9 @@ function whItem(c){const ani=c.animal||'katze',n=+c.count||1,T=petsOf(c),ph=phOf
  return`<button type="button" class="wh-i" data-cid="${esc(c.id)}"><span class="wh-t"><b>${esc(splitN(c.name).last||shortN(c.name))}</b><small>${esc((n>1?n+' ':'')+(ANW[ani]||ANW.katze)[n>1?1:0])}${pets?' · '+esc(pets):''}</small></span><span class="wh-ph">${ph?`<img src="${ph}" alt="">`:''}</span></button>`}
 (()=>{const inp=$('#fName'),btn=$('#whBtn');if(!inp)return;const box=document.createElement('div');box.className='wh';box.hidden=true;box.innerHTML='<div class="wh-sc" role="listbox" aria-label="Kunden"></div><div class="wh-band" aria-hidden="true"></div>';(inp.closest('.pv-in')||inp).after(box);const sc=box.querySelector('.wh-sc');
  inp.setAttribute('autocomplete','off');let raf=0;
- const mark=()=>{raf=0;const r=sc.getBoundingClientRect(),mid=r.top+r.height/2;let best=null,bd=1e9;sc.querySelectorAll('.wh-i').forEach(el=>{const q=el.getBoundingClientRect(),d=Math.abs(q.top+q.height/2-mid);el.classList.remove('c','n1','n2');if(d<bd){bd=d;best=el}el.style.opacity=Math.max(.25,1-d/150)});if(best)best.classList.add('c')};
+ const mark=()=>{raf=0;if(box.classList.contains('few')){sc.querySelectorAll('.wh-i').forEach((el,i)=>{el.style.opacity=1;el.classList.toggle('c',i===0)});return}const r=sc.getBoundingClientRect(),mid=r.top+r.height/2;let best=null,bd=1e9;sc.querySelectorAll('.wh-i').forEach(el=>{const q=el.getBoundingClientRect(),d=Math.abs(q.top+q.height/2-mid);el.classList.remove('c','n1','n2');if(d<bd){bd=d;best=el}el.style.opacity=Math.max(.25,1-d/150)});if(best)best.classList.add('c')};
  sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(mark)},{passive:true});
- const fill=()=>{const L=whList(inp.value);sc.innerHTML=L.length?L.map(whItem).join(''):'<p class="wh-none">Kein Kunde gefunden – wird als neuer Kunde angelegt.</p>';sc.scrollTop=0;requestAnimationFrame(mark)};
+ const fill=()=>{const L=whList(inp.value);box.classList.toggle('few',L.length<=4);sc.innerHTML=L.length?L.map(whItem).join(''):'<p class="wh-none">Kein Kunde gefunden – wird als neuer Kunde angelegt.</p>';sc.scrollTop=0;requestAnimationFrame(mark)};
  const open=o=>{box.hidden=!o;btn.setAttribute('aria-expanded',String(o));btn.classList.toggle('on',o);if(o)fill()};
  btn.addEventListener('mousedown',e=>e.preventDefault());
  btn.onclick=()=>{open(box.hidden);if(!box.hidden)inp.blur()};
