@@ -506,7 +506,7 @@ body.noFab .fab{display:none}
 @media(orientation:landscape) and (min-width:900px) and (min-height:560px){.kc-mos.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}.kc-mos.two .kc-mo+.kc-mo{border-top:0;padding-top:0}}
 .kc-mh1{justify-content:center;min-height:40px}.kc-mh button[disabled]{pointer-events:none}
 .kc-md .kc-ml{position:absolute;top:-3px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;color:var(--pine);line-height:1;z-index:2;pointer-events:none}
-.kc-md.past span{opacity:.4}.kc-md.past.st span,.kc-md.past.en span{opacity:1}
+.kc-md.past span{opacity:.38;text-decoration:line-through;text-decoration-thickness:1.5px}.kc-md.past::after{opacity:.35}.kc-md.past{background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(127,127,127,.12) 6px 7px)}.kc-md.past.st span,.kc-md.past.en span{opacity:1;text-decoration:none}
 #fCal .kc-range{margin-bottom:2px}
 @media(min-width:700px){#fCal{max-width:640px}}@media(orientation:landscape) and (min-width:900px) and (min-height:560px){#fCal:has(.kc-mos.two){max-width:none}}
 /* Kalender hell */
@@ -742,7 +742,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612201854';window.LV_VERSION=APP_V;
+ const APP_V='202612201925';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1824,11 +1824,7 @@ function askWhy(b,to,done){const from=b.room;
 // ---- Neue Buchung aus dem Kalender ----
 let NB=null;
 function lastWk(s){const x=pd(s),last=new Date(x.getFullYear(),x.getMonth()+1,0);const mon=new Date(last.getFullYear(),last.getMonth(),last.getDate()-((last.getDay()+6)%7));return ds(x)>=ds(mon)}
-function kcMonth(y,m,A,B,cls){const first=new Date(y,m-1,1),off=(first.getDay()+6)%7,last=new Date(y,m,0).getDate();
- let g=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<span class="kc-mw">${w}</span>`).join('')+'<span></span>'.repeat(off);
- for(let i=1;i<=last;i++){const s=ds(new Date(y,m-1,i));const cl=['kc-md'];if(cls)cl.push(cls);if(A&&B&&s>A&&s<B)cl.push('in');if(s===A)cl.push('st');if(s===B)cl.push('en');if(s===A&&B&&B>A)cl.push('rs');if(s===B&&A&&B>A)cl.push('re');if(isFer(s))cl.push('fer');if(isSun(s))cl.push('sun');if(s===TODAY)cl.push('td');
-  g+=`<button type="button" class="${cl.join(' ')}" data-dd="${s}" aria-label="${esc(pd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${isFer(s)?', Schulferien':''}${holName(s)?', '+esc(holName(s)):''}" aria-pressed="${s===A||s===B}"><span>${i}</span></button>`}
- return`<div class="kc-mg">${g}</div>`}
+function kcMonth(y,m,A,B){const first=new Date(y,m-1,1),off=(first.getDay()+6)%7,last=new Date(y,m,0).getDate();let g=KWH()+'<span></span>'.repeat(off);for(let i=1;i<=last;i++)g+=kcDayB(ds(new Date(y,m-1,i)),A,B,'');return`<div class="kc-mg">${g}</div>`}
 function kcNavAnim(box,dir,apply){const red=matchMedia('(prefers-reduced-motion: reduce)').matches;const mos=box&&box.querySelector('.kc-mos');const side=()=>{const m=box.querySelector('.kc-mos');return m&&getComputedStyle(m).gridTemplateColumns.split(' ').length>1};
  if(dir<0){const el=mos&&mos.querySelector('.kc-mo:last-child:not(:first-child)');if(!el||red||!el.animate){apply();return}const h=el.offsetHeight;el.style.overflow='hidden';
   el.animate(side()?[{opacity:1,transform:'none'},{opacity:0,transform:'translateX(24px)'}]:[{height:h+'px',opacity:1},{height:'0px',opacity:0,paddingTop:'0px'}],{duration:240,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).onfinish=apply;return}
@@ -1841,14 +1837,9 @@ function kcDayB(s,A,B,lbl){const cl=['kc-md'];if(A&&B&&s>A&&s<B)cl.push('in');if
  return`<button type="button" class="${cl.join(' ')}" data-dd="${s}" aria-label="${esc(pd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${isFer(s)?', Schulferien':''}${holName(s)?', '+esc(holName(s)):''}" aria-pressed="${s===A||s===B}">${lbl?`<small class="kc-ml">${esc(lbl)}</small>`:''}<span>${pd(s).getDate()}</span></button>`}
 const KWH=()=>['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<span class="kc-mw">${w}</span>`).join('');
 /* 4 Wochen ab der Startwoche, darunter (Tablet quer: daneben) auf Wunsch weitere ganze Monate */
-function kcStrip(base,extra,AB,attr){const[A,B]=AB;const st=pd(wkStart(base));let g=KWH(),last=null;
- for(let i=0;i<28;i++){const d=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i),s=ds(d);g+=kcDayB(s,A,B,(i>0&&d.getDate()===1)?MON[d.getMonth()].slice(0,3):'');last=d}
- const m0=st.getMonth(),y0=st.getFullYear(),m1=last.getMonth(),y1=last.getFullYear();
- const ttl=m0===m1&&y0===y1?`${MON[m0]} ${y0}`:`${MON[m0]}${y0!==y1?' '+y0:''} – ${MON[m1]} ${y1}`;
- let h=`<div class="kc-mo"><div class="kc-mh"><button type="button" ${attr}="-1" aria-label="Monat wieder schließen"${extra?'':' disabled style="visibility:hidden"'}>‹</button><b>${ttl}</b><button type="button" ${attr}="1" aria-label="Nächsten Monat öffnen"${extra>=3?' disabled style="visibility:hidden"':''}>›</button></div><div class="kc-mg">${g}</div></div>`;
- const nx=new Date(last.getFullYear(),last.getMonth(),last.getDate()+1);
- for(let k=0;k<extra;k++){const md=new Date(nx.getFullYear(),nx.getMonth()+k,1),y=md.getFullYear(),m=md.getMonth()+1;
-  h+=`<div class="kc-mo"><div class="kc-mh kc-mh1"><b>${MON[m-1]} ${y}</b></div>${kcMonth(y,m,A,B)}</div>`}
+function kcStrip(base,extra,AB,attr){const[A,B]=AB;const b=pd(base),y0=b.getFullYear(),m0=b.getMonth()+1;
+ let h=`<div class="kc-mo"><div class="kc-mh"><button type="button" ${attr}="-1" aria-label="Monat wieder schließen"${extra?'':' disabled style="visibility:hidden"'}>‹</button><b>${MON[m0-1]} ${y0}</b><button type="button" ${attr}="1" aria-label="Nächsten Monat öffnen"${extra>=3?' disabled style="visibility:hidden"':''}>›</button></div>${kcMonth(y0,m0,A,B)}</div>`;
+ for(let k=1;k<=extra;k++){const md=new Date(y0,m0-1+k,1),y=md.getFullYear(),m=md.getMonth()+1;h+=`<div class="kc-mo"><div class="kc-mh kc-mh1"><b>${MON[m-1]} ${y}</b></div>${kcMonth(y,m,A,B)}</div>`}
  return`<div class="kc-mos${extra?' two':''}">${h}</div>`}
 function openNewK(d){const st=d||TODAY;NB={A:st,B:null,m:st.slice(0,7),x:0,base:st,name:'',cat:null,n:1,pet:'',tar:'',lauf:false,hol:false,holB:'',mob:{species:[],perDay:1,price:P.mobil||'',km:''},known:''};
  openSheetK(sheetHead('Buchung eintragen')+`<div id="nbCal"></div>
@@ -2218,7 +2209,7 @@ function custForB(b){return custOf(b&&b.name)}
 // ---- Anfrage: Zeitraum inline + Einlesen-Plus ----
 const FC={base:null,x:0,own:null};
 function fCalDraw(){const el=document.getElementById('fCal');if(!el)return;const A=$('#fFrom').value||'',B=$('#fTo').value||'',key=A+'|'+B;
- if(!FC.base||key!==FC.own){FC.base=A||TODAY;{const e=pd(wkStart(FC.base));e.setDate(e.getDate()+28);FC.x=A&&B&&B>=ds(e)?Math.min(3,(pd(B).getFullYear()-e.getFullYear())*12+pd(B).getMonth()-e.getMonth()+1):0}FC.own=key}const fmt=d=>d?pd(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}):'–';
+ if(!FC.base||key!==FC.own){FC.base=A||TODAY;{const b0=pd(FC.base);FC.x=A&&B?Math.max(0,Math.min(3,(pd(B).getFullYear()-b0.getFullYear())*12+pd(B).getMonth()-b0.getMonth())):0}FC.own=key}const fmt=d=>d?pd(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}):'–';
  const L=A&&B?days(A,B):[],fd=L.filter(isFer).length;
  el.innerHTML=`<div class="kc-range"><div class="rf${!A?' act':''}"><small>Anreise</small><b>${esc(fmt(A))}</b></div><span style="color:var(--mut)" aria-hidden="true">→</span><div class="rf${A&&!B?' act':''}"><small>Abreise</small><b>${esc(fmt(B))}</b></div></div>
  ${kcStrip(FC.base,FC.x,[A,B],'data-fm')}
