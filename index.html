@@ -710,7 +710,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612191051';window.LV_VERSION=APP_V;
+ const APP_V='202612201814';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -853,12 +853,15 @@ let TX={};
 const F={animal:'katze',count:1,type:'gruppe',loc:'dottingen'};let MB={species:[],perDay:1};const tarOf=o=>TAR.find(t=>t.id===o.tar&&t.a===o.animal)||TAR.find(t=>t.a===o.animal)||null;
 let ferienTouched=false,energieTouched=false;
 
+const enPer=()=>P.energieArt!=='besuch';
+function enAmt(n){return enPer()?(+P.energie||0)*Math.max(1,+n||1):(+P.energie||0)}
+function enTxt(c){return enPer()&&c.n>1?`Energie-Pausch. ${c.n} x ${eur(P.energie)} = ${eur(c.en)}`:`Energie-Pausch. = ${eur(c.en)}`}
 function medGaben(o,L){const m=o.medi;if(!m||!m.on||!L.length)return 0;const k=a=>(a||[]).filter(Boolean).length,cats=Math.max(1,+m.cats||1);
  if(L.length===1)return k(m.arr)*cats;return(k(m.arr)+k(m.dep)+(L.length-2)*k(m.reg))*cats}
 function calc(o){
  const ani=o.animal||'katze',L=days(o.from,o.to),n=o.count;
  if(ani==='mobil'){const m=o.mob||{},per=Math.max(1,+m.perDay||1),pr=+m.price||0,km=+m.km||0,visits=L.length*per,pa=+o.pauschal>0?+o.pauschal:0,sunV=pa?0:L.filter(isSun).length*per;
-  const base=pa||visits*pr,sur=sunV*pr*P.zuschlag/100,kmc=visits*km*P.km,fer=o.ferien?P.ferien*n:0,en=o.energie?P.energie:0,mg=medGaben(o,L),med=mg*P.medi;
+  const base=pa||visits*pr,sur=sunV*pr*P.zuschlag/100,kmc=visits*km*P.km,fer=o.ferien?P.ferien*n:0,en=o.energie?enAmt(n):0,mg=medGaben(o,L),med=mg*P.medi;
   return{L,n,daily:per*pr,sun:sunV,base,sur,fer,en,pa,mg,med,hol:0,lf:0,t:null,ani,per,pr,km,visits,kmc,total:base+sur+fer+en+med+kmc}}
  const t=ani==='katze'?null:tarOf(o),dailyN=ani!=='katze'?tarDaily(t,n):o.type==='gruppe'?P.gruppe*n:P.einzel+P.weitere*(n-1);
  const mueE=ani==='katze'&&o.type==='einzel'&&o.loc==='dottingen',num=(v,d)=>isNaN(parseFloat(v))?d:+v;
@@ -866,7 +869,7 @@ function calc(o){
  const lf=ani==='hund'&&o.lauf?L.length*P.laeufig:0;
  const pa=+o.pauschal>0?+o.pauschal:0;
  const FD=pa?[]:L.filter(isFer),useF=!!o.ferien&&FD.length>0,split=useF&&FD.length<L.length,allF=useF&&!split,daily=allF?dailyF:dailyN;
- const en=o.energie?P.energie:0,mg=medGaben(o,L),med=mg*P.medi,hol=o.hol&&o.hol.on?(+o.hol.betrag||0):0;
+ const en=o.energie?enAmt(n):0,mg=medGaben(o,L),med=mg*P.medi,hol=o.hol&&o.hol.on?(+o.hol.betrag||0):0;
  if(split){const mk=(LL,f)=>{const dd=f?dailyF:dailyN,sun=LL.filter(isSun).length,base=LL.length*dd,sur=sun*dd*P.zuschlag/100,fer=f?P.ferien*n:0;return{L:LL,f,daily:dd,sun,base,sur,fer,zs:base+sur+fer}};
   const runs=[];for(const d of L){const fe=isFer(d),r=runs[runs.length-1];if(r&&r.f===fe)r.L.push(d);else runs.push({f:fe,L:[d]})}const blocks=runs.map(r=>mk(r.L,r.f));const S=k=>blocks.reduce((a,x)=>a+x[k],0);
   const base=S('base'),sur=S('sur'),fer=S('fer'),sun=S('sun');
@@ -890,12 +893,12 @@ function costLines(o,c){
  else t+=c.blocks&&(eF!==P.einzel||wF!==P.weitere)?`Einzelzimmer:\n*Außerhalb der Ferien* ${ez(P.einzel,P.weitere)}\n*In den Ferien* ${ez(eF,wF)}\n\n`:`Einzelzimmer:\n${c.allF?ez(eF,wF):ez(P.einzel,P.weitere)}\n\n`;
  const dl=(LL,dd,f)=>o.type==='gruppe'?`(${LL.length} ${LL.length===1?'Tag':'Tage'}) x ${n>1?n+' Katzen x ':''}${eur(f?gF:P.gruppe)} = ${eur(LL.length*dd)}\n`:`(${LL.length} ${LL.length===1?'Tag':'Tage'}) x ${eur(dd)}${kz?' ('+kz+')':''} = ${eur(LL.length*dd)}\n`;
  if(c.blocks){c.blocks.forEach((k,i)=>{t+=(i?'\n':'')+rngT(k.L)+dl(k.L,k.daily,k.f);if(k.sun)t+=`${k.sun} x Sonn.- u. Feiertag = ${eur(k.sur)}\n`;if(k.fer)t+=`Ferien-Pausch.${n>1?' ('+kz+')':''} = ${eur(k.fer)}\n`;t+=`---------\nZS: *${eur(k.zs)}*\n`});t+='\n';
-  if(c.en)t+=`Energie-Pausch. = ${eur(c.en)}\n`;if(c.med)t+=`Medigabe: ${c.mg} x ${eur(P.medi)} = ${eur(c.med)}\n`;if(c.hol)t+=`Hol- u. Bringservice = ${eur(c.hol)}\n`;return t}
+  if(c.en)t+=`${enTxt(c)}\n`;if(c.med)t+=`Medigabe: ${c.mg} x ${eur(P.medi)} = ${eur(c.med)}\n`;if(c.hol)t+=`Hol- u. Bringservice = ${eur(c.hol)}\n`;return t}
  t+=`*${dm(o.from)} - ${dmy(o.to).slice(0,6)}${o.to.slice(2,4)}*\n`;
  t+=c.pa?`(${c.L.length} Tage) x ${n} ${n>1?'Katzen':'Katze'} Pauschalbetrag = ${eur(c.base)}\n`:o.type==='gruppe'?`(${c.L.length} Tage) x ${n>1?n+' Katzen x ':''}${eur(c.allF?gF:P.gruppe)} = ${eur(c.base)}\n`:`(${c.L.length} Tage) x ${eur(c.daily)}${kz?' ('+kz+')':''} = ${eur(c.base)}\n`;
  if(c.sun)t+=`${c.sun} x Sonn.- u. Feiertag = ${eur(c.sur)}\n`;
  if(c.fer)t+=`Ferien-Pausch.${n>1?' ('+kz+')':''} = ${eur(c.fer)}\n`;
- if(c.en)t+=`Energie-Pausch. = ${eur(c.en)}\n`;
+ if(c.en)t+=`${enTxt(c)}\n`;
  if(c.med)t+=`Medigabe: ${c.mg} x ${eur(P.medi)} = ${eur(c.med)}\n`;
  if(c.hol)t+=`Hol- u. Bringservice = ${eur(c.hol)}\n`;
  return t;
@@ -908,20 +911,20 @@ function costLinesM(o,c){const sp=mobSpecs(o.mob),n=c.n;
  if(c.sun)s+=`${c.sun} x Sonn.- u. Feiertagsbesuch = ${eur(c.sur)}\n`;
  if(c.kmc)s+=`Kilometerpauschale: ${c.visits} x ${String(c.km).replace('.',',')} km x ${eur(P.km)} = ${eur(c.kmc)}\n`;
  if(c.fer)s+=`Ferien-Pausch. = ${eur(c.fer)}\n`;
- if(c.en)s+=`Energie-Pausch. = ${eur(c.en)}\n`;
+ if(c.en)s+=`${enTxt(c)}\n`;
  if(c.med)s+=`Medigabe: ${c.mg} x ${eur(P.medi)} = ${eur(c.med)}\n`;
  return s}
 function costLinesX(o,c){if(o.animal==='mobil')return costLinesM(o,c);const a=o.animal,n=c.n,t=c.t||{name:'?',price:0},w=aw(a,n),hd=a==='hund'?['🐶','LeVa Hundepension Sonnenbühl']:['🐰','LeVa Kleintierpension Sonnenbühl'];
  let s=`${hd[0]} *${hd[1]}:* ${hd[0]} ${t.name}:\n`;
  s+=c.pa?'Pauschalpreis\n\n':`${eur(+t.price)}/ Tag pro ${a==='hund'?'Hund':'Tier'}${t.add!=null&&t.add!==''&&n>1?`, jedes weitere ${eur(+t.add)}/ Tag`:''}\n\n`;
  if(c.blocks){c.blocks.forEach((k,i)=>{s+=(i?'\n':'')+rngT(k.L)+(t.add!=null&&t.add!==''?`(${k.L.length} ${k.L.length===1?'Tag':'Tage'}) x ${eur(k.daily)}${n>1?' ('+n+' '+w+')':''} = ${eur(k.base)}\n`:`(${k.L.length} ${k.L.length===1?'Tag':'Tage'}) x ${n>1?n+' '+w+' x ':''}${eur(+t.price)} = ${eur(k.base)}\n`);if(k.sun)s+=`${k.sun} x Sonn.- u. Feiertag = ${eur(k.sur)}\n`;if(k.fer)s+=`Ferien-Pausch.${n>1?' ('+n+' '+w+')':''} = ${eur(k.fer)}\n`;s+=`---------\nZS: *${eur(k.zs)}*\n`});s+='\n';
-  if(c.lf)s+=`Läufige Hündin: ${c.L.length} x ${eur(P.laeufig)} = ${eur(c.lf)}\n`;if(c.en)s+=`Energie-Pausch. = ${eur(c.en)}\n`;if(c.med)s+=`Medigabe: ${c.mg} x ${eur(P.medi)} = ${eur(c.med)}\n`;if(c.hol)s+=`Hol- u. Bringservice = ${eur(c.hol)}\n`;return s}
+  if(c.lf)s+=`Läufige Hündin: ${c.L.length} x ${eur(P.laeufig)} = ${eur(c.lf)}\n`;if(c.en)s+=`${enTxt(c)}\n`;if(c.med)s+=`Medigabe: ${c.mg} x ${eur(P.medi)} = ${eur(c.med)}\n`;if(c.hol)s+=`Hol- u. Bringservice = ${eur(c.hol)}\n`;return s}
  s+=`*${dm(o.from)} - ${dmy(o.to).slice(0,6)}${o.to.slice(2,4)}*\n`;
  s+=c.pa?`(${c.L.length} Tage) x ${n} ${w} Pauschalbetrag = ${eur(c.base)}\n`:(t.add!=null&&t.add!==''?`(${c.L.length} Tage) x ${eur(c.daily)}${n>1?' ('+n+' '+w+')':''} = ${eur(c.base)}\n`:`(${c.L.length} Tage) x ${n>1?n+' '+w+' x ':''}${eur(+t.price)} = ${eur(c.base)}\n`);
  if(c.sun)s+=`${c.sun} x Sonn.- u. Feiertag = ${eur(c.sur)}\n`;
  if(c.lf)s+=`Läufige Hündin: ${c.L.length} x ${eur(P.laeufig)} = ${eur(c.lf)}\n`;
  if(c.fer)s+=`Ferien-Pausch.${n>1?' ('+n+' '+w+')':''} = ${eur(c.fer)}\n`;
- if(c.en)s+=`Energie-Pausch. = ${eur(c.en)}\n`;
+ if(c.en)s+=`${enTxt(c)}\n`;
  if(c.med)s+=`Medigabe: ${c.mg} x ${eur(P.medi)} = ${eur(c.med)}\n`;
  if(c.hol)s+=`Hol- u. Bringservice = ${eur(c.hol)}\n`;
  return s}
@@ -1442,8 +1445,8 @@ $('#wPrev').onclick=()=>{wk=add(wk,-7);renderOcc()};$('#wNext').onclick=()=>{wk=
 
 // ---- Preise ----
 const PG={prices:['gruppe','einzel','weitere','gruppeF','einzelF','weitereF','ferien','energie'],pricesMobil:['mobil','km'],pricesAll:['zuschlag','medi']};
-function renderPrices(){for(const id in PG)$('#'+id).innerHTML=PG[id].map(k=>`<div><label for="p-${k}">${PL[k]}</label><input type="number" step="0.5" min="0" id="p-${k}" value="${+P[k]}"></div>`).join('')}
-async function savePrices(){for(const k in PL){const el=document.getElementById('p-'+k);if(!el)continue;const v=parseFloat(el.value);if(!isNaN(v))P[k]=v}readTarEd();lsSave();
+function renderPrices(){for(const id in PG)$('#'+id).innerHTML=PG[id].map(k=>`<div><label for="p-${k}">${PL[k]}</label><input type="number" step="0.5" min="0" id="p-${k}" value="${+P[k]}"></div>`+(k==='energie'?`<div><label for="p-energieArt">Energiepauschale berechnen</label><select id="p-energieArt" style="width:100%"><option value="katze"${enPer()?' selected':''}>pro Katze</option><option value="besuch"${enPer()?'':' selected'}>einmal pro Besuch</option></select></div>`:'')).join('')}
+async function savePrices(){{const ea=document.getElementById('p-energieArt');if(ea)P.energieArt=ea.value==='besuch'?'besuch':'katze'}for(const k in PL){const el=document.getElementById('p-'+k);if(!el)continue;const v=parseFloat(el.value);if(!isNaN(v))P[k]=v}readTarEd();lsSave();
  if(db){try{await db.doc('settings/prices').set({...P});await db.doc('settings/tarife').set({list:[...TAR,...TAR0.filter(t=>!TAR.some(x=>x.id===t.id)).map(t=>({id:t.id,del:true}))]})}catch(e){toast('Speichern fehlgeschlagen');return}}
  toast('Preise gespeichert');renderCalc();renderTasks()}
 document.querySelectorAll('.psave').forEach(b=>b.onclick=savePrices);
