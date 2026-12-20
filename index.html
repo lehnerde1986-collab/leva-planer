@@ -741,7 +741,7 @@ body.noFab .fab{display:none}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612201847';window.LV_VERSION=APP_V;
+ const APP_V='202612201851';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1853,7 +1853,7 @@ function openNewK(d){const st=d||TODAY;NB={A:st,B:null,m:st.slice(0,7),x:0,base:
   sug.querySelectorAll('[data-cid]').forEach(x=>x.onclick=()=>takeCust(KUN.find(c=>c.id===x.dataset.cid)))};
  nbDraw()}
 const lastBook=name=>{const c=custOf(name);const S=new Set([normN(name),...(c?[normN(c.name),...(c.aliases||[])]:[])]);return BOOK.filter(b=>S.has(normN(b.name))).sort((a,b)=>a.from<b.from?1:-1)[0]};const _lbX=name=>BOOK.filter(b=>normN(b.name)===normN(name)).sort((a,b)=>a.from<b.from?1:-1)[0];
-function takeCust(c){if(!c)return;const lb=lastBook(c.name)||{};const o={...c,...lb};NB.name=c.name;NB.cid=c.id;$('#nbName').value=c.name;$('#nbSug').hidden=true;
+function takeCust(c){if(!c)return;const lb=lastBook(c.name)||{};const o={...c,...lb};NB.name=c.name;NB.cid=c.id;$('#nbName').value=c.name;$('#nbSug').hidden=true;$('#nbName').blur();
  NB.cat=catOf({animal:o.animal||'katze',loc:o.loc,type:o.type,room:lb.room});NB.n=+o.count||1;NB.pet=lb.pet||c.pets||'';NB.tar=o.tar||'';NB.lauf=!!o.lauf;NB.hol=!!(o.hol&&o.hol.on);NB.holB=o.hol&&o.hol.betrag?String(o.hol.betrag).replace('.',','):'';if(o.mob)NB.mob={species:[...(o.mob.species||[])],perDay:o.mob.perDay||1,price:o.mob.price||'',km:o.mob.km||''};
  const k=$('#nbKnown');k.hidden=false;k.innerHTML=esc('✓ Bestandskunde – Angaben der '+(lb.id?'letzten Buchung':'Kundenkartei')+' übernommen: '+labOf({...o,count:NB.n})+(NB.pet?' ('+NB.pet+')':''))+tkPills(c,NB.pet);nbDraw()}
 function nbObj(){const c=NB.cat;const animal={hun:'hund',kle:'kleintier',mob:'mobil'}[c]||'katze';const L=days(NB.A,NB.B||'');const num=v=>parseFloat(String(v||'').replace(',','.'))||0;
@@ -1992,7 +1992,7 @@ function sugHTML(L){return L.map(c=>{const T=petsOf(c),ph=phOf(c)[0];return`<but
  inp.addEventListener('input',()=>{const L=custSuggest(inp.value);box.hidden=!L.length;box.innerHTML=sugHTML(L)});
  inp.addEventListener('blur',()=>setTimeout(hide,200));
  box.addEventListener('mousedown',e=>e.preventDefault());
- box.addEventListener('click',e=>{const b=e.target.closest('[data-cid]');if(!b)return;const c=KUN.find(x=>x.id===b.dataset.cid);if(!c)return;inp.value=c.name;hide();lastRead={...(lastRead||{}),roh:c.name,cust:c.id};try{applyCust(c,{})}catch(x){}try{showReadPh(c)}catch(x){}renderCalc();toast('Bestandskunde übernommen: '+c.name)})})();
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-cid]');if(!b)return;const c=KUN.find(x=>x.id===b.dataset.cid);if(!c)return;inp.value=c.name;hide();inp.blur();lastRead={...(lastRead||{}),roh:c.name,cust:c.id};try{applyCust(c,{})}catch(x){}try{showReadPh(c)}catch(x){}renderCalc();toast('Bestandskunde übernommen: '+c.name)})})();
 // ---- Grundriss Münsingen ----
 const FPW=1000,FPH=671;
 const FPR={'d-blau':{x:0,y:0,w:195,h:314},'d-rot':{x:195,y:0,w:184,h:314},'d-moos':{x:0,y:314,w:195,h:357},'d-gelb':{x:195,y:314,w:184,h:357},'d-braun':{x:379,y:0,w:621,h:219},flur:{x:379,y:219,w:245,h:211,flur:true},'d-eingang':{x:379,y:430,w:621,h:241}};
