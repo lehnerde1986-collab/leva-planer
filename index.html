@@ -492,9 +492,9 @@ body.noFab .fab{display:none}
 .pv-step{display:flex;align-items:center;gap:10px;margin:22px 0 8px;font-weight:700;font-size:16px}
 .pv-step i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--pine);color:#1f2a1c;display:grid;place-items:center;font-size:14px;flex:none}
 .pv-in{display:flex;gap:8px;align-items:stretch}.pv-in input{flex:1;min-width:0}
-.pv-plus{flex:none;width:52px;min-height:48px;border-radius:12px;border:1.5px dashed var(--pine);background:transparent;color:var(--pine);display:grid;place-items:center;cursor:pointer;padding:0}
-.pv-plus svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;transition:transform .15s}
-.pv-plus[aria-expanded=true]{border-style:solid;background:rgba(181,217,165,.12)}.pv-plus[aria-expanded=true] svg{transform:rotate(45deg)}
+.pv-plus{flex:none;width:52px;min-height:48px;border-radius:12px;border:1.5px solid rgba(181,217,165,.55);background:rgba(181,217,165,.14);color:var(--pine);display:grid;place-items:center;cursor:pointer;padding:0}
+.pv-plus svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.pv-plus[aria-expanded=true]{background:var(--pine);color:#1f2a1c;border-color:var(--pine)}.pv-plus[aria-expanded=true] svg{transform:scale(1.08)}
 .pv-pop{border:1px solid var(--line);border-radius:14px;background:#2b2b2b;padding:4px;margin-top:8px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
 .pv-pop button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;width:100%;padding:11px 10px;border-radius:10px;font-weight:600;color:var(--ink)}
 .pv-pop button+button{border-top:1px solid var(--line);border-radius:0 0 10px 10px}
@@ -539,7 +539,7 @@ body.noFab .fab{display:none}
   <div class="nfwrap">
     <div class="card">
       <div class="pv-step" style="margin-top:0"><i>1</i>Kunde</div>
-      <div class="pv-in"><input id="fName" aria-label="Kunde" placeholder="Name eintippen …"><button type="button" class="pv-plus" id="rdPlus" aria-expanded="false" aria-controls="rdPop" aria-label="Anfrage aus WhatsApp einlesen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="pv-in"><input id="fName" aria-label="Kunde" placeholder="Name eintippen …"><button type="button" class="pv-plus" id="rdPlus" aria-expanded="false" aria-controls="rdPop" aria-label="Anfrage aus WhatsApp einlesen und automatisch ausfüllen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 4.9L17.8 9.8l-4.9 1.9L11 16.6l-1.9-4.9L4.2 9.8l4.9-1.9z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button></div>
       <div class="pv-pop" id="rdPop" hidden><button type="button" id="bShot"><span class="pvi" data-i="photo"></span><span>Screenshot einlesen<small>WhatsApp-Bild – füllt alles automatisch aus</small></span></button><button type="button" id="bText" aria-expanded="false" aria-controls="textBox"><span class="pvi" data-i="clip"></span><span>Text einfügen<small>kopierte Nachricht einfügen und auslesen</small></span></button></div>
       <label class="drop" id="drop"><input type="file" id="file" accept="image/*"><span id="dropTxt"></span></label>
       <div id="textBox" hidden>
