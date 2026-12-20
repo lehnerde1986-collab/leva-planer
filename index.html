@@ -596,7 +596,7 @@ body.kc-dragging{-webkit-user-select:none;user-select:none}
 .kc-t .eu.paid{background:#2f8f4e;color:#fff}.kc-t .eu.rest{background:#d9534f;color:#fff}
 .kc-t .rds{margin-left:auto;display:flex;flex:none;padding-left:2px;cursor:pointer}.kc-t .rds i{width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}.kc-t .rds i+i{margin-left:-5px}
 .kc-t.res .hd{background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(0,0,0,.2) 6px 12px)}
-.kc-t.anf{border-style:dashed;background:color-mix(in srgb,var(--c) 12%,#fff);box-shadow:none}.kc-t.anf .hd{background:transparent;color:#202124}
+.kc-t.anf{border-style:dashed;border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,#fff);box-shadow:none}.kc-t.anf .hd{background:color-mix(in srgb,var(--c) 15%,#fff);color:color-mix(in srgb,var(--c) 65%,#000)}.kc-t.anf .bt{color:#202124}
 @media(min-width:700px){.kc-t .hd{height:24px}.kc-t .nm{font-size:13.5px}.kc-t .bt{height:30px}.kc-t .sb{font-size:12px}.kc-t .tp,.kc-t .eu{font-size:11.5px;line-height:17px}}
 .kc-leg b{font-style:normal}.lg-okb{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#fff;color:#2c7a3a;font-size:10px}
 .lg-env{font-size:10px;font-weight:900;border-radius:6px;padding:0 4px;background:#f2b648;color:#3a2a00}.lg-env.ok{background:#e8f5e2;color:#2f6b2a}
@@ -842,7 +842,7 @@ nav button:focus-visible .ic{outline:2px solid #b5d9a5;outline-offset:2px}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612202342';window.LV_VERSION=APP_V;
+ const APP_V='202612202343';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
