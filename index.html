@@ -938,7 +938,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612211052';window.LV_VERSION=APP_V;
+ const APP_V='202612211054';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1551,7 +1551,7 @@ function fpGroupsDO(DO){const p={};Object.keys(FPR).forEach(k=>p[k]=k);const f=k
  return Object.values(g).map(L=>{const ids=L.filter(k=>!FPR[k].flur),fl=L.length>ids.length;const RS=ids.map(room);return{ids,fl,max:RS.reduce((a,r)=>a+(+r.max||0),0)+(fl&&ids.length?2:0),soft:RS.reduce((a,r)=>a+(+r.soft||0),0)+(fl&&ids.length?2:0)}}).filter(g=>g.ids.length)}
 // Live-Belegung im Bestätigen-Fenster (mit vorgemerkten Türen und Umzügen)
 function liveCtx(r,st,ani,day){const er=b=>(st.mv&&st.mv[b.id])||b.room;const DO=st.doors||doorsOn(day);
- const here=BOOK.filter(b=>(b.animal||'katze')===ani&&b.from<=day&&b.to>=day);
+ const here=BOOK.filter(b=>b.id!==r.id&&(b.animal||'katze')===ani&&b.from<=day&&b.to>=day);
  const occ=id=>here.filter(b=>er(b)===id).reduce((a,b)=>a+(+b.count||1),0)+(st.room===id&&r.from<=day&&r.to>=day?(+r.count||1):0);
  const G=ani==='katze'?fpGroupsDO(DO):[];const gOf=id=>{const g=G.find(x=>x.ids.includes(id));return g&&(g.ids.length>1||g.fl)?g:null};
  const stat=id=>{const rm=room(id),g=gOf(id);if(rm.nocap){const n=occ(id);return{n,lv:'ok',t:n?`${n} ${aw(ani,n)} da`:'leer'}}
@@ -1576,7 +1576,7 @@ function planSVG(area,list,st,best,r,ani,cmp){const P0=planDef(area);if(!P0)retu
   const occ=L.here.filter(b=>L.er(b)===g.id).map(b=>({b,nw:false}));if(on&&r.from<=day&&r.to>=day)occ.push({b:{id:'__neu',name:r.name,count:r.count},nw:true});
   const pw=Math.min(g.w-2*I-16,180),ph=44,cols=Math.max(1,Math.floor((g.w-2*I-8)/(pw+8))),x0=cx-(cols*(pw+8)-8)/2,y0=g.y+I+(grp?116:100);
   occ.forEach((o,i)=>{const x=x0+(i%cols)*(pw+8),y=y0+Math.floor(i/cols)*(ph+8);if(y+ph>g.y+g.h-I)return;const b=o.b,nmB=splitN(b.name).last||shortN(b.name),mv=st.mv&&st.mv[b.id],gd=cmp&&cmp.good.some(n=>normN(n)===normN(b.name)),bd=cmp&&cmp.bad.some(([n])=>normN(n)===normN(b.name));
-   const mark=o.nw?'NEU':gd?'👍':bd?'⚠':mv?'↪':'';
+   const mark=o.nw?(r._edit?'':'NEU'):gd?'👍':bd?'⚠':mv?'↪':'';
    tok+=`<g class="pltok${o.nw?' nw':''}" data-tok="${esc(b.id)}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${esc(b.name)}, ${+b.count||1} ${aw(ani,+b.count||1)}${gd?', hat sich gut verstanden':''}${bd?', war problematisch':''} – ziehen zum Umsetzen"><rect width="${pw}" height="${ph}" rx="22" fill="${o.nw?'#1f6b3a':'#fff'}" stroke="${o.nw?'#fff':bd?'#a12a2a':gd?'#2f9e5b':'#3a3550'}" stroke-width="${gd||bd?4:2}" ${mv?'stroke-dasharray="7 5"':''}/><text x="${ph/2-2}" y="${ph/2+1}" font-size="20" font-weight="800" fill="${o.nw?'#fff':'#3a3550'}" text-anchor="middle" dominant-baseline="central">${+b.count||1}</text><text x="${ph-4}" y="${ph/2+1}" font-size="21" font-weight="700" fill="${o.nw?'#fff':'#1f1d2b'}" dominant-baseline="central">${esc(nmB.length>9&&pw<170?nmB.slice(0,8)+'.':nmB)}</text>${mark?`<text x="${pw-12}" y="${ph/2+1}" font-size="${mark==='NEU'?15:19}" font-weight="900" fill="${o.nw?'#d7f5c6':bd?'#a12a2a':'#1f6b3a'}" text-anchor="end" dominant-baseline="central">${mark}</text>`:''}</g>`})});
  let wl='';[...P0.R,...P0.X,...P0.T.filter(Boolean)].forEach(g=>wl+=`<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" fill="none"/>`);
  s+=`<g stroke="${INK}" stroke-width="10" pointer-events="none">${wl}</g><rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="${INK}" stroke-width="18" pointer-events="none"/>`;
@@ -2113,16 +2113,34 @@ function suggestMue(o){const h=compat(o);const L=mueRooms(o).map(rm=>({rm,ck:che
  const inR=rm=>BOOK.filter(y=>y.room===rm.id&&y.from<=o.to&&y.to>=o.from).map(y=>normN(y.name));
  const sc=x=>(x.ck.lv==='ok'?0:10)-(o.type==='gruppe'?x.ck.peak/100:0)-(inR(x.rm).some(n=>h.good.some(g=>normN(g)===n))?30:0)+(inR(x.rm).some(n=>h.bad.some(([g])=>normN(g)===n))?40:0);
  L.sort((a,b)=>sc(a)-sc(b));return L[0]?L[0].rm:null}
-function openRoomPick(id,ret){const b=BOOK.find(x=>x.id===id);if(!b)return;const cur=b.room,mine=+b.count||1,h=compat(b);
- const rows=mueRooms(b).filter(r=>b.type!=='einzel'||!days(b.from,b.to).some(d=>grpOf(r.id,d))).map(r=>{const cp=capOf(r.id,b),occ=cp.occ,after=cp.after,MX=cp.max,full=r.id!==cur&&!cp.sameG&&after>MX;
-  const inR=BOOK.filter(y=>y.id!==b.id&&y.room===r.id&&y.from<=b.to&&y.to>=b.from).map(y=>normN(y.name));
-  const seg=Array.from({length:MX},(_,i)=>`<i class="${i<occ?'o':i<after?'m':''}"></i>`).join('')+(after>MX?`<i class="x">+${after-MX}</i>`:'');
-  return`<button class="kc-rm${full?' full':''}${r.id===cur?' cur':''}" data-r="${r.id}" data-full="${full?1:''}" aria-label="${esc(r.name)}, ${after} von ${MX}${full?', voll':''}${r.id===cur?', aktuelles Zimmer':''}"><span class="rdot" style="background:${r.c}"></span><span class="rnm"><b>${esc(r.name)}${inR.some(n=>h.good.some(g=>normN(g)===n))?' 👍':''}${inR.some(n=>h.bad.some(([g])=>normN(g)===n))?' ⚠':''}</b>${cp.g?`<small style="color:var(--mut);font-size:12px">Tür offen: ${esc(grpName(cp.g))}</small>`:''}<span class="cap" aria-hidden="true">${seg}</span></span><span class="rnum">${r.id===cur?'<span style="color:var(--pine)">✓ aktuell</span>':full?'<span class="kc-full2">voll</span>':''}<small>${after} / ${MX}</small></span></button>`}).join('');
- openSheetK(sheetHead('Zimmer für '+esc(shortN(b.name)))+hintFor(b)+`<p class="note" style="margin:0 0 8px">${esc(shortN(b.name))} bringt ${mine} ${mine>1?'Katzen':'Katze'} mit. Gezählt wird der vollste Tag im Zeitraum.</p><div class="kc-rlist">${rows}</div>`,true);
- $('#sheet').querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{const to=x.dataset.r;if(to===cur){ret?ret():closeSheet();return}
-  if(x.dataset.full){const r=room(to),cp=capOf(to,b);openSheetK(sheetHead('Achtung: Zimmer voll')+`<div class="kc-hn bad" style="font-size:14.5px">⚠ <b>${esc(cp.g?grpName(cp.g):r.name)}</b>: Die Maximalbelegung von ${cp.max} Katzen ist im Zeitraum schon erreicht. Mit ${esc(shortN(b.name))} wären es <b>${cp.after}</b>.</div><button class="btn sec kc-full" id="ovNo">Anderes Zimmer wählen</button><button class="btn bad kc-full" id="ovYes">Trotzdem verlegen</button>`,true);
-   $('#ovNo').onclick=()=>openRoomPick(id,ret);$('#ovYes').onclick=()=>askWhy(b,to);return}
-  askWhy(b,to)})}
+function openRoomPick(id,ret){const b0=BOOK.find(x=>x.id===id);if(!b0)return;const ani=b0.animal||'katze';
+ const PA=ani==='katze'?(room(b0.room).loc==='undingen'?'undingen':room(b0.room).loc==='dottingen'?'dottingen':null):ani==='hund'?'hund':ani==='kleintier'?'klein':null;
+ if(!PA){toast('Für diese Buchung gibt es keinen Raumplan');return}
+ const r={...b0,_edit:true},SD=days(b0.from,b0.to);const st={room:b0.room,day:SD.includes(TODAY)?TODAY:b0.from,mv:{},doors:null};const cmp=ani==='katze'?compat(b0):null;const KD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+ const draw=()=>{const sy=[$('#sheet'),$('#modal')].map(e=>e?e.scrollTop:0);const di=SD.indexOf(st.day);
+  const list=ROOMS.filter(rm=>roomAni(rm)===ani&&(PA==='dottingen'?rm.loc==='dottingen':PA==='undingen'?rm.loc==='undingen':true)).map(rm=>({rm,ck:{lv:'ok',t:''}}));
+  const mvL=Object.entries(st.mv).map(([i,to])=>{const x=BOOK.find(y=>y.id===i);return x?{x,to}:null}).filter(Boolean);const ch=st.room!==b0.room||mvL.length||st.doors;
+  openSheetK(sheetHead('Zimmer für '+esc(shortN(b0.name)))+`<div class="plday"><button class="navbtn" id="plPrev" aria-label="Tag zurück"${di<=0?' disabled':''}>‹</button><span><b>Belegung ${KD[pd(st.day).getDay()]} ${esc(dm(st.day))}</b><small>${st.day===TODAY?'heute':st.day===b0.from?'Anreisetag':st.day===b0.to?'Abreisetag':'Tag '+(di+1)+' von '+SD.length}</small></span><button class="navbtn" id="plNext" aria-label="Tag vor"${di>=SD.length-1?' disabled':''}>›</button></div>`
+   +planSVG(PA,list,st,null,r,ani,cmp)
+   +`<p class="small" style="margin:4px 0 6px">Zimmer antippen oder ${esc(splitN(b0.name).last||b0.name)} hineinziehen = neues Zimmer · andere Katzen ziehen = umsetzen${PA==='dottingen'?' · Tür antippen = auf/zu':''}.</p>`
+   +(st.room!==b0.room?`<div class="plnote"><b>Neues Zimmer:</b> ${esc(room(b0.room).name)} → <b>${esc(room(st.room).name)}</b></div>`:'')
+   +(st.doors?`<div class="plnote">Türen geändert – gilt ab ${esc(dm(st.day))} bis ${esc(dm(b0.to))}. <button class="btn sec pl-x" id="plDoorX">Zurücksetzen</button></div>`:'')
+   +(mvL.length?`<div class="plnote"><b>Umsetzen am ${esc(dm(st.day>TODAY?st.day:TODAY))}</b> (kommt in Dennis' To-Do):${mvL.map(({x,to})=>`<div class="plmv"><span>${esc(splitN(x.name).last||x.name)}: ${esc(room(x.room).name)} → <b>${esc(room(to).name)}</b></span><button class="btn sec pl-x" data-mvx="${esc(x.id)}">Zurück</button></div>`).join('')}</div>`:'')
+   +(cmp?hintFor(b0):'')
+   +`<div style="display:flex;gap:8px;margin-top:14px"><button class="btn sec" id="rpX" style="flex:1">Abbrechen</button><button class="btn" id="rpOk" style="flex:2"${ch?'':' disabled'}>Speichern</button></div>`,true);
+  $('#sheet').scrollTop=sy[0];$('#modal').scrollTop=sy[1];
+  const sv=$('#sheet').querySelector('.plsvg');
+  sv.querySelectorAll('[data-room]').forEach(x=>{x.onclick=()=>{st.room=x.dataset.room;draw()};x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();x.onclick()}}});
+  plDrag(sv,(tid,to)=>{if(tid==='__neu'){st.room=to;draw();return}const x=BOOK.find(y=>y.id===tid);if(!x)return;if(to===x.room)delete st.mv[tid];else st.mv[tid]=to;draw()});
+  sv.querySelectorAll('[data-pdoor]').forEach(g=>{const t=()=>{const D={...(st.doors||doorsOn(st.day))};D[g.dataset.pdoor]=!D[g.dataset.pdoor];Object.keys(D).forEach(k=>{if(!D[k])delete D[k]});st.doors=D;draw()};g.onclick=t;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+  if($('#plPrev'))$('#plPrev').onclick=()=>{if(di>0){st.day=SD[di-1];draw()}};if($('#plNext'))$('#plNext').onclick=()=>{if(di<SD.length-1){st.day=SD[di+1];draw()}};
+  if($('#plDoorX'))$('#plDoorX').onclick=()=>{st.doors=null;draw()};$('#sheet').querySelectorAll('[data-mvx]').forEach(x=>x.onclick=()=>{delete st.mv[x.dataset.mvx];draw()});
+  $('#rpX').onclick=()=>{ret?ret():closeSheet()};
+  const saveRest=async()=>{const at=st.day>TODAY?st.day:TODAY;for(const[i,to]of Object.entries(st.mv)){const x=BOOK.find(y=>y.id===i);if(x&&x.room!==to)await put('bookings',{...x,room:to,relo:[...(x.relo||[]),{at,from:x.room,to,by:b0.name}]})}
+   if(st.doors){const P={...DPLAN};for(const d of days(st.day,b0.to)){if(Object.keys(st.doors).length)P[d]={...st.doors};else delete P[d]}DPLAN=P;await saveDoors()}};
+  $('#rpOk').onclick=async()=>{if(st.room===b0.room){await saveRest();closeSheet();toast('Gespeichert');return}
+   const to=st.room;askWhy(b0,to,async mv=>{const cur=BOOK.find(x=>x.id===b0.id)||b0;closeSheet();await put('bookings',{...cur,room:to,moves:[...(cur.moves||[]),mv]});await saveRest();toast(shortN(b0.name)+' → '+room(to).name+' · gespeichert')})}};
+ draw()}
 const WHY=['Verträgt sich nicht mit anderen Katzen','Kommt mit Geschwistern zusammen','Platz für neue Gäste schaffen','Braucht mehr Ruhe','Krank / Medigabe'];
 function askWhy(b,to,done){const from=b.room;
  openSheetK(sheetHead('Warum wird '+esc(shortN(b.name))+' verlegt?')+`<p class="note" style="margin:0 0 8px">${esc(room(from).name)} → <b style="color:var(--ink)">${esc(room(to).name)}</b>. Der Grund wird gespeichert, damit die App beim nächsten Mal Hinweise geben kann.</p><div class="kc-rlist">${WHY.map(w=>`<button class="btn sec kc-why" data-why="${esc(w)}" aria-pressed="false">${esc(w)}</button>`).join('')}</div><label for="whyX">Eigener Grund</label><input id="whyX" placeholder="z. B. faucht ständig"><button class="btn big" id="whyOk">Verlegen und speichern</button>`,true);
