@@ -23,6 +23,7 @@ public class PlanWidget extends AppWidgetProvider {
     static final String ACT_TICK = "de.lehner.levaplaner.PLAN_TICK";
     static final String ACT_PREV = "de.lehner.levaplaner.PLAN_PREV";
     static final String ACT_NEXT = "de.lehner.levaplaner.PLAN_NEXT";
+    static final String ACT_TODAY = "de.lehner.levaplaner.PLAN_TODAY";
     static final int MAX_OFF = 6;
 
     static String today() { return day(0); }
@@ -55,11 +56,11 @@ public class PlanWidget extends AppWidgetProvider {
     public void onReceive(Context c, Intent i) {
         super.onReceive(c, i);
         String a = i.getAction();
-        if (ACT_PREV.equals(a) || ACT_NEXT.equals(a)) {
+        if (ACT_PREV.equals(a) || ACT_NEXT.equals(a) || ACT_TODAY.equals(a)) {
             int id = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
             if (id < 0) return;
             SharedPreferences p = prefs(c);
-            int off = p.getInt("off_" + id, 0) + (ACT_NEXT.equals(a) ? 1 : -1);
+            int off = ACT_TODAY.equals(a) ? 0 : p.getInt("off_" + id, 0) + (ACT_NEXT.equals(a) ? 1 : -1);
             if (off < 0) off = 0;
             if (off > MAX_OFF) off = MAX_OFF;
             p.edit().putInt("off_" + id, off).apply();
@@ -105,6 +106,8 @@ public class PlanWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.plan_next, off < MAX_OFF && planFile(c, day(off + 1)).exists() ? View.VISIBLE : View.INVISIBLE);
         v.setOnClickPendingIntent(R.id.plan_prev, nav(c, ACT_PREV, id, 1000 + id * 2));
         v.setOnClickPendingIntent(R.id.plan_next, nav(c, ACT_NEXT, id, 1001 + id * 2));
+        v.setViewVisibility(R.id.plan_today, off > 0 ? View.VISIBLE : View.GONE);
+        v.setOnClickPendingIntent(R.id.plan_today, nav(c, ACT_TODAY, id, 50000 + id));
         Intent open = new Intent(c, MainActivity.class);
         open.setAction(Intent.ACTION_VIEW);
         open.putExtra("view", "belegung");
