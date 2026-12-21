@@ -711,6 +711,12 @@ main{padding-top:6px!important}
 .modal.rpfull .sheet{max-width:none!important;width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:14px max(12px,2vw) calc(14px + env(safe-area-inset-bottom))}
 .modal.rpfull .plw{padding:4px}
 @media (orientation:landscape){.modal.rpfull .plsvg{max-height:calc(100dvh - 150px);width:auto;max-width:100%;margin:0 auto}}
+
+.rpov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
+.rpov img{max-width:100%;max-height:calc(100dvh - 110px);border-radius:10px;object-fit:contain}
+.rpov-b{display:flex;gap:10px;width:min(520px,100%)}.rpov-b .btn{flex:1}
+#kcal .kc-t.res .bt{background-image:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--c) 30%,transparent) 7px 14px)}
+#kcal .kc-t.res{border-style:dashed;border-width:2px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -944,7 +950,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612211126';window.LV_VERSION=APP_V;
+ const APP_V='202612211128';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2113,7 +2119,7 @@ function openTermK(key){const[k,id,ii]=key.split('|');
  const mv=(b.moves||[]).map(m=>`<br>↪ verlegt von ${esc(room(m.from).name)} am ${esc(dm(m.at||b.from))}: „${esc(m.why)}“`).join('');
  const isMue=(b.animal||'katze')==='katze'&&rm.loc==='dottingen';
  openSheetK(sheetHead(esc(b.name))+`<div class="kc-steps">${kStepB(1,'Reserviert',true,false,'1')}${kStepB(2,'Kosten verschickt',sent,!sent,'✉')}${kStepB(3,'Bestätigt',!res,sent&&res,'3')}</div>
- <p class="note" style="margin:0"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${ccol(cat)};margin-right:6px"></span>${esc(cname(cat))} · ${esc(labOf(b))}${b.pet?' ('+esc(b.pet)+')':''} · ${esc(dmy(b.from))} – ${esc(dmy(b.to))}</p>${tkPills(custOf(b.name),b.pet)}
+ <p class="note" style="margin:0"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${ccol(cat)};margin-right:6px"></span>${esc(cname(cat))} · ${esc(labOf(b))}${b.pet?' ('+esc(b.pet)+')':''} · ${esc(dmy(b.from))} – ${esc(dmy(b.to))}</p>${(()=>{const tk=tkPills(custOf(b.name),b.pet),rp=b.key&&rpArea(b)?(()=>{const u=rpImg(b,'a',true);return u?`<button type="button" class="tkp" id="tRpV" aria-label="Raumplan für den Kunden ansehen"><span class="tkav" style="border-radius:8px"><img src="${u}" alt="" style="object-fit:cover"></span><span class="tkt"><b>Raumplan</b><small>🔑 für den Kunden</small></span><span class="pch" aria-hidden="true">›</span></button>`:''})():'';if(!rp)return tk;return tk?tk.replace(/<\/div>$/,rp+'</div>'):`<div class="tkrow">${rp}</div>`})()}
  <div class="row" style="margin-top:4px"><div><label for="tTA">Bringen am ${esc(dm(b.from))}</label><input class="tpick" id="tTA" value="${esc(b.tA||'')}" placeholder="--:--" readonly inputmode="none"></div><div><label for="tTB">Abholen am ${esc(dm(b.to))}</label><input class="tpick" id="tTB" value="${esc(b.tB||'')}" placeholder="--:--" readonly inputmode="none"></div></div>
  ${isMue?`<div style="margin-top:10px">${hintFor(b)}</div><p class="note" style="margin:4px 0 0">Zimmer: <b style="color:var(--ink)">${esc(rm.name)}</b> <button class="btn sec" id="tRoom" style="min-height:36px;padding:4px 12px;font-size:14px;margin-left:6px">Ändern</button>${mv}</p>`:`<p class="note" style="margin:10px 0 0">${esc(rm.name)}${rm.loc&&rm.loc!=='mobil'?', '+esc(LOCN[rm.loc]):''}${mv}</p>`}
  <div class="kc-cost"><pre class="wa">${esc(costOnly(b.text))}</pre>${b.offen>0?`<p class="note" style="color:var(--warn);font-weight:700;margin:6px 0 0">Noch offen: ${eur(b.offen)}</p>`:''}</div>
@@ -2129,6 +2135,7 @@ function openTermK(key){const[k,id,ii]=key.split('|');
  $('#tCp').onclick=async()=>{copy(b.text||'');if(res&&!sent){await save({sent:true});openTermK(key);setTimeout(()=>toastU('Kopiert und als verschickt markiert',async()=>{await save({sent:false});if($('#modal').classList.contains('on'))openTermK(key)}),400)}};
  $('#tEd').onclick=()=>{$('#modal').classList.remove('mid');editBooking(b.id)};
  if($('#tRp'))$('#tRp').onclick=()=>copyPlanImg(b);
+ if($('#tRpV'))$('#tRpV').onclick=()=>{const u=rpImg(b,'a',true);const ov=document.createElement('div');ov.className='rpov';ov.innerHTML=`<img src="${u}" alt="Raumplan"><div class="rpov-b"><button class="btn sec" data-x>Schließen</button><button class="btn" data-c>🔑 Raumplan kopieren</button></div>`;document.body.appendChild(ov);ov.querySelector('[data-x]').onclick=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)ov.remove()};ov.querySelector('[data-c]').onclick=()=>copyPlanImg(b)};
  if($('#tConf'))$('#tConf').onclick=async()=>{await save({st:'b',sent:true});openTermK(key);toast('Bestätigt')};
  $('#tDel').onclick=async()=>{const x=$('#tDel');if(!x.dataset.sure){x.dataset.sure=1;x.lastChild.textContent='Wirklich stornieren?';x.classList.remove('sec');x.classList.add('bad');return}const keep=JSON.parse(JSON.stringify(b));closeSheet();await del('bookings',b.id);toastU('Buchung von '+b.name+' storniert',()=>put('bookings',keep))}}
 // ---- Verträglichkeit ----
