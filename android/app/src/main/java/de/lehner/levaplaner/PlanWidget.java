@@ -143,8 +143,7 @@ public class PlanWidget extends AppWidgetProvider {
         open.putExtra("view", "belegung");
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 7, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        v.setOnClickPendingIntent(R.id.plan_img, pi);
-        v.setOnClickPendingIntent(R.id.plan_date, pi);
+        v.setOnClickPendingIntent(R.id.plan_open, pi);
         m.updateAppWidget(id, v);
     }
 

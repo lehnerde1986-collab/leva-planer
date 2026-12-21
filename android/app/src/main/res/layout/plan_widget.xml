@@ -10,6 +10,10 @@
             android:layout_marginStart="6dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:gravity="center"
             android:text="Heute" android:textSize="14sp" android:textStyle="bold" android:textColor="#ffffff"
             android:background="@drawable/plan_today" android:contentDescription="Zurück zu heute" android:visibility="gone"/>
+        <TextView android:id="@+id/plan_open" android:layout_width="wrap_content" android:layout_height="match_parent"
+            android:layout_marginStart="6dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:gravity="center"
+            android:text="App ↗" android:textSize="14sp" android:textStyle="bold" android:textColor="#2f2b40"
+            android:background="@drawable/plan_btn" android:contentDescription="LeVa-App öffnen"/>
         <TextView android:id="@+id/plan_date" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
             android:gravity="center" android:textSize="15sp" android:textStyle="bold" android:textColor="#202124" android:maxLines="1" android:ellipsize="end"/>
         <TextView android:id="@+id/plan_next" android:layout_width="44dp" android:layout_height="match_parent"
