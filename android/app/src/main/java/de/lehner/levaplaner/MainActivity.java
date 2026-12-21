@@ -158,6 +158,22 @@ public class MainActivity extends Activity {
                 return true;
             } catch (Exception e) { return false; }
         }
+        @JavascriptInterface public boolean setPlanR(String day, int j, String b64) {
+            try {
+                if (day == null || !day.matches("\\d{4}-\\d{2}-\\d{2}") || b64 == null || j < 0 || j > 20) return false;
+                int k = b64.indexOf(',');
+                byte[] data = Base64.decode(k >= 0 ? b64.substring(k + 1) : b64, Base64.DEFAULT);
+                File f = new File(getFilesDir(), "plan-" + day + "-r" + j + ".png");
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(data); }
+                File[] old = getFilesDir().listFiles();
+                String t = PlanWidget.today();
+                if (old != null) for (File x : old) {
+                    String n = x.getName();
+                    if (n.startsWith("plan-") && n.length() >= 15 && n.substring(5, 15).compareTo(t) < 0) x.delete();
+                }
+                return true;
+            } catch (Exception e) { return false; }
+        }
         @JavascriptInterface public void planDone() {
             try { PlanWidget.refreshAll(MainActivity.this); } catch (Exception ignored) {}
         }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/plan_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@drawable/plan_bg" android:padding="6dp">
+    android:orientation="vertical" android:background="@drawable/plan_bg" android:padding="5dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:orientation="horizontal" android:gravity="center_vertical">
         <TextView android:id="@+id/plan_prev" android:layout_width="44dp" android:layout_height="match_parent"
             android:gravity="center" android:text="‹" android:textSize="28sp" android:textStyle="bold" android:textColor="#2f2b40"
@@ -18,7 +18,7 @@
     </LinearLayout>
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <ImageView android:id="@+id/plan_img" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:scaleType="fitCenter" android:contentDescription="@string/plan_label"/>
+            android:scaleType="fitXY" android:contentDescription="@string/plan_label"/>
         <TextView android:id="@+id/plan_empty" android:layout_width="match_parent" android:layout_height="match_parent"
             android:gravity="center" android:padding="12dp" android:textColor="#3a3550" android:textSize="15sp"
             android:text="@string/plan_empty" android:visibility="gone"/>

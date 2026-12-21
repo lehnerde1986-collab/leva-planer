@@ -25,6 +25,7 @@ public class PlanWidget extends AppWidgetProvider {
     static final String ACT_NEXT = "de.lehner.levaplaner.PLAN_NEXT";
     static final String ACT_TODAY = "de.lehner.levaplaner.PLAN_TODAY";
     static final int MAX_OFF = 6;
+    static final double[] RATIOS = {0.8, 1.0, 1.15, 1.3, 1.45, 1.6, 1.8, 2.0, 2.3};
 
     static String today() { return day(0); }
 
@@ -45,6 +46,35 @@ public class PlanWidget extends AppWidgetProvider {
     static File planFile(Context c, String day) { return new File(c.getFilesDir(), "plan-" + day + ".png"); }
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("planwidget", Context.MODE_PRIVATE); }
+
+    static File pickFile(Context c, AppWidgetManager m, int id, String day) {
+        double want = 1.34;
+        try {
+            android.os.Bundle o = m.getAppWidgetOptions(id);
+            boolean land = c.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+            int w = land ? o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH) : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+            int h = land ? o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+            if (w > 0 && h > 60) want = (w - 12.0) / (h - 52.0);
+        } catch (Throwable ignored) {}
+        int best = -1; double bd = 1e9;
+        for (int j = 0; j < RATIOS.length; j++) {
+            File f = new File(c.getFilesDir(), "plan-" + day + "-r" + j + ".png");
+            if (!f.exists()) continue;
+            double d = Math.abs(Math.log(RATIOS[j] / want));
+            if (d < bd) { bd = d; best = j; }
+        }
+        if (best >= 0) return new File(c.getFilesDir(), "plan-" + day + "-r" + best + ".png");
+        return planFile(c, day);
+    }
+
+    static boolean hasDay(Context c, String day) {
+        return planFile(c, day).exists() || new File(c.getFilesDir(), "plan-" + day + "-r1.png").exists();
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) {
+        draw(c, m, id);
+    }
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -88,7 +118,7 @@ public class PlanWidget extends AppWidgetProvider {
     static void draw(Context c, AppWidgetManager m, int id) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.plan_widget);
         int off = prefs(c).getInt("off_" + id, 0);
-        File f = planFile(c, day(off));
+        File f = pickFile(c, m, id, day(off));
         Bitmap bm = null;
         if (f.exists()) {
             try { bm = BitmapFactory.decodeFile(f.getAbsolutePath()); } catch (Throwable ignored) { bm = null; }
@@ -103,7 +133,7 @@ public class PlanWidget extends AppWidgetProvider {
         }
         v.setTextViewText(R.id.plan_date, label(off));
         v.setViewVisibility(R.id.plan_prev, off > 0 ? View.VISIBLE : View.INVISIBLE);
-        v.setViewVisibility(R.id.plan_next, off < MAX_OFF && planFile(c, day(off + 1)).exists() ? View.VISIBLE : View.INVISIBLE);
+        v.setViewVisibility(R.id.plan_next, off < MAX_OFF && hasDay(c, day(off + 1)) ? View.VISIBLE : View.INVISIBLE);
         v.setOnClickPendingIntent(R.id.plan_prev, nav(c, ACT_PREV, id, 1000 + id * 2));
         v.setOnClickPendingIntent(R.id.plan_next, nav(c, ACT_NEXT, id, 1001 + id * 2));
         v.setViewVisibility(R.id.plan_today, off > 0 ? View.VISIBLE : View.GONE);
