@@ -954,7 +954,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612211201';window.LV_VERSION=APP_V;
+ const APP_V='202612211203';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1138,7 +1138,7 @@ const rngT=LL=>{const a=LL[0],b=LL[LL.length-1];return`*${dm(a)} - ${dmy(b).slic
 function aggB(c,o){const G=[];for(const k of c.blocks){let g=G.find(x=>x.e===!!k.e&&x.daily===k.daily);if(!g){g={e:!!k.e,daily:k.daily,n:0,base:0,sun:0,sur:0,f:true};G.push(g)}g.n+=k.L.length;g.base+=k.base;g.sun+=k.sun;g.sur+=k.sur;if(!k.f)g.f=false}
  const rm=e=>c.mix?(e?'Einzelzimmer':'Gruppenzimmer'):((o.type||'gruppe')==='gruppe'?'Gruppenzimmer':'Einzelzimmer');
  G.forEach(g=>{g.lab=rm(g.e)+(G.filter(x=>x.e===g.e).length>1&&g.f?' in den Ferien':'')});return G}
-function costLines(o,c){return costLinesB(o,c)+(c&&c.disc?`---------\nSumme = ${eur(c.full)}\nRabatt${c.rab&&c.rab.pct?' ('+String(c.rab.v).replace('.',',')+' %)':''} = - ${eur(c.disc)}\n`:'')}
+function costLines(o,c){return costLinesB(o,c)+(c&&c.disc?`---------\nSumme = ${eur(c.full)}\nRabatt = - ${eur(c.disc)}\n`:'')}
 function costLinesB(o,c){
  if((o.animal||'katze')!=='katze')return costLinesX(o,c);
  const pens=o.loc==='dottingen'?'Dottingen':'Sonnenbühl';
@@ -1264,7 +1264,7 @@ Familie Lehner 🌺`;
  return t}
 function waText(o,c){
  let t=costLines(o,c);
- t+=`---------------------\n  *${eur(c.total)}*\n\n`;if(c.disc)t+=`Statt ${eur(c.full)} zahlt ihr nur ${eur(c.total)} – ihr spart ${eur(c.disc)}! 🎉\n\n`;
+ t+=`---------------------\n  *${eur(c.total)}*\n\n`;
  if((o.animal||'katze')!=='katze')return t+(TX[o.animal]||TXD[o.animal]);
  const key='katze-'+(o.loc==='dottingen'?'d':'u')+'-'+(o.type==='einzel'?'einzel':'gruppe');
  t+=(TX[key]||catFooter(o.loc==='dottingen'?'dottingen':'undingen')).replace(/\{energie\}/g,eur(P.energie));
