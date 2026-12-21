@@ -906,7 +906,7 @@ body.kbd nav,body.kbd .fab{display:none!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612211009';window.LV_VERSION=APP_V;
+ const APP_V='202612211012';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1953,8 +1953,8 @@ function renderK(){try{renderTmMiss()}catch(e){}const box=$('#kcal');if(!box)ret
  const KO=kOrder(),ko=k=>{const i=KO.indexOf(k);return i<0?99:i};
  const evT=(e,d)=>d===e.from?tMin(e.tA):d===e.to?tMin(e.tB):9999;
  const sortD=d=>(x,y)=>ko(x.cat)-ko(y.cat)||(x.to<y.to?-1:x.to>y.to?1:0)||(evT(x,d)-evT(y,d))||cmpN(x.name,y.name);
- const ct=e=>+((e.b&&e.b.created)||(e.r&&e.r.created)||0),LN={};const lanes=(A,off)=>{const end=[];A.sort((x,y)=>ct(x)-ct(y)||(x.from<y.from?-1:x.from>y.from?1:0)||cmpN(x.name,y.name)).forEach(e=>{let i=0;while(end[i]&&end[i]>=e.from)i++;end[i]=e.to;LN[e.k+e.id+'|'+(e.i||0)]=off+i});return end.length};
- const nB=lanes(EH.filter(e=>e.st!=='a'),0),nQ=lanes(EH.filter(e=>e.st==='a'),0);EH.filter(e=>e.st==='a').forEach(e=>{LN[e.k+e.id+'|'+(e.i||0)]+=nB+(nB?1:0)});
+ const ct=e=>+((e.b&&e.b.created)||(e.r&&e.r.created)||0),LN={};const lanes=(A,off,keep)=>{const end=[];(keep?A:A.sort((x,y)=>ct(x)-ct(y)||(x.from<y.from?-1:x.from>y.from?1:0)||cmpN(x.name,y.name))).forEach(e=>{let i=0;while(end[i]&&end[i]>=e.from)i++;end[i]=e.to;LN[e.k+e.id+'|'+(e.i||0)]=off+i});return end.length};
+ const act=EH.filter(e=>e.to>=TODAY),nA=lanes([...act.filter(e=>e.st!=='a').sort((x,y)=>ct(x)-ct(y)),...act.filter(e=>e.st==='a').sort((x,y)=>ct(x)-ct(y))],0,1);lanes(EH.filter(e=>e.to<TODAY),nA);const nB=0,nQ=0;
  const tile=(e,d)=>{const isA=d===e.from,isB=d===e.to,bk=e.k==='b'?e.b:null;
   const tp=(dir,t,ok)=>t?`<span class="tp${ok?' g':''}">${dir} ${esc(t)}</span>`:'';
   let pills='';if(e.st!=='a'){if(isA)pills+=tp('▶',e.tA,!!e.arr);if(isB)pills+=tp('◀',e.tB,!!e.dep)}
