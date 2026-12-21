@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plan_label">Raumplan Münsingen</string>
+    <string name="plan_desc">Raumplan der Katzenpension Münsingen für heute – wer kommt (an) und wer geht (ab)</string>
+    <string name="plan_empty">LeVa Planer einmal öffnen, dann erscheint hier der Raumplan.</string>
+</resources>

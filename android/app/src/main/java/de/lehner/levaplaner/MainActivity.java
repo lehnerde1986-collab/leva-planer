@@ -17,6 +17,9 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.util.Base64;
+import java.io.File;
+import java.io.FileOutputStream;
 
 public class MainActivity extends Activity {
     static final String HOME = "https://lehnerde1986-collab.github.io/leva-planer/";
@@ -63,7 +66,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        if (b != null) web.restoreState(b); else web.loadUrl(HOME);
+        if (b != null) web.restoreState(b); else web.loadUrl("belegung".equals(getIntent().getStringExtra("view")) ? HOME + "#belegung" : HOME);
     }
 
     String version() {
@@ -78,6 +81,14 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             Toast.makeText(this, "Konnte den Link nicht öffnen", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        if (i != null && "belegung".equals(i.getStringExtra("view")) && web != null)
+            web.evaluateJavascript("try{show('belegung')}catch(e){location.hash='belegung'}", null);
     }
 
     @Override protected void onResume() { super.onResume(); web.onResume(); }
@@ -113,6 +124,28 @@ public class MainActivity extends Activity {
                 return true;
             } catch (Exception e) { return false; }
         }
+        @JavascriptInterface public boolean hasPlanWidget() {
+            try { return AppWidgetManagerHolder.count(MainActivity.this) > 0; } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface public boolean setPlan(String day, String b64) {
+            try {
+                if (day == null || !day.matches("\\d{4}-\\d{2}-\\d{2}") || b64 == null) return false;
+                int k = b64.indexOf(',');
+                byte[] data = Base64.decode(k >= 0 ? b64.substring(k + 1) : b64, Base64.DEFAULT);
+                File f = PlanWidget.planFile(MainActivity.this, day);
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(data); }
+                File[] old = getFilesDir().listFiles();
+                String t = PlanWidget.today();
+                if (old != null) for (File x : old) {
+                    String n = x.getName();
+                    if (n.startsWith("plan-") && n.endsWith(".png") && n.substring(5, n.length() - 4).compareTo(t) < 0) x.delete();
+                }
+                return true;
+            } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface public void planDone() {
+            try { PlanWidget.refreshAll(MainActivity.this); } catch (Exception ignored) {}
+        }
         @JavascriptInterface public void setBar(String hex) {
             runOnUiThread(() -> {
                 try {
@@ -123,6 +156,13 @@ public class MainActivity extends Activity {
                     d.setSystemUiVisibility(d.getSystemUiVisibility() & ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR));
                 } catch (Exception ignored) {}
             });
+        }
+    }
+
+    static class AppWidgetManagerHolder {
+        static int count(android.content.Context c) {
+            android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(c);
+            return m.getAppWidgetIds(new android.content.ComponentName(c, PlanWidget.class)).length;
         }
     }
 }
