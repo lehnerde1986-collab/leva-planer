@@ -943,7 +943,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612211103';window.LV_VERSION=APP_V;
+ const APP_V='202612211114';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1686,7 +1686,7 @@ function dayDetail(s){const bs=BOOK.filter(b=>s>=b.from&&s<=b.to);
 
 // ---- Buchung bearbeiten ----
 function editBooking(id){const b0=BOOK.find(x=>x.id===id);if(!b0)return;
- const ani=b0.animal||'katze';const st={from:b0.from,to:b0.to,count:b0.count,type:b0.type||'gruppe',room:b0.room,pauschal:b0.pauschal||0,ferien:b0.ferien,energie:b0.energie,fT:!!b0.fT,eT:!!b0.eT,mode:null,over:false};
+ const ani=b0.animal||'katze';const st={from:b0.from,to:b0.to,count:b0.count,type:b0.type||'gruppe',room:b0.room,pauschal:b0.pauschal||0,ferien:b0.ferien,energie:b0.energie,fT:!!b0.fT,eT:!!b0.eT,mode:null,over:false,key:!!b0.key};const keyOK=()=>ani==='katze'&&(room(st.room).loc==='dottingen'||st.room==='u-gruppe');
  if(typeof st.ferien!=='boolean')st.ferien=ani==='katze'&&inFerien(days(b0.from,b0.to));if(typeof st.energie!=='boolean')st.energie=ani==='katze'&&inEnergie(days(b0.from,b0.to));if(ani!=='katze'){st.fT=true;st.eT=true}
  const draw=()=>{const L=days(st.from,st.to);if(L.length){if(!st.fT)st.ferien=inFerien(L);if(!st.eT)st.energie=inEnergie(L)}
   const o={...b0,...st,loc:room(st.room).loc||b0.loc||'undingen',skip:b0.id};const c=L.length?calc(o):null;const old=+b0.total||0;
@@ -1698,7 +1698,7 @@ function editBooking(id){const b0=BOOK.find(x=>x.id===id);if(!b0)return;
   <label${ani!=='katze'?' hidden':''}>Zimmerart</label><div class="seg" id="eType"${ani!=='katze'?' hidden':''}><button data-x="gruppe" aria-pressed="${st.type==='gruppe'}">Gruppenzimmer</button><button data-x="einzel" aria-pressed="${st.type==='einzel'}">Einzelzimmer</button></div>
   <label for="eRoom">Zimmer</label><select id="eRoom">${ROOMS.filter(r=>roomAni(r)===ani).map(r=>{const k=L.length?check(r,o):{t:''};return`<option value="${r.id}" ${r.id===st.room?'selected':''}>${esc(r.name)} (${LOCN[r.loc]})${k.t?' – '+esc(k.t):''}</option>`}).join('')}</select>
   ${ck.lv==='warn'?'<div class="alert warn">Achtung, Maximalanzahl bald erreicht.</div>':''}${ck.lv==='bad'?`<div class="alert bad">${ck.ex?'Achtung, Einzelzimmer belegt!':'Achtung, Überbelegung!'}</div><label class="chk"><input type="checkbox" id="eOver" ${st.over?'checked':''}> Trotzdem so eintragen</label>`:''}${ck.lv==='lock'?'<div class="alert bad">Dieses Zimmer ist nicht als Einzelzimmer nutzbar.</div>':''}
-  <label class="chk"><input type="checkbox" id="eFer" ${st.ferien?'checked':''}> Ferienpauschale</label><label class="chk"><input type="checkbox" id="eEn" ${st.energie?'checked':''}> Energiepauschale</label>
+  <label class="chk"><input type="checkbox" id="eFer" ${st.ferien?'checked':''}> Ferienpauschale</label><label class="chk"><input type="checkbox" id="eEn" ${st.energie?'checked':''}> Energiepauschale</label>${keyOK()?`<label class="chk"><input type="checkbox" id="eKey" ${st.key?'checked':''}> 🔑 Schlüssel – Kunde kommt mit eigenem Schlüssel</label>`:''}
   ${c?`<div class="card" style="margin-top:14px;background:var(--bg)"><div class="lines"><div><span>Bisheriger Preis (bezahlt)</span><span>${eur(old)}</span></div><div><span>Neu berechnet (${c.L.length} Tage${c.sun?', '+c.sun+' × Sonn-/Feiertag':''})</span><span>${eur(c.total)}</span></div>${mode==='neu'?`<div style="font-weight:700;border-bottom:0"><span>Noch offen</span><span>${eur(Math.max(0,c.total-old))}</span></div>`:''}</div>
   <label>Preis</label><div class="seg" id="eMode"><button data-x="alt" aria-pressed="${mode==='alt'}">Bisherigen Preis behalten</button><button data-x="neu" aria-pressed="${mode==='neu'}">Neu berechnen</button></div>
   <p class="small">Bei früherer Abholung gibt es keine Rückerstattung – dann den bisherigen Preis behalten.</p></div>`:'<p class="note">Bitte Anreise und Abreise eintragen.</p>'}
@@ -1711,10 +1711,11 @@ function editBooking(id){const b0=BOOK.find(x=>x.id===id);if(!b0)return;
   $('#eFer').onchange=e=>{sync();st.ferien=e.target.checked;st.fT=true;st.mode=null;draw()};
   $('#eEn').onchange=e=>{sync();st.energie=e.target.checked;st.eT=true;st.mode=null;draw()};
   if($('#eOver'))$('#eOver').onchange=e=>{st.over=e.target.checked};
+  if($('#eKey'))$('#eKey').onchange=e=>{st.key=e.target.checked};
   $('#eBack').onclick=()=>openTermK('b|'+b0.id+'|0');
   $('#eSave').onclick=async()=>{sync();if(!c){toast('Bitte Datum eintragen');return}if(ck.lv==='lock'){toast('Bitte anderes Zimmer wählen');return}if(ck.lv==='bad'&&!st.over){toast('Bitte erst bestätigen');return}
    const o2={...b0,...st,loc:room(st.room).loc||b0.loc||'undingen'};const c2=calc(o2);const neu=mode==='neu';
-   const bk={...b0,from:st.from,to:st.to,count:st.count,type:st.type,room:st.room,pauschal:st.pauschal,ferien:st.ferien,energie:st.energie,fT:st.fT,eT:st.eT,loc:o2.loc,total:neu?c2.total:old,text:neu?waExt(o2,c2,old):b0.text,offen:neu?Math.max(0,c2.total-old):(b0.offen||0)};
+   const bk={...b0,from:st.from,to:st.to,count:st.count,type:st.type,room:st.room,pauschal:st.pauschal,ferien:st.ferien,energie:st.energie,fT:st.fT,eT:st.eT,key:keyOK()&&st.key,loc:o2.loc,total:neu?c2.total:old,text:neu?waExt(o2,c2,old):b0.text,offen:neu?Math.max(0,c2.total-old):(b0.offen||0)};
    const fin=async()=>{if(neu)copy(bk.text);closeSheet();await put('bookings',bk);toast(neu?'Gespeichert – Text mit offenem Betrag kopiert':'Gespeichert – Preis unverändert')};
    if(bk.room!==b0.room&&ani==='katze'&&room(b0.room).loc==='dottingen'&&room(bk.room).loc==='dottingen'){askWhy({...b0,from:bk.from,to:bk.to},bk.room,mv=>{bk.moves=[...(b0.moves||[]),mv];fin()});return}
    fin()};
@@ -2448,7 +2449,7 @@ function rpImg(b,kind){try{const area=rpArea(b);if(!area)return null;const P0=pl
  const F='"Fira Sans",sans-serif',INK='#2f2b40',GR='#2f9e5b';const mixW=(hex,a)=>{const n=parseInt(String(hex).slice(1),16);const f=v=>Math.round(v*a/100+255*(1-a/100));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
  x.fillStyle='#fffdf7';x.fillRect(0,0,W,H);
  x.fillStyle='#202124';x.font='800 26px '+F;x.fillText(`${kind==='a'?'Bringen':'Abholen'}: ${shortN(b.name)} · ${labOf(b)}`,PAD,40);
- const tm=kind==='a'?b.tA:b.tB;x.fillStyle='#6b6253';x.font='600 17px '+F;x.fillText(`${KDOW[pd(d).getDay()]} ${dm(d)}${tm?' · '+tm:''}${ani==='katze'?' · '+(b.type==='einzel'?'Einzelzimmer':'Gruppenzimmer'):''} · ${room(b.room).name}`,PAD,68);
+ const tm=kind==='a'?b.tA:b.tB;x.fillStyle='#6b6253';x.font='600 17px '+F;x.fillText(`${KDOW[pd(d).getDay()]} ${dm(d)}${tm?' · '+tm:''}${ani==='katze'?' · '+(b.type==='einzel'?'Einzelzimmer':'Gruppenzimmer'):''} · ${room(b.room).name}${b.key&&kind==='a'?' · 🔑 mit Schlüssel':''}`,PAD,68);
  x.save();x.translate(PAD+20*sc,top+20*sc);x.scale(sc,sc);
  const here=BOOK.filter(y=>(y.animal||'katze')===ani&&y.from<=d&&y.to>=d);const occ=id=>here.filter(y=>y.room===id).reduce((a,y)=>a+(+y.count||1),0);
  const G=area==='dottingen'?fpGroups(d):[];const gOf=id=>{const g=G.find(z=>z.ids.includes(id));return g&&(g.ids.length>1||g.fl)?g:null};const tg=gOf(b.room),tids=tg?tg.ids:[b.room];
@@ -2457,18 +2458,22 @@ function rpImg(b,kind){try{const area=rpArea(b);if(!area)return null;const P0=pl
  P0.R.forEach(g=>{const rm=room(g.id);x.fillStyle=mixW(rm.c,30);x.fillRect(g.x,g.y,g.w,g.h)});
  P0.R.forEach(g=>{const rm=room(g.id),gg=gOf(g.id),o=gg?gg.ids.reduce((a,k)=>a+occ(k),0):occ(g.id),m=gg?gg.max:+rm.max;x.fillStyle=rm.c;x.beginPath();x.roundRect(g.x+10,g.y+10,g.w-20,58,10);x.fill();const on=k6on(rm.c);x.fillStyle=on;x.textBaseline='middle';x.textAlign='left';x.font='700 28px '+F;x.fillText(rm.name.replace(/es Zimmer$/,'').replace(/ \(grün\)$/,''),g.x+26,g.y+39);x.textAlign='right';x.font='700 '+(gg?21:24)+'px '+F;x.fillText(rm.nocap?`${o} da`:`${gg?'gemeinsam ':''}${o}/${m}`,g.x+g.w-26,g.y+39)});
  x.strokeStyle=INK;x.lineWidth=10;[...P0.R,...P0.X].forEach(r=>x.strokeRect(r.x,r.y,r.w,r.h));x.lineWidth=18;x.strokeRect(0,0,P0.W,P0.H);
- const DO=area==='dottingen'?doorsOn(d):{};(P0.D||[]).forEach(dr=>{const op=!dr.out&&DO[dr.id];x.fillStyle=op?'#bfe3cb':'#f6f2ea';if(dr.o==='v')x.fillRect(dr.p-10,dr.s,20,dr.e-dr.s);else x.fillRect(dr.s,dr.p-10,dr.e-dr.s,20);if(dr.out){x.fillStyle='#9b8c72';x.fillRect(dr.s+4,dr.p-7,dr.e-dr.s-8,14)}});
+ const DO=area==='dottingen'?doorsOn(d):{};(P0.D||[]).forEach(dr=>{const op=!dr.out&&DO[dr.id];x.fillStyle=op?'#bfe3cb':'#f6f2ea';if(dr.o==='v')x.fillRect(dr.p-10,dr.s,20,dr.e-dr.s);else x.fillRect(dr.s,dr.p-10,dr.e-dr.s,20);if(dr.out){x.fillStyle='#9b8c72';x.fillRect(dr.s+4,dr.p-7,dr.e-dr.s-8,14)}else{x.fillStyle=INK;if(dr.o==='v'){x.fillRect(dr.p-15,dr.s-4,30,8);x.fillRect(dr.p-15,dr.e-4,30,8)}else{x.fillRect(dr.s-4,dr.p-15,8,30);x.fillRect(dr.e-4,dr.p-15,8,30)}}});
  if(area==='dottingen')FPF.forEach(dr=>{x.fillStyle='#f6f2ea';x.fillRect(dr.p-10,dr.s,20,dr.e-dr.s);x.fillStyle='#9b8c72';x.fillRect(dr.p-7,dr.s+4,14,dr.e-dr.s-8)});
  // Zielzimmer-Rahmen
  x.strokeStyle=GR;x.lineWidth=8;tids.forEach(id=>{const g=P0.R.find(z=>z.id===id);if(g){x.beginPath();x.roundRect(g.x+8,g.y+8,g.w-16,g.h-16,16);x.stroke()}});
  const g=P0.R.find(z=>z.id===b.room);if(!g){x.restore();return null}
  const lx=g.x+g.w/2,ly=g.y+Math.max(110,g.h*.62);
- // Weg von der Haustür (nur Münsingen)
- if(area==='dottingen'){const WP={'d-eingang':[],'d-gelb':[[1085,710],[620,710]],'d-moos':[[1085,710],[532,710],[532,580],[260,580]],'d-braun':[[1085,710],[532,710],[532,540],[875,540]],'d-rot':[[1085,710],[532,710],[532,540],[875,540],[875,160],[620,160]],'d-blau':[[1085,710],[532,710],[532,540],[875,540],[875,160],[532,160],[260,160]]}[b.room]||[];
-  const pts=[[1085,850],...WP];const lp=pts[pts.length-1];if(Math.abs(lp[0]-lx)>2)pts.push([lx,lp[1]]);pts.push([lx,lp[1]<ly?ly-38:ly+38]);x.strokeStyle=GR;x.lineWidth=12;x.lineCap='round';x.lineJoin='round';x.setLineDash([26,16]);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.setLineDash([]);x.fillStyle=GR;x.beginPath();x.arc(1085,858,18,0,7);x.fill()}
+ x.font='800 34px '+F;const nm=shortN(b.name),tw=x.measureText(nm).width,bw=tw+90,bh=76;
+ // Weg von der Haustür (nur Münsingen), immer durch die Türmitten
+ if(area==='dottingen'){const WP={'d-eingang':[[1085,735]],'d-gelb':[[1085,710],[620,710]],'d-moos':[[1085,710],[532,710],[532,580],[270,580]],'d-braun':[[1085,710],[532,710],[532,540],[875,540],[875,250]],'d-rot':[[1085,710],[532,710],[532,540],[875,540],[875,160],[620,160]],'d-blau':[[1085,710],[532,710],[532,540],[875,540],[875,160],[532,160],[260,160]]}[b.room]||[];
+  const pts=[[1085,850],...WP],lp=pts[pts.length-1];let ex;
+  if(Math.abs(lp[1]-ly)<bh/2){ex=lp[0]<lx?lx-bw/2:lx+bw/2;pts.push([ex,lp[1]])}else{const sx=lp[0]<lx-bw/2?lx-bw/2-24:lp[0]>lx+bw/2?lx+bw/2+24:lp[0];if(sx!==lp[0])pts.push([sx,lp[1]]);pts.push([sx,ly]);if(sx<lx-bw/2||sx>lx+bw/2)pts.push([sx<lx?lx-bw/2:lx+bw/2,ly]);else pts[pts.length-1]=[sx,lp[1]<ly?ly-bh/2:ly+bh/2]}
+  x.strokeStyle=GR;x.lineWidth=12;x.lineCap='round';x.lineJoin='round';x.setLineDash([26,16]);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.setLineDash([]);x.fillStyle=GR;x.beginPath();x.arc(1085,858,18,0,7);x.fill()}
  // Namensschild
- x.font='800 34px '+F;const nm=shortN(b.name),tw=x.measureText(nm).width,bw=tw+90,bh=76;x.fillStyle='#fff';x.strokeStyle=GR;x.lineWidth=6;x.beginPath();x.roundRect(lx-bw/2,ly-bh/2,bw,bh,16);x.fill();x.stroke();
+ x.fillStyle='#fff';x.strokeStyle=GR;x.lineWidth=6;x.beginPath();x.roundRect(lx-bw/2,ly-bh/2,bw,bh,16);x.fill();x.stroke();
  x.fillStyle=GR;x.font='800 30px '+F;x.textAlign='left';x.fillText(kind==='a'?'▶':'◀',lx-bw/2+18,ly+1);x.fillStyle='#202124';x.font='800 34px '+F;x.fillText(nm,lx-bw/2+60,ly+1);
+ if(b.key&&kind==='a'){x.font='40px '+F;x.textAlign='center';x.fillText('🔑',lx+bw/2+6,ly-bh/2-4)}
  x.restore();return c.toDataURL('image/jpeg',.82)}catch(e){return null}}
 function famDesired(){const out=[],end=ds(add(pd(TODAY),30));const CB=BOOK.filter(b=>b.st!=='r'&&b.to>=TODAY&&b.from<=end);
  const lab=b=>`${shortN(b.name)} · ${labOf(b)}${b.pet?' ('+b.pet+')':''}`;
@@ -2476,7 +2481,7 @@ const where=(b,d)=>{if((b.animal||'katze')!=='katze')return'';if(1)return room(b
  const ev={};
  for(const b of CB){const a=areaOf(b);
   if(a==='mob'){const per=(b.mob&&b.mob.perDay)||1;for(const d of days(b.from,b.to)){if(d<TODAY||d>end)continue;out.push({id:`leva_${b.id}_m_${d}`,a,date:d,time:'',text:`Mobile Versorgung: ${shortN(b.name)}${per>1?' ('+per+'× täglich)':''}`})}continue}
-  if(b.from>=TODAY&&b.from<=end){ev[a+'|'+b.from]=1;const pay=Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0));out.push({id:`leva_${b.id}_a`,a,date:b.from,time:b.tA||'',rimg:rpArea(b)?{b,kind:'a'}:null,text:`Bringen: ${lab(b)}${where(b)} · ${eur(pay)} kassieren`,img:{b,kind:'a',sum:pay},ph:phOf(custOf(b.name)).slice(0,3)})}
+  if(b.from>=TODAY&&b.from<=end){ev[a+'|'+b.from]=1;const pay=Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0));out.push({id:`leva_${b.id}_a`,a,date:b.from,time:b.tA||'',rimg:rpArea(b)?{b,kind:'a'}:null,text:`${b.key?'🔑 ':''}Bringen: ${lab(b)}${b.key?' · kommt mit Schlüssel':''}${where(b)} · ${eur(pay)} kassieren`,img:{b,kind:'a',sum:pay},ph:phOf(custOf(b.name)).slice(0,3)})}
   if(b.to>=TODAY&&b.to<=end){ev[a+'|'+b.to]=1;out.push({id:`leva_${b.id}_d`,a,date:b.to,time:b.tB||'',rimg:rpArea(b)?{b,kind:'d'}:null,text:`Abholen: ${lab(b)}${where(b,b.to)}${b.offen>0?' · Achtung: noch '+eur(+b.offen)+' kassieren':''}`,img:b.offen>0?{b,kind:'d',sum:+b.offen}:null,ph:phOf(custOf(b.name)).slice(0,3)})}}
  for(const b of BOOK)(b.relo||[]).forEach((m,i)=>{if(m.at<TODAY||m.at>end)return;out.push({id:`leva_${b.id}_mv${i}`,a:'mue',date:m.at,time:'',text:`Umsetzen: ${lab(b)} von ${room(m.from).name} nach ${room(m.to).name}`})});
  const DN={mue:'Pension Münsingen',und:'Katzen Undingen versorgen',hun:'Hunde versorgen',kle:'Kleintiere versorgen'};
