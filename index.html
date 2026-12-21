@@ -349,7 +349,7 @@ body.noFab .fab{display:none}
 #kcal.mini .kc-heads{box-shadow:0 6px 12px -6px rgba(0,0,0,.6),0 -12px 0 0 var(--card);border-radius:0}
 #kcal.mini .kc-dh{padding:3px 1px 4px}
 @media(prefers-reduced-motion:reduce){.kc-dh .hol,.kc-dq{transition:none}}.kc-trk{will-change:transform}
-.kc-heads{display:grid;gap:4px;padding:8px 6px 6px;border-bottom:1px solid var(--line);align-items:stretch}
+.kc-heads{display:grid;gap:1px;padding:8px 6px 6px;border-bottom:1px solid var(--line);align-items:stretch}
 .kc-fb{grid-row:1;background:#e5484d;color:#fff;font:700 12px 'Fira Sans';border-radius:999px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 2px 2px;min-width:0}
 .kc-heads.hasfb .kc-dh{grid-row:2}
 #kcal.mini .kc-fb{font-size:11px;padding-top:1px;padding-bottom:1px}
@@ -364,7 +364,7 @@ body.noFab .fab{display:none}
 .kc-dq i.qo{background:transparent;border:1.5px dashed var(--c);line-height:14px;color:var(--ink)}
 .kc-dq sup{position:absolute;top:-9px;right:-9px;height:13px;font-size:8.5px;line-height:13px;border-radius:5px;background:#e5484d;color:#fff;font-weight:800;padding:0 3px;z-index:2;box-shadow:0 0 0 2px var(--card);white-space:nowrap;vertical-align:0}
 .kc-bw{position:relative;padding:4px 0 10px;min-height:140px}
-.kc-cl{position:absolute;inset:0;display:grid;gap:4px;padding:0 6px;pointer-events:none}
+.kc-cl{position:absolute;inset:0;display:grid;gap:1px;padding:0 6px;pointer-events:none}
 .kc-cl>div{background:#3a3a3a;border-radius:12px}
 .kc-cl>div.fer{background:color-mix(in srgb,#e5484d 16%,#3a3a3a)}
 .kc-cl>div.t{background:#46503f}
@@ -577,9 +577,9 @@ nav button:active{transform:scale(.94)}nav button{transition:transform .08s}
 body.kc-dragging{-webkit-user-select:none;user-select:none}
 @media(prefers-reduced-motion:reduce){.kc-ghost{animation:none}.kc-mg .kc-md.kc-drop::before{animation:none}}
 
-.kc-days{position:relative;z-index:1;display:grid;column-gap:4px;padding:0 6px;align-items:start}
+.kc-days{position:relative;z-index:1;display:grid;column-gap:1px;row-gap:3px;padding:3px 6px 4px;align-items:start}
 .kc-col{display:flex;flex-direction:column;gap:4px;padding:3px 2px 4px;min-width:0}
-.kc-qs{height:6px}
+.kc-qs{height:3px;grid-column:1/-1}
 .kc-t{display:block;width:100%;box-sizing:border-box;border:1.5px solid var(--c);border-radius:9px;overflow:hidden;padding:0;margin:0;background:color-mix(in srgb,var(--c) 40%,#fff);font-family:"Fira Sans",sans-serif;cursor:pointer;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.14);color:#202124}
 .kc-t:focus-visible{outline:2px solid #202124;outline-offset:1px}
 .kc-t .hd{background:var(--c);color:#fff;height:21px;display:flex;align-items:center;gap:3px;padding:0 4px 0 5px;white-space:nowrap;min-width:0;overflow:hidden}
@@ -611,13 +611,13 @@ nav button[aria-selected=true] .ic{background:#b5d9a5;color:#1f1f1f;box-shadow:i
 nav button:active{transform:none}nav button:active .ic{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 0 0 rgba(0,0,0,0)}
 nav button:focus-visible .ic{outline:2px solid #b5d9a5;outline-offset:2px}
 
-.kc-xr{position:relative;z-index:1;display:grid;column-gap:4px;padding:4px 6px 0}
-.kc-xc{display:flex;flex-direction:column;gap:3px;min-width:0;padding:0 2px}
-.kc-xr .kc-fb{margin:0 2px}
+.kc-xr{position:relative;z-index:1;display:grid;column-gap:1px;padding:4px 6px 0}
+.kc-xc{display:flex;flex-direction:column;gap:3px;min-width:0;padding:0}
+.kc-xr .kc-fb{margin:0}
 .kc-bd{display:block;background:#fff3c4;border:1px solid #e9b63c;color:#7a5600;border-radius:7px;font:800 11px "Fira Sans";padding:2px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 #kcal .kc-cl>div.past{background:#e4e4e0}
-.kc-col.past .kc-t{filter:saturate(.3);opacity:.55}
+.kc-t.past,.kc-col.past .kc-t{filter:saturate(.3);opacity:.55}
 .kc-dh.past{opacity:.5}
 
 .kc-bw{overflow:hidden;overflow:clip;transition:height .22s ease}
@@ -668,6 +668,11 @@ body.kbd nav,body.kbd .fab{display:none!important}
 .plnote{background:#2a2a2a;border:1px solid #444;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px}.plmv{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:6px}.plmv span{min-width:0;overflow-wrap:anywhere}
 .pl-x{width:auto!important;margin:0!important;padding:6px 10px!important;font-size:13px!important;min-height:0!important;flex:none}
 .plsvg{touch-action:pan-y}
+
+.tmm{background:#3b3220;border:1.5px solid #e9a03c;border-radius:16px;padding:10px 12px;margin:0 0 10px}.tmm-h{display:block;color:#f3c27a;font-size:15px;margin-bottom:4px}
+.tmm-r{display:flex;align-items:center;gap:8px;border-top:1px solid #5a4a2a;padding-top:6px;margin-top:6px}
+.tmm-o{flex:1;min-width:0;text-align:left;background:none;border:0;color:#f1ece2;font:inherit;font-size:15px;padding:4px 0;cursor:pointer;display:flex;flex-direction:column}.tmm-o small{color:#c9b998;font-size:13px}.tmm-o span{overflow-wrap:anywhere}
+.tmm-x{flex:none;width:40px;height:40px;border-radius:10px;border:0;background:#4d4230;color:#f1ece2;font-size:18px;cursor:pointer}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -756,6 +761,7 @@ body.kbd nav,body.kbd .fab{display:none!important}
 <section class="view on" id="v-kalender">
   <div class="kc-top"><button class="navbtn" id="kPrev" aria-label="Zurück">‹</button><h2 id="kTitle"></h2><button class="navbtn" id="kNext" aria-label="Vor">›</button><button class="kc-tday" id="kToday">Heute</button>
    <div class="kc-vw" id="kVw"><div class="kc-vo" id="kN" role="group" aria-label="Ansicht wählen"><button data-n="1" aria-pressed="false">1 Tag</button><button data-n="3" aria-pressed="false">3</button><button data-n="5" aria-pressed="false">5</button><button data-n="7" aria-pressed="true">7</button></div><button class="kc-vb" id="kVwB" aria-expanded="false" aria-controls="kN" aria-label="Ansicht: 7 Tage – ändern"><span id="kVwL">7</span></button></div></div>
+  <div id="tmMiss"></div>
   <div id="kWeek"><div class="kc" id="kcal"></div></div>
   <div id="mWrap" hidden>
     <div hidden><button id="mPrev"></button><span id="mTitle"></span><button id="mNext"></button></div>
@@ -900,7 +906,7 @@ body.kbd nav,body.kbd .fab{display:none!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612210957';window.LV_VERSION=APP_V;
+ const APP_V='202612211009';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1915,7 +1921,16 @@ function kEntries(){const E=[];
  for(const b of BOOK)E.push({k:'b',id:b.id,b,name:b.name,from:b.from,to:b.to,cat:catOf(b),cnt:cntOf(b),lab:labOf(b),st:b.st==='r'?'r':'b',sent:b.sent!==false,tA:b.tA||'',tB:b.tB||'',room:b.room,arr:b.arr||null,dep:b.dep||null});
  for(const r of REQ){if(r.created&&Date.now()-r.created>EXP)continue;const its=r.items&&r.items.length>1?r.items:[r];its.forEach((o,i)=>E.push({k:'a',id:r.id,i,r,name:r.name,from:o.from||r.from,to:o.to||r.to,cat:catOf(o),cnt:cntOf(o),lab:labOf(o),st:'a'}))}
  return E.filter(e=>e.from&&e.to)}
-function renderK(){const box=$('#kcal');if(!box)return;
+
+// ---- Hinweis: Uhrzeit fehlt (ab 18 Uhr am Vortag) ----
+function tmMissList(){const now=new Date(),out=[];for(const b of BOOK){if(areaOf(b)==='mob')continue;for(const[k,dt,f,nf,w]of[['a',b.from,'tA','noTA','bringt'],['d',b.to,'tB','noTB','holt ab']]){if(b[f]||b[nf]||dt<TODAY)continue;if(k==='a'&&b.arr||k==='d'&&b.dep)continue;const due=pd(dt);due.setDate(due.getDate()-1);due.setHours(18,0,0,0);if(now>=due)out.push({b,k,dt,nf,w})}}return out.sort((x,y)=>x.dt<y.dt?-1:x.dt>y.dt?1:0)}
+function renderTmMiss(){const el=$('#tmMiss');if(!el)return;const L=tmMissList();if(!L.length){el.innerHTML='';return}
+ const wd=d=>d===TODAY?'Heute':d===ds(add(pd(TODAY),1))?'Morgen':KDOW[pd(d).getDay()]+' '+dm(d);
+ el.innerHTML=`<div class="tmm" role="status"><b class="tmm-h">⏰ Uhrzeit noch eintragen</b>${L.map(x=>`<div class="tmm-r"><button class="tmm-o" data-kb="b|${esc(x.b.id)}|0"><span>${esc(wd(x.dt))} ${x.w}: <b>${esc(splitN(x.b.name).last||x.b.name)}</b></span><small>${esc(labOf(x.b))} · Uhrzeit fehlt</small></button><button class="tmm-x" data-tmx="${esc(x.b.id)}|${x.nf}" aria-label="Hinweis für ${esc(x.b.name)} ausblenden">✕</button></div>`).join('')}</div>`;
+ el.querySelectorAll('.tmm-o').forEach(b=>b.onclick=()=>openTermK(b.dataset.kb));
+ el.querySelectorAll('[data-tmx]').forEach(b=>b.onclick=async()=>{const[id,nf]=b.dataset.tmx.split('|');const x=BOOK.find(y=>y.id===id);if(!x)return;await put('bookings',{...x,[nf]:true});renderTmMiss();toast('Hinweis ausgeblendet')})}
+setInterval(()=>{try{renderTmMiss()}catch(e){}},5*60*1000);
+function renderK(){try{renderTmMiss()}catch(e){}const box=$('#kcal');if(!box)return;
  document.querySelectorAll('#kN button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===KN)));
  const month=KN==='m';$('#kWeek').hidden=month;$('#mWrap').hidden=!month;$('#calStat').hidden=!month;renderKLeg();
  $('#kVwL').innerHTML=month?svgI('cal','bi')+'<small>Monat</small>':KN==='1'?'1<small>Tag</small>':KN+'<small>Tage</small>';$('#kVwB').setAttribute('aria-label','Ansicht: '+(month?'Monat':KN==='1'?'1 Tag':KN+' Tage')+' – ändern');
@@ -1938,19 +1953,21 @@ function renderK(){const box=$('#kcal');if(!box)return;
  const KO=kOrder(),ko=k=>{const i=KO.indexOf(k);return i<0?99:i};
  const evT=(e,d)=>d===e.from?tMin(e.tA):d===e.to?tMin(e.tB):9999;
  const sortD=d=>(x,y)=>ko(x.cat)-ko(y.cat)||(x.to<y.to?-1:x.to>y.to?1:0)||(evT(x,d)-evT(y,d))||cmpN(x.name,y.name);
+ const ct=e=>+((e.b&&e.b.created)||(e.r&&e.r.created)||0),LN={};const lanes=(A,off)=>{const end=[];A.sort((x,y)=>ct(x)-ct(y)||(x.from<y.from?-1:x.from>y.from?1:0)||cmpN(x.name,y.name)).forEach(e=>{let i=0;while(end[i]&&end[i]>=e.from)i++;end[i]=e.to;LN[e.k+e.id+'|'+(e.i||0)]=off+i});return end.length};
+ const nB=lanes(EH.filter(e=>e.st!=='a'),0),nQ=lanes(EH.filter(e=>e.st==='a'),0);EH.filter(e=>e.st==='a').forEach(e=>{LN[e.k+e.id+'|'+(e.i||0)]+=nB+(nB?1:0)});
  const tile=(e,d)=>{const isA=d===e.from,isB=d===e.to,bk=e.k==='b'?e.b:null;
-  const tp=(dir,t,ok)=>{const fut=d>=TODAY;if(!t&&!fut)return`<span class="tp">${dir}</span>`;return`<span class="tp${t?'':' y'}${ok?' g':''}">${dir} ${t?esc(t):'?'}</span>`};
+  const tp=(dir,t,ok)=>t?`<span class="tp${ok?' g':''}">${dir} ${esc(t)}</span>`:'';
   let pills='';if(e.st!=='a'){if(isA)pills+=tp('▶',e.tA,!!e.arr);if(isB)pills+=tp('◀',e.tB,!!e.dep)}
   const badge=!isA||e.st==='a'?'':e.st==='b'?'<span class="okb" aria-hidden="true">✓</span>':e.sent?'<span class="env ok" aria-hidden="true">✉✓</span>':'<span class="env" aria-hidden="true">✉!</span>';
   let eu='';if(bk){if(isA){if(e.arr)eu=`<span class="eu paid">✓ ${eur(+e.arr.paid||0)}</span>`;else if(+bk.total>0)eu=`<span class="eu">${eur(+bk.total)}</span>`}if(isB&&!isA&&+bk.offen>0&&!e.dep)eu=`<span class="eu rest">noch ${eur(+bk.offen)}</span>`}
   let rd='';const rm=e.k==='b'&&(e.cat==='mue'||e.cat==='ein')&&room(e.room).loc==='dottingen'?room(e.room):null;
   if(rm){const g=grpOf(e.room,d);const ids=g?[e.room,...g.ids.filter(x=>x!==e.room)].slice(0,3):[e.room];rd=`<span class="rds" role="button" tabindex="0" data-rd="${esc(e.id)}" aria-label="Zimmer: ${esc(rm.name)}${g?' (verbunden: '+esc(grpName(g))+')':''} – ändern">${ids.map(id=>`<i style="background:${room(id).c}"></i>`).join('')}</span>`}
   const lbl=`${e.name}, ${e.lab}, ${dm(e.from)} bis ${dm(e.to)}, ${e.st==='a'?'offene Anfrage':e.st==='r'?'reserviert'+(e.sent?', Kosten verschickt':', Kosten noch nicht verschickt'):'bestätigt'}${isA?', bringt heute'+(e.tA?' um '+e.tA:''):''}${isB?', holt heute ab'+(e.tB?' um '+e.tB:''):''}${e.arr&&isA?', gebracht und bezahlt':''}`;
-  return`<button class="kc-t${e.st==='r'?' res':''}${e.st==='a'?' anf':''}" data-kb="${e.k}|${esc(e.id)}|${e.i||0}" style="--c:${ccol(e.cat)}" aria-label="${esc(lbl)}"><span class="hd">${badge}<span class="nm">${esc(splitN(e.name).last||shortN(e.name))}</span><span class="s1">${pills}</span>${rd}</span><span class="bt"><span class="sb">${esc(e.lab)}</span>${eu}</span></button>`};
- h+=`<div class="kc-days" style="${gt}">`+DA.map(d=>{const L=EH.filter(e=>e.from<=d&&e.to>=d);const B=L.filter(e=>e.st!=='a').sort(sortD(d)),Q=L.filter(e=>e.st==='a').sort(sortD(d));return`<div class="kc-col${d<TODAY?' past':''}">${B.map(e=>tile(e,d)).join('')}${Q.length?'<div class="kc-qs" aria-hidden="true"></div>'+Q.map(e=>tile(e,d)).join(''):''}</div>`}).join('')+'</div>';
+  return`<button class="kc-t${e.st==='r'?' res':''}${e.st==='a'?' anf':''}${d<TODAY?' past':''}" data-ci="${DA.indexOf(d)}" style="grid-column:${DA.indexOf(d)+1};grid-row:${(LN[e.k+e.id+'|'+(e.i||0)]||0)+1};--c:${ccol(e.cat)}" data-kb="${e.k}|${esc(e.id)}|${e.i||0}" aria-label="${esc(lbl)}"><span class="hd">${badge}<span class="nm">${esc(splitN(e.name).last||shortN(e.name))}</span><span class="s1">${pills}</span>${rd}</span><span class="bt"><span class="sb">${esc(e.lab)}</span>${eu}</span></button>`};
+ h+=`<div class="kc-days" style="${gt}">`+DA.map(d=>{const L=EH.filter(e=>e.from<=d&&e.to>=d);return L.map(e=>tile(e,d)).join('')}).join('')+(nQ?`<div class="kc-qs" style="grid-row:${nB+1}" aria-hidden="true"></div>`:'')+'</div>';
  if(!EV.length)h+=`<div class="kc-none" style="${pad}">In diesem Zeitraum ist nichts eingetragen.<br>Tippe auf einen Tag, um eine Buchung einzutragen.</div>`;
  box.innerHTML=h+'</div></div></div>';kSticky();kHeight()}
-function kHeight(){const bw=$('#kcal .kc-bw'),t=$('#kcal .kc-trk'),dy=$('#kcal .kc-days');if(!bw||!t||!dy||!bw.offsetParent)return;const B=+t.dataset.b,n=(+t.dataset.t)-2*B;const C=[...dy.children].slice(B,B+n);let m=0;C.forEach(c=>{m=Math.max(m,c.scrollHeight)});const none=bw.querySelector('.kc-none');bw.style.height=none?'':(dy.offsetTop+m+8)+'px'}
+function kHeight(){const bw=$('#kcal .kc-bw'),t=$('#kcal .kc-trk'),dy=$('#kcal .kc-days');if(!bw||!t||!dy||!bw.offsetParent)return;const B=+t.dataset.b,n=(+t.dataset.t)-2*B;let m=0;dy.querySelectorAll('.kc-t').forEach(c=>{const i=+c.dataset.ci;if(i>=B&&i<B+n)m=Math.max(m,c.offsetTop+c.offsetHeight)});const none=bw.querySelector('.kc-none');bw.style.height=none?'':(dy.offsetTop+m+6)+'px'}
 addEventListener('resize',()=>requestAnimationFrame(()=>{kSticky();kHeight()}));try{document.fonts&&document.fonts.ready.then(()=>{if($('#kcal .kc-t'))renderK()})}catch(e){}
 let kMiniT=0;addEventListener('scroll',()=>{if(kMiniT)return;kMiniT=requestAnimationFrame(()=>{kMiniT=0;const k=document.getElementById('kcal');if(!k||!k.offsetParent)return;const t=k.getBoundingClientRect().top,was=k.classList.contains('mini');const on=false;if(on!==was)k.classList.toggle('mini',on)})},{passive:true});
 function kSticky(){const vp=$('#kcal .kc-vp');if(!vp||!vp.offsetWidth)return;const L=vp.getBoundingClientRect().left;$('#kcal').querySelectorAll('.kc-fb').forEach(b=>{const r=b.getBoundingClientRect();const pre=Math.max(0,Math.min(L-r.left+4,r.width-140));b.style.paddingLeft=(pre+10)+'px'});$('#kcal').querySelectorAll('.kc-b').forEach(b=>{const r=b.getBoundingClientRect();const pre=Math.max(0,Math.min(L-r.left+4,r.width-40));b.style.paddingLeft=(pre>0?pre+7:7)+'px'});kFit()}
@@ -1968,7 +1985,7 @@ function kFit(){document.querySelectorAll('#kcal .kc-t').forEach(t=>{const hd=t.
  if(ov(bt))bt.querySelectorAll('.tp').forEach(e=>{e.textContent=e.textContent.replace(' ','')});
  if(ov(bt))bt.classList.add('tight');
  if(ov(bt))bt.classList.add('wrap')})}
-function renderKLeg(){const el=$('#kLeg');if(!el)return;el.innerHTML='<span><b class="lg-okb">✓</b> bestätigt (am Anreisetag)</span><span><b class="lg-env">✉!</b> reserviert, Kosten nicht verschickt</span><span><b class="lg-env ok">✉✓</b> reserviert, Kosten verschickt</span><span><b class="lg-hat"></b> reserviert</span><span><b class="lg-anf"></b> Anfrage</span><span><b class="lg-tp">▶ 10:00</b> bringen</span><span><b class="lg-tp">◀ 16:00</b> abholen</span><span><b class="lg-tp y">▶ ?</b> Uhrzeit fehlt</span><span><b class="lg-eu">120 €</b> zu kassieren</span><span><b class="lg-eu paid">✓ 120 €</b> gebracht + bezahlt</span><span><b class="lg-eu rest">noch 40 €</b> noch offen</span>'}
+function renderKLeg(){const el=$('#kLeg');if(!el)return;el.innerHTML='<span><b class="lg-okb">✓</b> bestätigt (am Anreisetag)</span><span><b class="lg-env">✉!</b> reserviert, Kosten nicht verschickt</span><span><b class="lg-env ok">✉✓</b> reserviert, Kosten verschickt</span><span><b class="lg-hat"></b> reserviert</span><span><b class="lg-anf"></b> Anfrage</span><span><b class="lg-tp">▶ 10:00</b> bringen</span><span><b class="lg-tp">◀ 16:00</b> abholen</span><span><b class="lg-eu">120 €</b> zu kassieren</span><span><b class="lg-eu paid">✓ 120 €</b> gebracht + bezahlt</span><span><b class="lg-eu rest">noch 40 €</b> noch offen</span>'}
 const kVw=o=>{$('#kVw').classList.toggle('open',o);$('#kVwB').setAttribute('aria-expanded',String(o))};$('#kVwB').onclick=e=>{e.stopPropagation();kVw(!$('#kVw').classList.contains('open'))};document.addEventListener('click',e=>{if(!e.target.closest('#kVw'))kVw(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')kVw(false)});
 $('#kN').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kVw(false);KN=b.dataset.n;try{localStorage.setItem('lvKN',KN)}catch(x){}if(KN==='m'){cal=pd(kStart);cal.setDate(1);renderCal()}renderK()});
 const kStep=dir=>{if(KN==='m'){cal.setMonth(cal.getMonth()+dir);renderCal();renderK();return}const n=+KN||7;kStart=ds(add(pd(kStart),dir*n));renderK()};
@@ -1993,7 +2010,7 @@ function openDayK(d){const here=kEntries().filter(e=>e.from<=d&&e.to>=d);
  openSheetK(sheetHead(esc(pd(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))) +
  `${isFer(d)||holName(d)?`<p class="note" style="margin:0 0 6px">${isFer(d)?'Schulferien':''}${isFer(d)&&holName(d)?' · ':''}${holName(d)?esc(holName(d)):''}</p>`:''}
  ${tiles?`<div class="kc-stat">${tiles}</div>`:'<p class="note">An diesem Tag ist niemand da.</p>'}
- <span class="kc-lbl">Bringen und Abholen</span>${ev.length?ev.map(([e,k,t])=>`<button class="kc-al" data-kb="${e.k}|${esc(e.id)}|0" style="--c:${ccol(e.cat)}"><i></i><span class="tm">${t?esc(t):'–'}</span><span><b>${esc(e.name)}</b> <small>${k} · ${esc(e.lab)}</small>${t||pastD?'':' <span class="nt">Uhrzeit fehlt</span>'}</span></button>`).join(''):'<p class="note" style="margin:0">Kein Bringen oder Abholen.</p>'}
+ <span class="kc-lbl">Bringen und Abholen</span>${ev.length?ev.map(([e,k,t])=>`<button class="kc-al" data-kb="${e.k}|${esc(e.id)}|0" style="--c:${ccol(e.cat)}"><i></i><span class="tm">${t?esc(t):'–'}</span><span><b>${esc(e.name)}</b> <small>${k} · ${esc(e.lab)}</small></span></button>`).join(''):'<p class="note" style="margin:0">Kein Bringen oder Abholen.</p>'}
  ${med?`<span class="kc-lbl">Medigabe</span>${med}`:''}
  ${here.length?`<span class="kc-lbl">Da an diesem Tag</span>${here.sort((a,b)=>CATS.findIndex(c=>c[0]===a.cat)-CATS.findIndex(c=>c[0]===b.cat)).map(row).join('')}`:''}
  <button class="btn big" id="kdNew">${svgI('plus','bi')}Buchung ab diesem Tag</button>`);
