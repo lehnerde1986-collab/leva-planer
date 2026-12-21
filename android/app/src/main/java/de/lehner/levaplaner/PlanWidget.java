@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.view.View;
@@ -20,10 +21,29 @@ import java.util.Locale;
 
 public class PlanWidget extends AppWidgetProvider {
     static final String ACT_TICK = "de.lehner.levaplaner.PLAN_TICK";
+    static final String ACT_PREV = "de.lehner.levaplaner.PLAN_PREV";
+    static final String ACT_NEXT = "de.lehner.levaplaner.PLAN_NEXT";
+    static final int MAX_OFF = 6;
 
-    static String today() { return new SimpleDateFormat("yyyy-MM-dd", Locale.GERMANY).format(new Date()); }
+    static String today() { return day(0); }
+
+    static String day(int off) {
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DAY_OF_YEAR, off);
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.GERMANY).format(c.getTime());
+    }
+
+    static String label(int off) {
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DAY_OF_YEAR, off);
+        String d = new SimpleDateFormat("EE dd.MM.", Locale.GERMANY).format(c.getTime()).replace(".,", "");
+        String w = off == 0 ? "Heute, " : off == 1 ? "Morgen, " : "";
+        return "Münsingen · " + w + d;
+    }
 
     static File planFile(Context c, String day) { return new File(c.getFilesDir(), "plan-" + day + ".png"); }
+
+    static SharedPreferences prefs(Context c) { return c.getSharedPreferences("planwidget", Context.MODE_PRIVATE); }
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -35,6 +55,18 @@ public class PlanWidget extends AppWidgetProvider {
     public void onReceive(Context c, Intent i) {
         super.onReceive(c, i);
         String a = i.getAction();
+        if (ACT_PREV.equals(a) || ACT_NEXT.equals(a)) {
+            int id = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
+            if (id < 0) return;
+            SharedPreferences p = prefs(c);
+            int off = p.getInt("off_" + id, 0) + (ACT_NEXT.equals(a) ? 1 : -1);
+            if (off < 0) off = 0;
+            if (off > MAX_OFF) off = MAX_OFF;
+            p.edit().putInt("off_" + id, off).apply();
+            draw(c, AppWidgetManager.getInstance(c), id);
+            return;
+        }
+        if (ACT_TICK.equals(a)) prefs(c).edit().clear().apply();
         if (ACT_TICK.equals(a) || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a) || Intent.ACTION_BOOT_COMPLETED.equals(a)) refreshAll(c);
     }
 
@@ -45,9 +77,17 @@ public class PlanWidget extends AppWidgetProvider {
         if (ids.length > 0) scheduleMidnight(c);
     }
 
+    static PendingIntent nav(Context c, String act, int id, int code) {
+        Intent t = new Intent(c, PlanWidget.class);
+        t.setAction(act);
+        t.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+        return PendingIntent.getBroadcast(c, code, t, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     static void draw(Context c, AppWidgetManager m, int id) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.plan_widget);
-        File f = planFile(c, today());
+        int off = prefs(c).getInt("off_" + id, 0);
+        File f = planFile(c, day(off));
         Bitmap bm = null;
         if (f.exists()) {
             try { bm = BitmapFactory.decodeFile(f.getAbsolutePath()); } catch (Throwable ignored) { bm = null; }
@@ -60,12 +100,18 @@ public class PlanWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.plan_img, View.GONE);
             v.setViewVisibility(R.id.plan_empty, View.VISIBLE);
         }
+        v.setTextViewText(R.id.plan_date, label(off));
+        v.setViewVisibility(R.id.plan_prev, off > 0 ? View.VISIBLE : View.INVISIBLE);
+        v.setViewVisibility(R.id.plan_next, off < MAX_OFF && planFile(c, day(off + 1)).exists() ? View.VISIBLE : View.INVISIBLE);
+        v.setOnClickPendingIntent(R.id.plan_prev, nav(c, ACT_PREV, id, 1000 + id * 2));
+        v.setOnClickPendingIntent(R.id.plan_next, nav(c, ACT_NEXT, id, 1001 + id * 2));
         Intent open = new Intent(c, MainActivity.class);
         open.setAction(Intent.ACTION_VIEW);
         open.putExtra("view", "belegung");
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 7, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        v.setOnClickPendingIntent(R.id.plan_root, pi);
+        v.setOnClickPendingIntent(R.id.plan_img, pi);
+        v.setOnClickPendingIntent(R.id.plan_date, pi);
         m.updateAppWidget(id, v);
     }
 
