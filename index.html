@@ -881,7 +881,7 @@ body.kbd nav,body.kbd .fab{display:none!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612210020';window.LV_VERSION=APP_V;
+ const APP_V='202612210926';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1998,6 +1998,7 @@ function kcNavAnim(box,dir,apply){const red=matchMedia('(prefers-reduced-motion:
  if(side()){el.animate([{opacity:0,transform:'translateX(28px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});return}
  const h=el.offsetHeight;el.style.overflow='hidden';const a=el.animate([{height:'0px',opacity:0,transform:'translateY(-10px)'},{height:h+'px',opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
  a.onfinish=()=>{el.style.overflow=''};setTimeout(()=>{try{el.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},120)}
+function kcPrev(b){const x=pd(b);return ds(new Date(x.getFullYear(),x.getMonth()-(x.getDate()===1?1:0),1))}
 function wkStart(d){const x=pd(d);return ds(new Date(x.getFullYear(),x.getMonth(),x.getDate()-((x.getDay()+6)%7)))}
 function kcDayB(s,A,B,lbl){const cl=['kc-md'];if(A&&B&&s>A&&s<B)cl.push('in');if(s===A)cl.push('st');if(s===B)cl.push('en');if(s===A&&B&&B>A)cl.push('rs');if(s===B&&A&&B>A)cl.push('re');if(isFer(s))cl.push('fer');if(isSun(s))cl.push('sun');if(s===TODAY)cl.push('td');if(s<TODAY)cl.push('past');if((A&&B&&s>A&&s<B)||s===A||s===B)cl.push('inr');
  return`<button type="button" class="${cl.join(' ')}" data-dd="${s}" aria-label="${esc(pd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${isFer(s)?', Schulferien':''}${holName(s)?', '+esc(holName(s)):''}" aria-pressed="${s===A||s===B}">${lbl?`<small class="kc-ml">${esc(lbl)}</small>`:''}<span>${pd(s).getDate()}</span></button>`}
@@ -2007,7 +2008,7 @@ function kcStrip(base,extra,AB,attr){const[A,B]=AB;const b=pd(base),y0=b.getFull
  const end=extra?new Date(y0,m0,0):new Date(st.getFullYear(),st.getMonth(),st.getDate()+34);let g=KWH();
  for(let d=new Date(st);d<=end;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))g+=kcDayB(ds(d),A,B,(d>st&&d.getDate()===1)?MON[d.getMonth()].slice(0,3):'');
  const mE=end.getMonth()+1,yE=end.getFullYear(),ttl=(mE===m0&&yE===y0)?`${MON[m0-1]} ${y0}`:`${MON[m0-1]}${yE!==y0?' '+y0:''} – ${MON[mE-1]} ${yE}`;
- let h=`<div class="kc-mo"><div class="kc-mh"><button type="button" ${attr}="-1" aria-label="Monat wieder schließen"${extra?'':' disabled style="visibility:hidden"'}>‹</button><b>${ttl}</b><button type="button" ${attr}="1" aria-label="Nächsten Monat öffnen"${extra>=3?' disabled style="visibility:hidden"':''}>›</button></div><div class="kc-mg">${g}</div></div>`;
+ let h=`<div class="kc-mo"><div class="kc-mh"><button type="button" ${attr}="-1" aria-label="${extra?'Monat wieder schließen':'Vormonat anzeigen'}">‹</button><b>${ttl}</b><button type="button" ${attr}="1" aria-label="Nächsten Monat öffnen"${extra>=3?' disabled style="visibility:hidden"':''}>›</button></div><div class="kc-mg">${g}</div></div>`;
  for(let k=1;k<=extra;k++){const md=new Date(y0,m0-1+k,1),y=md.getFullYear(),m=md.getMonth()+1;h+=`<div class="kc-mo"><div class="kc-mh kc-mh1"><b>${MON[m-1]} ${y}</b></div>${kcMonth(y,m,A,B)}</div>`}
  return`<div class="kc-mos${extra?' two':''}">${h}</div>`}
 function openNewK(d){const st=d||TODAY;NB={A:st,B:null,m:st.slice(0,7),x:0,base:st,name:'',cat:null,n:1,pet:'',tar:'',lauf:false,hol:false,holB:'',mob:{species:[],perDay:1,price:P.mobil||'',km:''},known:''};
@@ -2036,7 +2037,7 @@ function nbDraw(){const A=NB.A,B=NB.B;const[y,m]=NB.m.split('-').map(Number);
  ${kcStrip(NB.base||TODAY,NB.x||0,[A,B],'data-mm')}
  <div class="kc-mi"><span><i></i>Schulferien</span><span style="color:#ff9b96">rot = Sonn- und Feiertag</span></div><div class="kc-dur">${L.length?`${L.length} ${L.length===1?'Tag':'Tage'}${fd?` · davon ${fd} in den Ferien`:''}`:'Abreisetag antippen'}</div>`;
  $('#nbCal').querySelectorAll('[data-dd]').forEach(x=>x.onclick=()=>{const s=x.dataset.dd;if(!NB.A||NB.B||s<NB.A){NB.A=s;NB.B=null}else NB.B=s;nbDraw()});
- $('#nbCal').querySelectorAll('[data-mm]').forEach(x=>x.onclick=()=>{const d=+x.dataset.mm;kcNavAnim($('#nbCal'),d,()=>{NB.x=Math.max(0,Math.min(3,(NB.x||0)+d));nbDraw()})});
+ $('#nbCal').querySelectorAll('[data-mm]').forEach(x=>x.onclick=()=>{const d=+x.dataset.mm;if(d<0&&!NB.x){NB.base=kcPrev(NB.base||TODAY);nbDraw();return}kcNavAnim($('#nbCal'),d,()=>{NB.x=Math.max(0,Math.min(3,(NB.x||0)+d));nbDraw()})});
  $('#nbChips').innerHTML=CATS.map(([k,n,s])=>`<button type="button" class="kc-chip" data-c="${k}" aria-pressed="${NB.cat===k}" style="--c:${ccol(k)}"><i></i>${esc(n)}<small>${esc(s)}</small></button>`).join('');
  $('#nbChips').querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{if(NB.cat!==x.dataset.c){NB.cat=x.dataset.c;NB.tar='';NB.n=Math.min(NB.n,4)||1}nbDraw()});
  const c=NB.cat,ani={hun:'hund',kle:'kleintier',mob:'mobil'}[c]||'katze',seg=(k,vals,cur,lab)=>`<div class="seg" data-sg="${k}">${vals.map(v=>`<button type="button" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${lab?lab(v):v}</button>`).join('')}</div>`;
@@ -2406,7 +2407,7 @@ function fCalDraw(){const el=document.getElementById('fCal');if(!el)return;const
  <div class="kc-mi">${EZ.length?'<span><i class="lg"></i>Gruppenzimmer</span><span><i class="le"></i>Einzelzimmer (allein)</span>':''}<span><i></i>Schulferien</span><span style="color:#ff9b96">rot = Sonn- und Feiertag</span></div><div class="kc-dur" aria-live="polite">${L.length?`${L.length} ${L.length===1?'Tag':'Tage'}${fd?` · davon ${fd} in den Ferien`:''}`:A?'Abreisetag antippen':'Anreisetag antippen'}</div>`;
  if(EZ.length)EZ.forEach(d=>el.querySelectorAll(`[data-dd="${d}"]`).forEach(x=>{x.classList.add('ez');x.setAttribute('aria-label',x.getAttribute('aria-label')+', Einzelzimmer')}))}
 document.addEventListener('click',e=>{const c=e.target.closest('#fCal');if(!c)return;const mv=e.target.closest('[data-fm]');
- if(mv){const d=+mv.dataset.fm;kcNavAnim(c,d,()=>{FC.x=Math.max(0,Math.min(3,FC.x+d));fCalDraw()});return}
+ if(mv){const d=+mv.dataset.fm;if(d<0&&!FC.x){FC.base=kcPrev(FC.base);fCalDraw();return}kcNavAnim(c,d,()=>{FC.x=Math.max(0,Math.min(3,FC.x+d));fCalDraw()});return}
  const t=e.target.closest('[data-dd]');if(!t)return;const d=t.dataset.dd;let A=$('#fFrom').value||'',B=$('#fTo').value||'';
  if(!A||B||d<A){A=d;B=''}else B=d;$('#fFrom').value=A;$('#fTo').value=B;FC.own=A+'|'+B;
  if(A&&B){for(const el of [$('#fTo'),$('#fFrom')]){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}}
