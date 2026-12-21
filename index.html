@@ -943,7 +943,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612211100';window.LV_VERSION=APP_V;
+ const APP_V='202612211103';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2440,14 +2440,44 @@ const hstr=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i)
 function emoDot(hex){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||'').trim());if(!m)return'⚪';const n=parseInt(m[1],16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn,sat=d?d/(1-Math.abs(2*l-1)):0;
  if(sat<.18)return l>.6?'⚪':'⚫';let h=!d?0:mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360;
  if(h<15||h>=345)return'🔴';if(h<45)return l<.42?'🟤':'🟠';if(h<68)return l<.4?'🟩':'🟡';if(h<170)return l<.4?'🟩':'🟢';if(h<260)return'🔵';if(h<320)return'🟣';return'🟣'}
+
+// ---- Raumplan-Bild fürs To-Do (Vorschlag B: grüner Weg von der Haustür) ----
+function rpArea(b){const a=b.animal||'katze',r=room(b.room);if(a==='katze')return r.loc==='dottingen'?'dottingen':r.loc==='undingen'?'undingen':null;return a==='hund'?'hund':a==='kleintier'?'klein':null}
+function rpImg(b,kind){try{const area=rpArea(b);if(!area)return null;const P0=planDef(area);if(!P0)return null;const d=kind==='a'?b.from:b.to,ani=b.animal||'katze';
+ const W=720,PAD=18,sc=(W-2*PAD)/(P0.W+40),PH=(P0.H+40)*sc,top=104,H=Math.round(top+PH+PAD);const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);
+ const F='"Fira Sans",sans-serif',INK='#2f2b40',GR='#2f9e5b';const mixW=(hex,a)=>{const n=parseInt(String(hex).slice(1),16);const f=v=>Math.round(v*a/100+255*(1-a/100));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+ x.fillStyle='#fffdf7';x.fillRect(0,0,W,H);
+ x.fillStyle='#202124';x.font='800 26px '+F;x.fillText(`${kind==='a'?'Bringen':'Abholen'}: ${shortN(b.name)} · ${labOf(b)}`,PAD,40);
+ const tm=kind==='a'?b.tA:b.tB;x.fillStyle='#6b6253';x.font='600 17px '+F;x.fillText(`${KDOW[pd(d).getDay()]} ${dm(d)}${tm?' · '+tm:''}${ani==='katze'?' · '+(b.type==='einzel'?'Einzelzimmer':'Gruppenzimmer'):''} · ${room(b.room).name}`,PAD,68);
+ x.save();x.translate(PAD+20*sc,top+20*sc);x.scale(sc,sc);
+ const here=BOOK.filter(y=>(y.animal||'katze')===ani&&y.from<=d&&y.to>=d);const occ=id=>here.filter(y=>y.room===id).reduce((a,y)=>a+(+y.count||1),0);
+ const G=area==='dottingen'?fpGroups(d):[];const gOf=id=>{const g=G.find(z=>z.ids.includes(id));return g&&(g.ids.length>1||g.fl)?g:null};const tg=gOf(b.room),tids=tg?tg.ids:[b.room];
+ x.fillStyle='#f6f2ea';x.fillRect(-20,-20,P0.W+40,P0.H+40);
+ P0.X.forEach(r=>{x.fillStyle=r.n==='Flur'?(tg&&tg.fl?'#dcd0f0':'#ece7f5'):'#e7e2d8';x.fillRect(r.x,r.y,r.w,r.h);x.fillStyle=r.n==='Flur'?'#5b3f99':'#8a8172';x.font=(r.n==='Flur'?'700 ':'600 ')+'28px '+F;x.textAlign='center';x.textBaseline='middle';x.fillText(r.n,r.x+r.w/2,r.y+r.h/2)});
+ P0.R.forEach(g=>{const rm=room(g.id);x.fillStyle=mixW(rm.c,30);x.fillRect(g.x,g.y,g.w,g.h)});
+ P0.R.forEach(g=>{const rm=room(g.id),gg=gOf(g.id),o=gg?gg.ids.reduce((a,k)=>a+occ(k),0):occ(g.id),m=gg?gg.max:+rm.max;x.fillStyle=rm.c;x.beginPath();x.roundRect(g.x+10,g.y+10,g.w-20,58,10);x.fill();const on=k6on(rm.c);x.fillStyle=on;x.textBaseline='middle';x.textAlign='left';x.font='700 28px '+F;x.fillText(rm.name.replace(/es Zimmer$/,'').replace(/ \(grün\)$/,''),g.x+26,g.y+39);x.textAlign='right';x.font='700 '+(gg?21:24)+'px '+F;x.fillText(rm.nocap?`${o} da`:`${gg?'gemeinsam ':''}${o}/${m}`,g.x+g.w-26,g.y+39)});
+ x.strokeStyle=INK;x.lineWidth=10;[...P0.R,...P0.X].forEach(r=>x.strokeRect(r.x,r.y,r.w,r.h));x.lineWidth=18;x.strokeRect(0,0,P0.W,P0.H);
+ const DO=area==='dottingen'?doorsOn(d):{};(P0.D||[]).forEach(dr=>{const op=!dr.out&&DO[dr.id];x.fillStyle=op?'#bfe3cb':'#f6f2ea';if(dr.o==='v')x.fillRect(dr.p-10,dr.s,20,dr.e-dr.s);else x.fillRect(dr.s,dr.p-10,dr.e-dr.s,20);if(dr.out){x.fillStyle='#9b8c72';x.fillRect(dr.s+4,dr.p-7,dr.e-dr.s-8,14)}});
+ if(area==='dottingen')FPF.forEach(dr=>{x.fillStyle='#f6f2ea';x.fillRect(dr.p-10,dr.s,20,dr.e-dr.s);x.fillStyle='#9b8c72';x.fillRect(dr.p-7,dr.s+4,14,dr.e-dr.s-8)});
+ // Zielzimmer-Rahmen
+ x.strokeStyle=GR;x.lineWidth=8;tids.forEach(id=>{const g=P0.R.find(z=>z.id===id);if(g){x.beginPath();x.roundRect(g.x+8,g.y+8,g.w-16,g.h-16,16);x.stroke()}});
+ const g=P0.R.find(z=>z.id===b.room);if(!g){x.restore();return null}
+ const lx=g.x+g.w/2,ly=g.y+Math.max(110,g.h*.62);
+ // Weg von der Haustür (nur Münsingen)
+ if(area==='dottingen'){const WP={'d-eingang':[],'d-gelb':[[1085,710],[620,710]],'d-moos':[[1085,710],[532,710],[532,580],[260,580]],'d-braun':[[1085,710],[532,710],[532,540],[875,540]],'d-rot':[[1085,710],[532,710],[532,540],[875,540],[875,160],[620,160]],'d-blau':[[1085,710],[532,710],[532,540],[875,540],[875,160],[532,160],[260,160]]}[b.room]||[];
+  const pts=[[1085,850],...WP];const lp=pts[pts.length-1];if(Math.abs(lp[0]-lx)>2)pts.push([lx,lp[1]]);pts.push([lx,lp[1]<ly?ly-38:ly+38]);x.strokeStyle=GR;x.lineWidth=12;x.lineCap='round';x.lineJoin='round';x.setLineDash([26,16]);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.setLineDash([]);x.fillStyle=GR;x.beginPath();x.arc(1085,858,18,0,7);x.fill()}
+ // Namensschild
+ x.font='800 34px '+F;const nm=shortN(b.name),tw=x.measureText(nm).width,bw=tw+90,bh=76;x.fillStyle='#fff';x.strokeStyle=GR;x.lineWidth=6;x.beginPath();x.roundRect(lx-bw/2,ly-bh/2,bw,bh,16);x.fill();x.stroke();
+ x.fillStyle=GR;x.font='800 30px '+F;x.textAlign='left';x.fillText(kind==='a'?'▶':'◀',lx-bw/2+18,ly+1);x.fillStyle='#202124';x.font='800 34px '+F;x.fillText(nm,lx-bw/2+60,ly+1);
+ x.restore();return c.toDataURL('image/jpeg',.82)}catch(e){return null}}
 function famDesired(){const out=[],end=ds(add(pd(TODAY),30));const CB=BOOK.filter(b=>b.st!=='r'&&b.to>=TODAY&&b.from<=end);
  const lab=b=>`${shortN(b.name)} · ${labOf(b)}${b.pet?' ('+b.pet+')':''}`;
- const where=(b,d)=>{if((b.animal||'katze')!=='katze')return'';const r=room(b.room),g=FPR[b.room]?grpOf(b.room,d||b.from):null;const ids=g?[b.room,...g.ids.filter(x=>x!==b.room)]:[b.room];return` · ${b.type==='einzel'?'EZ':'GZ'} ${ids.map(id=>emoDot(room(id).c)).join('')}${r.loc==='undingen'?' Undingen':''}`};
+const where=(b,d)=>{if((b.animal||'katze')!=='katze')return'';if(1)return room(b.room).loc==='undingen'?' · Undingen':'';const r=room(b.room),g=FPR[b.room]?grpOf(b.room,d||b.from):null;const ids=g?[b.room,...g.ids.filter(x=>x!==b.room)]:[b.room];return` · ${b.type==='einzel'?'EZ':'GZ'} ${ids.map(id=>emoDot(room(id).c)).join('')}${r.loc==='undingen'?' Undingen':''}`};
  const ev={};
  for(const b of CB){const a=areaOf(b);
   if(a==='mob'){const per=(b.mob&&b.mob.perDay)||1;for(const d of days(b.from,b.to)){if(d<TODAY||d>end)continue;out.push({id:`leva_${b.id}_m_${d}`,a,date:d,time:'',text:`Mobile Versorgung: ${shortN(b.name)}${per>1?' ('+per+'× täglich)':''}`})}continue}
-  if(b.from>=TODAY&&b.from<=end){ev[a+'|'+b.from]=1;const pay=Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0));out.push({id:`leva_${b.id}_a`,a,date:b.from,time:b.tA||'',text:`Bringen: ${lab(b)}${where(b)} · ${eur(pay)} kassieren`,img:{b,kind:'a',sum:pay},ph:phOf(custOf(b.name)).slice(0,3)})}
-  if(b.to>=TODAY&&b.to<=end){ev[a+'|'+b.to]=1;out.push({id:`leva_${b.id}_d`,a,date:b.to,time:b.tB||'',text:`Abholen: ${lab(b)}${where(b,b.to)}${b.offen>0?' · Achtung: noch '+eur(+b.offen)+' kassieren':''}`,img:b.offen>0?{b,kind:'d',sum:+b.offen}:null,ph:phOf(custOf(b.name)).slice(0,3)})}}
+  if(b.from>=TODAY&&b.from<=end){ev[a+'|'+b.from]=1;const pay=Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0));out.push({id:`leva_${b.id}_a`,a,date:b.from,time:b.tA||'',rimg:rpArea(b)?{b,kind:'a'}:null,text:`Bringen: ${lab(b)}${where(b)} · ${eur(pay)} kassieren`,img:{b,kind:'a',sum:pay},ph:phOf(custOf(b.name)).slice(0,3)})}
+  if(b.to>=TODAY&&b.to<=end){ev[a+'|'+b.to]=1;out.push({id:`leva_${b.id}_d`,a,date:b.to,time:b.tB||'',rimg:rpArea(b)?{b,kind:'d'}:null,text:`Abholen: ${lab(b)}${where(b,b.to)}${b.offen>0?' · Achtung: noch '+eur(+b.offen)+' kassieren':''}`,img:b.offen>0?{b,kind:'d',sum:+b.offen}:null,ph:phOf(custOf(b.name)).slice(0,3)})}}
  for(const b of BOOK)(b.relo||[]).forEach((m,i)=>{if(m.at<TODAY||m.at>end)return;out.push({id:`leva_${b.id}_mv${i}`,a:'mue',date:m.at,time:'',text:`Umsetzen: ${lab(b)} von ${room(m.from).name} nach ${room(m.to).name}`})});
  const DN={mue:'Pension Münsingen',und:'Katzen Undingen versorgen',hun:'Hunde versorgen',kle:'Kleintiere versorgen'};
  for(let d=TODAY;d<=end;d=ds(add(pd(d),1)))for(const a of['mue','und','hun','kle']){if(ev[a+'|'+d])continue;if(CB.some(b=>areaOf(b)===a&&b.from<=d&&b.to>=d))out.push({id:`leva_day_${a}_${d}`,a,date:d,time:'',text:DN[a]})}
@@ -2472,8 +2502,8 @@ function famState(t){window.__famState=t;const e=document.getElementById('famSt'
 async function famSync(){if(!window.LVFAM||FAM.on===false)return;if(famBusy){famAgain=true;return}const code=famCode();if(!code){famState('Noch nicht verbunden – Sync-Code der Familien APP eintragen');return}if(db&&!famBookSeen){famSoon(1500);return}famBusy=true;
  try{if(!famMem.length){famMem=(await LVFAM.list(code,'members')).filter(m=>m&&m.name);renderFam()}
   const want=famDesired(),seen={};let n=0;const todo=[];
-  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,(w.ph&&w.ph.length?'p'+w.ph.map(u=>u.length).join('.')+'|':'')+(w.img?'v3|'+(+w.img.b.total||0)+'|'+w.img.b.from+w.img.b.to+'|'+costOnly(w.img.b.text)+'|'+w.img.sum:'')].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;todo.push({w,who,h,reg})}
-  const one=async({w,who,h,reg},i)=>{const old=reg?await LVFAM.get(code,'todos',w.id):null;const photos=[...(w.ph||[]),...(w.img?[costImg(w.img.b,w.img.kind,w.img.sum)]:[])];
+  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,(w.ph&&w.ph.length?'p'+w.ph.map(u=>u.length).join('.')+'|':'')+(w.rimg?'rp2|'+w.rimg.b.room+'|'+JSON.stringify(doorsOn(w.rimg.kind==='a'?w.rimg.b.from:w.rimg.b.to))+'|':'')+(w.img?'v3|'+(+w.img.b.total||0)+'|'+w.img.b.from+w.img.b.to+'|'+costOnly(w.img.b.text)+'|'+w.img.sum:'')].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;todo.push({w,who,h,reg})}
+  const one=async({w,who,h,reg},i)=>{const old=reg?await LVFAM.get(code,'todos',w.id):null;const photos=[...(w.ph||[]),...(w.img?[costImg(w.img.b,w.img.kind,w.img.sum)]:[]),...(w.rimg?[rpImg(w.rimg.b,w.rimg.kind)]:[])].filter(Boolean);
    await LVFAM.put(code,'todos',w.id,{list:'wd'+pd(w.date).getDay(),due:w.date,text:w.text,who:'',whos:who?[who]:[],weekly:false,prio:false,time:w.time,remMins:[],photos,doneOn:old&&old.doneOn||'',doneBy:old&&old.doneBy||'',doneTs:old&&old.doneTs||0,order:old&&old.order||Date.now()+i,src:'leva'});FAMREG[w.id]={h,d:w.date};n++};
   for(let i=0;i<todo.length;i+=8){if(todo.length>8)famState(`Übertrage To-Dos … ${i} von ${todo.length}`);await Promise.all(todo.slice(i,i+8).map((x,j)=>one(x,i+j)))}
   for(const id of Object.keys(FAMREG)){if(seen[id])continue;if(FAMREG[id].d<TODAY){delete FAMREG[id];n++;continue}await LVFAM.del(code,'todos',id);delete FAMREG[id];n++}
