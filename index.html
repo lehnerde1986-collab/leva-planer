@@ -680,6 +680,8 @@ header{padding:0!important;background:none!important;min-height:0}
 #kLeg{display:none!important}
 .kc-t .bt{gap:3px}.kc-t .bt .sb{flex:none;font-weight:800}
 .kc-t .bt .eu,.kc-t .bt .rds{margin-left:0}.kc-t .bt>.eu:first-of-type{margin-left:auto}.kc-t .bt .rds{margin-left:auto}.kc-t .bt .eu~.rds{margin-left:0}
+
+.kc-t .hd .rds{margin-left:auto}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -912,7 +914,7 @@ header{padding:0!important;background:none!important;min-height:0}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612211034';window.LV_VERSION=APP_V;
+ const APP_V='202612211036';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1970,7 +1972,7 @@ function renderK(){try{renderTmMiss()}catch(e){}const box=$('#kcal');if(!box)ret
   let rd='';const rm=e.k==='b'&&(e.cat==='mue'||e.cat==='ein')&&room(e.room).loc==='dottingen'?room(e.room):null;
   if(rm){const g=grpOf(e.room,d);const ids=g?[e.room,...g.ids.filter(x=>x!==e.room)].slice(0,3):[e.room];rd=`<span class="rds" role="button" tabindex="0" data-rd="${esc(e.id)}" aria-label="Zimmer: ${esc(rm.name)}${g?' (verbunden: '+esc(grpName(g))+')':''} – ändern">${ids.map(id=>`<i style="background:${room(id).c}"></i>`).join('')}</span>`}
   const lbl=`${e.name}, ${e.lab}, ${dm(e.from)} bis ${dm(e.to)}, ${e.st==='a'?'offene Anfrage':e.st==='r'?'reserviert'+(e.sent?', Kosten verschickt':', Kosten noch nicht verschickt'):'bestätigt'}${isA?', bringt heute'+(e.tA?' um '+e.tA:''):''}${isB?', holt heute ab'+(e.tB?' um '+e.tB:''):''}${e.arr&&isA?', gebracht und bezahlt':''}`;
-  return`<button class="kc-t${e.st==='r'?' res':''}${e.st==='a'?' anf':''}${d<TODAY?' past':''}" data-ci="${DA.indexOf(d)}" style="grid-column:${DA.indexOf(d)+1};grid-row:${(LN[e.k+e.id+'|'+(e.i||0)]||0)+1};--c:${ccol(e.cat)}" data-kb="${e.k}|${esc(e.id)}|${e.i||0}" aria-label="${esc(lbl)}"><span class="hd"><span class="nm">${esc(splitN(e.name).last||shortN(e.name))}</span></span><span class="bt">${(+e.cnt||1)>1?`<span class="sb">${esc(cAbbr(e))}</span>`:''}${pills}${eu}${rd}</span></button>`};
+  return`<button class="kc-t${e.st==='r'?' res':''}${e.st==='a'?' anf':''}${d<TODAY?' past':''}" data-ci="${DA.indexOf(d)}" style="grid-column:${DA.indexOf(d)+1};grid-row:${(LN[e.k+e.id+'|'+(e.i||0)]||0)+1};--c:${ccol(e.cat)}" data-kb="${e.k}|${esc(e.id)}|${e.i||0}" aria-label="${esc(lbl)}"><span class="hd"><span class="nm">${esc(splitN(e.name).last||shortN(e.name))}</span>${rd}</span><span class="bt">${(+e.cnt||1)>1?`<span class="sb">${esc(cAbbr(e))}</span>`:''}${pills}${eu}</span></button>`};
  h+=`<div class="kc-days" style="${gt}">`+DA.map(d=>{const L=EH.filter(e=>e.from<=d&&e.to>=d);return L.map(e=>tile(e,d)).join('')}).join('')+(nQ?`<div class="kc-qs" style="grid-row:${nB+1}" aria-hidden="true"></div>`:'')+'</div>';
  if(!EV.length)h+=`<div class="kc-none" style="${pad}">In diesem Zeitraum ist nichts eingetragen.<br>Tippe auf einen Tag, um eine Buchung einzutragen.</div>`;
  box.innerHTML=h+'</div></div></div>';kSticky();kHeight()}
@@ -1980,6 +1982,7 @@ let kMiniT=0;addEventListener('scroll',()=>{if(kMiniT)return;kMiniT=requestAnima
 function kSticky(){const vp=$('#kcal .kc-vp');if(!vp||!vp.offsetWidth)return;const L=vp.getBoundingClientRect().left;$('#kcal').querySelectorAll('.kc-fb').forEach(b=>{const r=b.getBoundingClientRect();const pre=Math.max(0,Math.min(L-r.left+4,r.width-140));b.style.paddingLeft=(pre+10)+'px'});$('#kcal').querySelectorAll('.kc-b').forEach(b=>{const r=b.getBoundingClientRect();const pre=Math.max(0,Math.min(L-r.left+4,r.width-40));b.style.paddingLeft=(pre>0?pre+7:7)+'px'});kFit()}
 function kFit(){document.querySelectorAll('#kcal .kc-t').forEach(t=>{const bt=t.querySelector('.bt'),nm=t.querySelector('.nm');if(!bt||!nm||t.dataset.fit)return;t.dataset.fit=1;
  const ov=el=>el.scrollWidth>el.clientWidth+1,tw=el=>{const c=kFit.c||(kFit.c=document.createElement('canvas').getContext('2d'));const cs=getComputedStyle(el);c.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;return c.measureText(el.textContent).width+(parseFloat(cs.letterSpacing)||0)*el.textContent.length},cut=()=>tw(nm)>nm.getBoundingClientRect().width+.1;
+ {const r=t.querySelector('.hd .rds');if(r&&cut())bt.appendChild(r)}
  if(cut())nm.style.fontSize='11px';if(cut())nm.style.fontSize='10px';if(cut())nm.style.letterSpacing='-.3px';
  const steps=[()=>bt.querySelectorAll('.tp').forEach(e=>{e.textContent=e.textContent.replace(' ','')}),()=>bt.querySelectorAll('.eu').forEach(e=>{e.textContent=e.textContent.replace(/\s*€/,'').replace('noch ','')}),()=>bt.classList.add('tight'),()=>t.classList.add('rdt'),()=>bt.querySelectorAll('.eu.paid').forEach(e=>{e.textContent=e.textContent.replace('✓ ','✓')}),()=>{const r=bt.querySelector('.rds');if(r)r.style.display='none'},()=>bt.querySelectorAll('.tp').forEach(e=>{e.textContent=e.textContent.replace(/^[▶◀]/,'')})];
  for(const f of steps){if(!ov(bt))break;f()}})}
