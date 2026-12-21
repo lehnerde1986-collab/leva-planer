@@ -673,6 +673,9 @@ body.kbd nav,body.kbd .fab{display:none!important}
 .tmm-r{display:flex;align-items:center;gap:8px;border-top:1px solid #5a4a2a;padding-top:6px;margin-top:6px}
 .tmm-o{flex:1;min-width:0;text-align:left;background:none;border:0;color:#f1ece2;font:inherit;font-size:15px;padding:4px 0;cursor:pointer;display:flex;flex-direction:column}.tmm-o small{color:#c9b998;font-size:13px}.tmm-o span{overflow-wrap:anywhere}
 .tmm-x{flex:none;width:40px;height:40px;border-radius:10px;border:0;background:#4d4230;color:#f1ece2;font-size:18px;cursor:pointer}
+
+header .brand{display:none!important}
+header{padding:0!important;background:none!important;min-height:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -906,7 +909,7 @@ body.kbd nav,body.kbd .fab{display:none!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612211012';window.LV_VERSION=APP_V;
+ const APP_V='202612211020';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1953,8 +1956,8 @@ function renderK(){try{renderTmMiss()}catch(e){}const box=$('#kcal');if(!box)ret
  const KO=kOrder(),ko=k=>{const i=KO.indexOf(k);return i<0?99:i};
  const evT=(e,d)=>d===e.from?tMin(e.tA):d===e.to?tMin(e.tB):9999;
  const sortD=d=>(x,y)=>ko(x.cat)-ko(y.cat)||(x.to<y.to?-1:x.to>y.to?1:0)||(evT(x,d)-evT(y,d))||cmpN(x.name,y.name);
- const ct=e=>+((e.b&&e.b.created)||(e.r&&e.r.created)||0),LN={};const lanes=(A,off,keep)=>{const end=[];(keep?A:A.sort((x,y)=>ct(x)-ct(y)||(x.from<y.from?-1:x.from>y.from?1:0)||cmpN(x.name,y.name))).forEach(e=>{let i=0;while(end[i]&&end[i]>=e.from)i++;end[i]=e.to;LN[e.k+e.id+'|'+(e.i||0)]=off+i});return end.length};
- const act=EH.filter(e=>e.to>=TODAY),nA=lanes([...act.filter(e=>e.st!=='a').sort((x,y)=>ct(x)-ct(y)),...act.filter(e=>e.st==='a').sort((x,y)=>ct(x)-ct(y))],0,1);lanes(EH.filter(e=>e.to<TODAY),nA);const nB=0,nQ=0;
+ const ct=e=>+((e.b&&e.b.created)||(e.r&&e.r.created)||0),LN={};const lanes=(A,off,keep)=>{const occ=[];(keep?A:A.sort((x,y)=>ct(x)-ct(y)||(x.from<y.from?-1:x.from>y.from?1:0)||cmpN(x.name,y.name))).forEach(e=>{let i=0;while(occ[i]&&occ[i].some(o=>o.from<=e.to&&o.to>=e.from))i++;(occ[i]=occ[i]||[]).push(e);LN[e.k+e.id+'|'+(e.i||0)]=off+i});return occ.length};
+ const vf=f>TODAY?f:TODAY,act=EH.filter(e=>e.to>=vf),nA=lanes([...act.filter(e=>e.st!=='a').sort((x,y)=>ct(x)-ct(y)),...act.filter(e=>e.st==='a').sort((x,y)=>ct(x)-ct(y))],0,1);lanes(EH.filter(e=>e.to<vf),nA);const nB=0,nQ=0;
  const tile=(e,d)=>{const isA=d===e.from,isB=d===e.to,bk=e.k==='b'?e.b:null;
   const tp=(dir,t,ok)=>t?`<span class="tp${ok?' g':''}">${dir} ${esc(t)}</span>`:'';
   let pills='';if(e.st!=='a'){if(isA)pills+=tp('▶',e.tA,!!e.arr);if(isB)pills+=tp('◀',e.tB,!!e.dep)}
