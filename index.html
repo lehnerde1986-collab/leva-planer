@@ -950,7 +950,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612211133';window.LV_VERSION=APP_V;
+ const APP_V='202612211144';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1591,7 +1591,7 @@ function planSVG(area,list,st,best,r,ani,cmp){const P0=planDef(area);if(!P0)retu
   // Katzen als Kärtchen im Zimmer
   const occ=L.here.filter(b=>L.er(b)===g.id).map(b=>({b,nw:false}));if(on&&r.from<=day&&r.to>=day)occ.push({b:{id:'__neu',name:r.name,count:r.count},nw:true});
   const pw=Math.min(g.w-2*I-16,180),ph=44,cols=Math.max(1,Math.floor((g.w-2*I-8)/(pw+8))),x0=cx-(cols*(pw+8)-8)/2,y0=g.y+84;
-  occ.forEach((o,i)=>{const x=x0+(i%cols)*(pw+8),y=y0+Math.floor(i/cols)*(ph+8);if(y+ph>g.y+g.h-I)return;const b=o.b,nmB=splitN(b.name).last||shortN(b.name),mv=st.mv&&st.mv[b.id],gd=cmp&&cmp.good.some(n=>normN(n)===normN(b.name)),bd=cmp&&cmp.bad.some(([n])=>normN(n)===normN(b.name));
+  occ.forEach((o,i)=>{const x=x0+(i%cols)*(pw+8),y=y0+Math.floor(i/cols)*(ph+8);if(y+ph>g.y+g.h-I)return;const b=o.b,nmB=surN(b.name),mv=st.mv&&st.mv[b.id],gd=cmp&&cmp.good.some(n=>normN(n)===normN(b.name)),bd=cmp&&cmp.bad.some(([n])=>normN(n)===normN(b.name));
    const mark=o.nw?(r._edit?'':'NEU'):gd?'👍':bd?'⚠':mv?'↪':'';
    tok+=`<g class="pltok${o.nw?' nw':''}" data-tok="${esc(b.id)}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${esc(b.name)}, ${+b.count||1} ${aw(ani,+b.count||1)}${gd?', hat sich gut verstanden':''}${bd?', war problematisch':''} – ziehen zum Umsetzen"><rect width="${pw}" height="${ph}" rx="22" fill="${o.nw?'#1f6b3a':'#fff'}" stroke="${o.nw?'#fff':bd?'#a12a2a':gd?'#2f9e5b':'#3a3550'}" stroke-width="${gd||bd?4:2}" ${mv?'stroke-dasharray="7 5"':''}/><text x="${ph/2-2}" y="${ph/2+1}" font-size="20" font-weight="800" fill="${o.nw?'#fff':'#3a3550'}" text-anchor="middle" dominant-baseline="central">${+b.count||1}</text><text x="${ph-4}" y="${ph/2+1}" font-size="21" font-weight="700" fill="${o.nw?'#fff':'#1f1d2b'}" dominant-baseline="central">${esc(nmB.length>9&&pw<170?nmB.slice(0,8)+'.':nmB)}</text>${mark?`<text x="${pw-12}" y="${ph/2+1}" font-size="${mark==='NEU'?15:19}" font-weight="900" fill="${o.nw?'#d7f5c6':bd?'#a12a2a':'#1f6b3a'}" text-anchor="end" dominant-baseline="central">${mark}</text>`:''}</g>`})});
  let wl='';[...P0.R,...P0.X,...P0.T.filter(Boolean)].forEach(g=>wl+=`<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" fill="none"/>`);
@@ -1953,7 +1953,7 @@ const cname=k=>{const c=CATS.find(x=>x[0]===k);return c?(c[0]==='ein'||c[0]==='u
 function catOf(o){const a=o.animal||'katze';if(a==='hund')return'hun';if(a==='kleintier')return'kle';if(a==='mobil')return'mob';const loc=(o.room&&room(o.room).loc)||o.loc;return loc==='dottingen'?(o.type==='einzel'?'ein':'mue'):(o.type==='einzel'?'uein':'und')}
 const cntOf=o=>(o.animal||'katze')==='mobil'?1:(+o.count||1);
 const labOf=o=>(o.animal||'katze')==='mobil'?'Mobile Versorgung':(+o.count||1)+' '+itemLabel(o);
-const shortN=s=>String(s||'').replace(/^Familie\s+/i,'');
+const shortN=s=>String(s||'').replace(/^Familie\s+/i,'');const surN=n=>{try{return splitN(n).last||shortN(n)}catch(e){return shortN(n)}};
 const KDOW=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const tMin=t=>{const m=String(t||'').match(/(\d{1,2})(?:[:.](\d{2}))?/);return m?(+m[1])*60+(+(m[2]||0)):1e4};
 const isoKW=s=>{const d=pd(s);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7)};
@@ -2011,13 +2011,13 @@ function wgImg(d){try{const P0=planDef('dottingen');const W=1200,PAD=14,sc=(W-2*
  G.filter(g=>g.ids.length>1||g.fl).forEach(g=>g.ids.forEach(id=>{const r=FPR[id];x.strokeStyle=GA;x.lineWidth=4;x.setLineDash([12,9]);x.strokeRect(r.x+18,r.y+80,r.w-36,r.h-98);x.setLineDash([])}));
  P0.R.forEach(g=>{const rm=room(g.id),gg=gOf(g.id),o=gg?gg.ids.reduce((a,k)=>a+occ(k),0):occ(g.id),m=gg?gg.max:+rm.max;x.fillStyle=rm.c;x.beginPath();x.roundRect(g.x+10,g.y+10,g.w-20,56,10);x.fill();const on=k6on(rm.c);x.fillStyle=on;x.textAlign='left';x.font='700 30px '+F;x.fillText(rm.name.replace(/es Zimmer$/,'').replace(/ \(grün\)$/,''),g.x+24,g.y+38);x.textAlign='right';x.font='700 26px '+F;x.fillText(`${gg?'gem. ':''}${o}/${m}`,g.x+g.w-24,g.y+38);
   let xx=g.x+18,yy=g.y+82;const L=here.filter(y=>y.room===g.id).sort((a,b)=>(a.from===d?0:a.to===d?1:2)-(b.from===d?0:b.to===d?1:2));
-  for(const y of L){const ev=y.from===d?'an':y.to===d?'ab':'',col=ev==='an'?GA:ev==='ab'?GB:null,t=(splitN(y.name).last||shortN(y.name))+((+y.count||1)>1?' ·'+y.count:'');x.font=(col?'800 ':'600 ')+'28px '+F;const tw=x.measureText(t).width+(ev?76:30),hh=50;if(xx+tw>g.x+g.w-14){xx=g.x+18;yy+=hh+10}if(yy+hh>g.y+g.h-8)break;
+  for(const y of L){const ev=y.from===d?'an':y.to===d?'ab':'',col=ev==='an'?GA:ev==='ab'?GB:null,t=surN(y.name)+((+y.count||1)>1?' ·'+y.count:'');x.font=(col?'800 ':'600 ')+'28px '+F;const tw=x.measureText(t).width+(ev?76:30),hh=50;if(xx+tw>g.x+g.w-14){xx=g.x+18;yy+=hh+10}if(yy+hh>g.y+g.h-8)break;
    x.fillStyle=col?mixW(col,18):'#fff';x.strokeStyle=col||'#b9b2a5';x.lineWidth=col?6:2;x.beginPath();x.roundRect(xx,yy,tw,hh,12);x.fill();x.stroke();x.fillStyle='#202124';x.textAlign='left';x.fillText(t,xx+14,yy+hh/2+1);
    if(ev){x.fillStyle=col;x.beginPath();x.roundRect(xx+tw-54,yy+11,42,28,8);x.fill();x.fillStyle='#fff';x.font='800 20px '+F;x.textAlign='center';x.fillText(ev,xx+tw-33,yy+hh/2+1)}xx+=tw+12}});
  x.restore();
  const ly=H-34;x.textAlign='left';x.font='700 28px '+F;let lx=PAD;[[GA,d===TODAY?'kommt heute (an)':'kommt (an)'],[GB,d===TODAY?'geht heute (ab)':'geht (ab)']].forEach(([c2,t])=>{x.fillStyle=c2;x.beginPath();x.roundRect(lx,ly-12,24,24,6);x.fill();x.fillStyle='#444';x.fillText(t,lx+34,ly+1);lx+=x.measureText(t).width+80});
  return c.toDataURL('image/png')}catch(e){return null}}
-let wgT=null,wgSig='w3';
+let wgT=null,wgSig='w4';
 function wgPush(){if(!window.LVApp||!LVApp.setPlan)return;clearTimeout(wgT);wgT=setTimeout(()=>(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{const sig=JSON.stringify([TODAY,BOOK.filter(b=>FPR[b.room]).map(b=>[b.id,b.room,b.from,b.to,b.count,b.name]),DPLAN]);if(sig===wgSig)return;wgSig=sig;for(let i=0;i<7;i++){const d=ds(add(pd(TODAY),i)),u=wgImg(d);if(u)LVApp.setPlan(d,u)}LVApp.planDone()}catch(e){}}),1500)}
 function renderK(){try{renderTmMiss()}catch(e){}try{wgPush()}catch(e){}const box=$('#kcal');if(!box)return;
  document.querySelectorAll('#kN button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===KN)));
@@ -2430,7 +2430,7 @@ function renderFP(){const box=$('#fpBox');if(!box)return;const DOORS=doorsOn(fpD
  s+='</svg>';
  const DL=['So','Mo','Di','Mi','Do','Fr','Sa'];
  box.innerHTML=`<div class="fp-top"><button class="navbtn" id="fpPrev" aria-label="Tag zurück">‹</button><b>${fpDay===TODAY?'Heute, ':''}${DL[pd(fpDay).getDay()]} ${esc(dmy(fpDay))}</b><button class="navbtn" id="fpNext" aria-label="Tag vor">›</button>${fpDay!==TODAY?'<button class="kc-tday" id="fpToday">Heute</button>':''}</div>
- <div class="fp-map" id="fpMap">${s}${here.map(b=>`<button class="fp-tok${b.st==='r'?' res':''}" data-fb="${esc(b.id)}" style="--c:${ccol(catOf(b))}" aria-label="${esc(b.name)}, ${+b.count||1} ${aw('katze',+b.count||1)}, ${esc(room(b.room).name)} – antippen für Details, ziehen zum Verlegen">${+b.count||1}<small>${esc(shortN(b.name))}</small></button>`).join('')}</div>
+ <div class="fp-map" id="fpMap">${s}${here.map(b=>`<button class="fp-tok${b.st==='r'?' res':''}" data-fb="${esc(b.id)}" style="--c:${ccol(catOf(b))}" aria-label="${esc(b.name)}, ${+b.count||1} ${aw('katze',+b.count||1)}, ${esc(room(b.room).name)} – antippen für Details, ziehen zum Verlegen">${+b.count||1}<small>${esc(surN(b.name))}</small></button>`).join('')}</div>
  <p class="small" style="margin:8px 0 0">Standard: alle Türen zu. Tür antippen = öffnen oder schließen, danach fragt die App, für welche Tage. Katze antippen = Details, in ein anderes Zimmer ziehen = verlegen.</p>
  ${(()=>{const ks=Object.keys(DPLAN).sort(),act=ks.filter(k=>k<=TODAY).pop(),L=ks.filter(k=>k>TODAY);const list=[...(act?[act]:[]),...L];if(!list.length)return'';const txt=k=>{const gs=fpGroups(k).filter(g=>g.ids.length>1||g.fl);return gs.length?gs.map(grpName).join(' · '):'alle Türen zu'};
   return''})()}${(()=>{const ks=Object.keys(DPLAN).filter(k=>k>=TODAY).sort();if(!ks.length&&!DPLAN[fpDay])return'';const R=[];for(const k of ks){const s=JSON.stringify(DPLAN[k]),last=R[R.length-1];if(last&&last.s===s&&ds(add(pd(last.to),1))===k)last.to=k;else R.push({from:k,to:k,s})}
@@ -2486,7 +2486,7 @@ function rpImg(b,kind,cust){try{const area=rpArea(b);if(!area)return null;const 
  const W=720,PAD=18,sc=(W-2*PAD)/(P0.W+40),PH=(P0.H+40)*sc,top=104,H=Math.round(top+PH+PAD);const c=document.createElement('canvas');c.width=Math.round(W*1.5);c.height=Math.round(H*1.5);const x=c.getContext('2d');x.scale(1.5,1.5);
  const F='"Fira Sans",sans-serif',INK='#2f2b40',GR='#2f9e5b';const mixW=(hex,a)=>{const n=parseInt(String(hex).slice(1),16);const f=v=>Math.round(v*a/100+255*(1-a/100));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
  x.fillStyle='#fffdf7';x.fillRect(0,0,W,H);
- x.fillStyle='#202124';x.font='800 26px '+F;x.fillText(cust?`Zimmer für ${b.pet||labOf(b)}`:`${kind==='a'?'Bringen':'Abholen'}: ${shortN(b.name)} · ${labOf(b)}`,PAD,40);
+ x.fillStyle='#202124';x.font='800 26px '+F;x.fillText(cust?`Zimmer für ${surN(b.name)}`:`${kind==='a'?'Bringen':'Abholen'}: ${surN(b.name)} · ${labOf(b)}`,PAD,40);
  const tm=kind==='a'?b.tA:b.tB;x.fillStyle='#6b6253';x.font='600 17px '+F;if(cust)x.fillText(`${LOCN[room(b.room).loc]||''} · ${room(b.room).name} · Anreise ${KDOW[pd(b.from).getDay()]} ${dm(b.from)}${b.tA?' · '+b.tA:''}`,PAD,68);else x.fillText(`${KDOW[pd(d).getDay()]} ${dm(d)}${tm?' · '+tm:''}${ani==='katze'?' · '+(b.type==='einzel'?'Einzelzimmer':'Gruppenzimmer'):''} · ${room(b.room).name}${b.key&&kind==='a'?' · 🔑 Schlüssel ('+keyTxt(room(b.room).loc)+')':''}`,PAD,68);
  x.save();x.translate(PAD+20*sc,top+20*sc);x.scale(sc,sc);
  const here=BOOK.filter(y=>(y.animal||'katze')===ani&&y.from<=d&&y.to>=d);const occ=id=>here.filter(y=>y.room===id).reduce((a,y)=>a+(+y.count||1),0);
@@ -2502,7 +2502,7 @@ function rpImg(b,kind,cust){try{const area=rpArea(b);if(!area)return null;const 
  x.strokeStyle=GR;x.lineWidth=8;tids.forEach(id=>{const g=P0.R.find(z=>z.id===id);if(g){x.beginPath();x.roundRect(g.x+8,g.y+8,g.w-16,g.h-16,16);x.stroke()}});
  const g=P0.R.find(z=>z.id===b.room);if(!g){x.restore();return null}
  const lx=g.x+g.w/2,ly=g.y+Math.max(110,g.h*.62);
- x.font='800 34px '+F;const nm=cust?(b.pet||shortN(b.name)):shortN(b.name),tw=x.measureText(nm).width,bw=tw+90,bh=76;
+ x.font='800 34px '+F;const nm=surN(b.name),tw=x.measureText(nm).width,bw=tw+90,bh=76;
  // Weg von der Haustür (nur Münsingen), immer durch die Türmitten
  if(area==='dottingen'){const WP={'d-eingang':[[1085,735]],'d-gelb':[[1085,710],[620,710]],'d-moos':[[1085,710],[532,710],[532,580],[270,580]],'d-braun':[[1085,710],[532,710],[532,540],[875,540],[875,250]],'d-rot':[[1085,710],[532,710],[532,540],[875,540],[875,160],[620,160]],'d-blau':[[1085,710],[532,710],[532,540],[875,540],[875,160],[532,160],[260,160]]}[b.room]||[];
   const pts=[[1085,850],...WP],lp=pts[pts.length-1];let ex;
@@ -2553,7 +2553,7 @@ function famState(t){window.__famState=t;const e=document.getElementById('famSt'
 async function famSync(){if(!window.LVFAM||FAM.on===false)return;if(famBusy){famAgain=true;return}const code=famCode();if(!code){famState('Noch nicht verbunden – Sync-Code der Familien APP eintragen');return}if(db&&!famBookSeen){famSoon(1500);return}famBusy=true;
  try{if(!famMem.length){famMem=(await LVFAM.list(code,'members')).filter(m=>m&&m.name);renderFam()}
   const want=famDesired(),seen={};let n=0;const todo=[];
-  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,(w.ph&&w.ph.length?'p'+w.ph.map(u=>u.length).join('.')+'|':'')+(w.rimg?'rp3|'+w.rimg.b.room+'|'+JSON.stringify(doorsOn(w.rimg.kind==='a'?w.rimg.b.from:w.rimg.b.to))+'|':'')+(w.img?'v3|'+(+w.img.b.total||0)+'|'+w.img.b.from+w.img.b.to+'|'+costOnly(w.img.b.text)+'|'+w.img.sum:'')].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;todo.push({w,who,h,reg})}
+  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,(w.ph&&w.ph.length?'p'+w.ph.map(u=>u.length).join('.')+'|':'')+(w.rimg?'rp4|'+w.rimg.b.room+'|'+JSON.stringify(doorsOn(w.rimg.kind==='a'?w.rimg.b.from:w.rimg.b.to))+'|':'')+(w.img?'v3|'+(+w.img.b.total||0)+'|'+w.img.b.from+w.img.b.to+'|'+costOnly(w.img.b.text)+'|'+w.img.sum:'')].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;todo.push({w,who,h,reg})}
   const one=async({w,who,h,reg},i)=>{try{const old=reg?await LVFAM.get(code,'todos',w.id):null;const docs=[...(w.img?[costImg(w.img.b,w.img.kind,w.img.sum)]:[]),...(w.rimg?[rpImg(w.rimg.b,w.rimg.kind)]:[])].filter(Boolean);const pets=[...(w.ph||[])];let tot=docs.reduce((a,u)=>a+u.length,0)+pets.reduce((a,u)=>a+u.length,0);while(pets.length&&tot>850000){tot-=pets.pop().length}const photos=[...pets,...docs];
    await LVFAM.put(code,'todos',w.id,{list:'wd'+pd(w.date).getDay(),due:w.date,text:w.text,who:'',whos:who?[who]:[],weekly:false,prio:false,time:w.time,remMins:[],photos,doneOn:old&&old.doneOn||'',doneBy:old&&old.doneBy||'',doneTs:old&&old.doneTs||0,order:old&&old.order||Date.now()+i,src:'leva'});FAMREG[w.id]={h,d:w.date};n++}catch(e){console.log('To-Do nicht übertragen',w.id,e)}};
   for(let i=0;i<todo.length;i+=8){if(todo.length>8)famState(`Übertrage To-Dos … ${i} von ${todo.length}`);await Promise.all(todo.slice(i,i+8).map((x,j)=>one(x,i+j)))}
