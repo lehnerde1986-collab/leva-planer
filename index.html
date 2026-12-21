@@ -700,6 +700,12 @@ main{padding-top:6px!important}
 #v-kalender .kc-vb{height:34px;width:44px;font-size:15px}
 #kcal .kc-heads{padding-top:4px;padding-bottom:3px}
 #kcal .kc-dh{padding:3px 1px 4px}
+
+#kcal .kc-dh{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 4px;padding:4px 1px 3px;border-radius:9px}
+#kcal .kc-dh small{font-size:11px;font-weight:700}
+#kcal .kc-dh b{font-size:17px}
+#kcal .kc-dh.t small,#kcal .kc-dh.t b{color:#fff!important}
+#kcal .kc-dh .hol{flex-basis:100%;max-height:none!important;opacity:1!important;min-height:0;display:block;text-align:center;font-size:9.5px;font-weight:800;color:#fff;background:#d6403b;border-radius:6px;margin:2px 2px 0;line-height:14px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:clip}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -932,7 +938,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612211040';window.LV_VERSION=APP_V;
+ const APP_V='202612211044';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1987,7 +1993,7 @@ function renderK(){try{renderTmMiss()}catch(e){}const box=$('#kcal');if(!box)ret
  let h=`<div class="kc-vp"><div class="kc-trk" style="width:${KT/n*100}%;transform:translateX(${-KB/KT*100}%)" data-b="${KB}" data-t="${KT}"><div class="kc-heads" style="${gt}">`+DA.map(d=>{const here=EH.filter(e=>e.from<=d&&e.to>=d);const hn=holName(d);
   const sq=CATS.map(([k])=>{const L=here.filter(e=>e.cat===k);const c1=L.filter(e=>e.st!=='a').reduce((a,e)=>a+e.cnt,0),q=L.filter(e=>e.st==='a').reduce((a,e)=>a+e.cnt,0);return c1||q?`<i class="${c1?'':'qo'}" style="--c:${ccol(k)}" title="${esc(cname(k))}">${c1||''}${q?`<sup>+${q}</sup>`:''}</i>`:''}).join('');
   const lab=CATS.map(([k])=>{const c1=here.filter(e=>e.cat===k&&e.st!=='a').reduce((a,e)=>a+e.cnt,0),q=here.filter(e=>e.cat===k&&e.st==='a').reduce((a,e)=>a+e.cnt,0);return c1||q?`, ${cname(k)} ${c1}${q?' plus '+q+' angefragt':''}`:''}).join('');
-  return`<button class="kc-dh${d===TODAY?' t':''}${d<TODAY?' past':''}" data-kd="${d}" aria-label="Tagesübersicht ${esc(pd(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${esc(lab)}"><small>${KDOW[pd(d).getDay()].toUpperCase()}</small><b style="${isSun(d)?'color:#ff9b96':''}">${pd(d).getDate()}</b><span class="hol">${hn?esc(shortHol(hn)):''}</span></button>`}).join('')+'</div>';
+  return`<button class="kc-dh${d===TODAY?' t':''}${d<TODAY?' past':''}" data-kd="${d}" aria-label="Tagesübersicht ${esc(pd(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${esc(lab)}"><small style="${isSun(d)||hn?'color:#d6403b':''}">${KDOW[pd(d).getDay()]}</small><b style="${isSun(d)||hn?'color:#d6403b':''}">${pd(d).getDate()}</b>${hn?`<span class="hol">${esc(shortHol(hn))}</span>`:''}</button>`}).join('')+'</div>';
  h+=`<div class="kc-bw"><div class="kc-cl" style="${gt}">`+DA.map(d=>`<div class="${isFer(d)?'fer ':''}${d===TODAY?'t':''}${d<TODAY?' past':''}"></div>`).join('')+'</div>';
  const BD=DA.map(d=>{const out=[];EH.filter(e=>e.k==='b'&&e.from<=d&&e.to>=d).forEach(e=>{const c=custOf(e.name);if(!c)return;petsOf(c).forEach(t=>{if(t.geb&&/^\d{4}-\d\d-\d\d$/.test(t.geb)&&t.geb.slice(5)===d.slice(5)&&t.geb<d){const y=+d.slice(0,4)-+t.geb.slice(0,4);out.push(`🎂 ${esc(t.name||e.name)} wird ${y}`)}})});return out});
  if(BD.some((x,i)=>x.length&&DA[i]>=f&&DA[i]<=l))h+=`<div class="kc-xr" style="${gt}">`+BD.map(L=>`<div class="kc-xc">${L.map(t=>`<span class="kc-bd" title="${t}">${t}</span>`).join('')}</div>`).join('')+'</div>';
