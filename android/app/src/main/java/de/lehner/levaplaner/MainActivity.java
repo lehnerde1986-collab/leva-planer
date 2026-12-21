@@ -20,6 +20,7 @@ import android.widget.Toast;
 import android.util.Base64;
 import java.io.File;
 import java.io.FileOutputStream;
+import androidx.core.content.FileProvider;
 
 public class MainActivity extends Activity {
     static final String HOME = "https://lehnerde1986-collab.github.io/leva-planer/";
@@ -140,6 +141,20 @@ public class MainActivity extends Activity {
                     String n = x.getName();
                     if (n.startsWith("plan-") && n.endsWith(".png") && n.substring(5, n.length() - 4).compareTo(t) < 0) x.delete();
                 }
+                return true;
+            } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface public boolean copyImage(String b64) {
+            try {
+                int k = b64.indexOf(',');
+                byte[] data = Base64.decode(k >= 0 ? b64.substring(k + 1) : b64, Base64.DEFAULT);
+                File dir = new File(getCacheDir(), "share");
+                dir.mkdirs();
+                File f = new File(dir, "Raumplan.jpg");
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(data); }
+                Uri u = FileProvider.getUriForFile(MainActivity.this, "de.lehner.levaplaner.files", f);
+                ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(ClipData.newUri(getContentResolver(), "Raumplan", u));
                 return true;
             } catch (Exception e) { return false; }
         }

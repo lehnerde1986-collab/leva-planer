@@ -944,7 +944,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612211124';window.LV_VERSION=APP_V;
+ const APP_V='202612211126';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2118,6 +2118,7 @@ function openTermK(key){const[k,id,ii]=key.split('|');
  ${isMue?`<div style="margin-top:10px">${hintFor(b)}</div><p class="note" style="margin:4px 0 0">Zimmer: <b style="color:var(--ink)">${esc(rm.name)}</b> <button class="btn sec" id="tRoom" style="min-height:36px;padding:4px 12px;font-size:14px;margin-left:6px">Ändern</button>${mv}</p>`:`<p class="note" style="margin:10px 0 0">${esc(rm.name)}${rm.loc&&rm.loc!=='mobil'?', '+esc(LOCN[rm.loc]):''}${mv}</p>`}
  <div class="kc-cost"><pre class="wa">${esc(costOnly(b.text))}</pre>${b.offen>0?`<p class="note" style="color:var(--warn);font-weight:700;margin:6px 0 0">Noch offen: ${eur(b.offen)}</p>`:''}</div>
  <button class="btn${res&&!sent?'':' sec'} kc-full" id="tCp">${svgI('copy','bi')}Kostenaufstellung kopieren${res&&!sent?' & als verschickt markieren':''}</button>
+ ${b.key&&rpArea(b)?`<button class="btn sec kc-full" id="tRp">🔑 Raumplan für den Kunden kopieren</button><p class="small" style="margin:4px 0 0">Bild mit dem Weg zum Zimmer – in WhatsApp einfügen und den ${room(b.room).loc==='dottingen'?'Tresor-Code':'Ablageplatz'} dazuschreiben.</p>`:''}
  <div class="kc-two"><button class="btn sec" id="tEd">${svgI('edit','bi')}Ändern</button>${res?`<button class="btn" id="tConf">Bestätigen</button>`:`<button class="btn sec badl" id="tDel">${svgI('x','bi')}Stornieren</button>`}</div>
  ${res?`<button class="btn sec badl kc-full" id="tDel">${svgI('x','bi')}Stornieren</button>`:''}`);
  const save=async ch=>{const cur=BOOK.find(x=>x.id===id);if(!cur)return;await put('bookings',{...cur,...ch})};
@@ -2127,6 +2128,7 @@ function openTermK(key){const[k,id,ii]=key.split('|');
  if($('#tRoom'))$('#tRoom').onclick=()=>openRoomPick(b.id);
  $('#tCp').onclick=async()=>{copy(b.text||'');if(res&&!sent){await save({sent:true});openTermK(key);setTimeout(()=>toastU('Kopiert und als verschickt markiert',async()=>{await save({sent:false});if($('#modal').classList.contains('on'))openTermK(key)}),400)}};
  $('#tEd').onclick=()=>{$('#modal').classList.remove('mid');editBooking(b.id)};
+ if($('#tRp'))$('#tRp').onclick=()=>copyPlanImg(b);
  if($('#tConf'))$('#tConf').onclick=async()=>{await save({st:'b',sent:true});openTermK(key);toast('Bestätigt')};
  $('#tDel').onclick=async()=>{const x=$('#tDel');if(!x.dataset.sure){x.dataset.sure=1;x.lastChild.textContent='Wirklich stornieren?';x.classList.remove('sec');x.classList.add('bad');return}const keep=JSON.parse(JSON.stringify(b));closeSheet();await del('bookings',b.id);toastU('Buchung von '+b.name+' storniert',()=>put('bookings',keep))}}
 // ---- Verträglichkeit ----
@@ -2474,12 +2476,12 @@ function emoDot(hex){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||'').trim());i
 
 // ---- Raumplan-Bild fürs To-Do (Vorschlag B: grüner Weg von der Haustür) ----
 function rpArea(b){const a=b.animal||'katze',r=room(b.room);if(a==='katze')return r.loc==='dottingen'?'dottingen':r.loc==='undingen'?'undingen':null;return a==='hund'?'hund':a==='kleintier'?'klein':null}
-function rpImg(b,kind){try{const area=rpArea(b);if(!area)return null;const P0=planDef(area);if(!P0)return null;const d=kind==='a'?b.from:b.to,ani=b.animal||'katze';
+function rpImg(b,kind,cust){try{const area=rpArea(b);if(!area)return null;const P0=planDef(area);if(!P0)return null;const d=kind==='a'?b.from:b.to,ani=b.animal||'katze';
  const W=720,PAD=18,sc=(W-2*PAD)/(P0.W+40),PH=(P0.H+40)*sc,top=104,H=Math.round(top+PH+PAD);const c=document.createElement('canvas');c.width=Math.round(W*1.5);c.height=Math.round(H*1.5);const x=c.getContext('2d');x.scale(1.5,1.5);
  const F='"Fira Sans",sans-serif',INK='#2f2b40',GR='#2f9e5b';const mixW=(hex,a)=>{const n=parseInt(String(hex).slice(1),16);const f=v=>Math.round(v*a/100+255*(1-a/100));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
  x.fillStyle='#fffdf7';x.fillRect(0,0,W,H);
- x.fillStyle='#202124';x.font='800 26px '+F;x.fillText(`${kind==='a'?'Bringen':'Abholen'}: ${shortN(b.name)} · ${labOf(b)}`,PAD,40);
- const tm=kind==='a'?b.tA:b.tB;x.fillStyle='#6b6253';x.font='600 17px '+F;x.fillText(`${KDOW[pd(d).getDay()]} ${dm(d)}${tm?' · '+tm:''}${ani==='katze'?' · '+(b.type==='einzel'?'Einzelzimmer':'Gruppenzimmer'):''} · ${room(b.room).name}${b.key&&kind==='a'?' · 🔑 Schlüssel ('+keyTxt(room(b.room).loc)+')':''}`,PAD,68);
+ x.fillStyle='#202124';x.font='800 26px '+F;x.fillText(cust?`Zimmer für ${b.pet||labOf(b)}`:`${kind==='a'?'Bringen':'Abholen'}: ${shortN(b.name)} · ${labOf(b)}`,PAD,40);
+ const tm=kind==='a'?b.tA:b.tB;x.fillStyle='#6b6253';x.font='600 17px '+F;if(cust)x.fillText(`${LOCN[room(b.room).loc]||''} · ${room(b.room).name} · Anreise ${KDOW[pd(b.from).getDay()]} ${dm(b.from)}${b.tA?' · '+b.tA:''}`,PAD,68);else x.fillText(`${KDOW[pd(d).getDay()]} ${dm(d)}${tm?' · '+tm:''}${ani==='katze'?' · '+(b.type==='einzel'?'Einzelzimmer':'Gruppenzimmer'):''} · ${room(b.room).name}${b.key&&kind==='a'?' · 🔑 Schlüssel ('+keyTxt(room(b.room).loc)+')':''}`,PAD,68);
  x.save();x.translate(PAD+20*sc,top+20*sc);x.scale(sc,sc);
  const here=BOOK.filter(y=>(y.animal||'katze')===ani&&y.from<=d&&y.to>=d);const occ=id=>here.filter(y=>y.room===id).reduce((a,y)=>a+(+y.count||1),0);
  const G=area==='dottingen'?fpGroups(d):[];const gOf=id=>{const g=G.find(z=>z.ids.includes(id));return g&&(g.ids.length>1||g.fl)?g:null};const tg=gOf(b.room),tids=tg?tg.ids:[b.room];
@@ -2494,7 +2496,7 @@ function rpImg(b,kind){try{const area=rpArea(b);if(!area)return null;const P0=pl
  x.strokeStyle=GR;x.lineWidth=8;tids.forEach(id=>{const g=P0.R.find(z=>z.id===id);if(g){x.beginPath();x.roundRect(g.x+8,g.y+8,g.w-16,g.h-16,16);x.stroke()}});
  const g=P0.R.find(z=>z.id===b.room);if(!g){x.restore();return null}
  const lx=g.x+g.w/2,ly=g.y+Math.max(110,g.h*.62);
- x.font='800 34px '+F;const nm=shortN(b.name),tw=x.measureText(nm).width,bw=tw+90,bh=76;
+ x.font='800 34px '+F;const nm=cust?(b.pet||shortN(b.name)):shortN(b.name),tw=x.measureText(nm).width,bw=tw+90,bh=76;
  // Weg von der Haustür (nur Münsingen), immer durch die Türmitten
  if(area==='dottingen'){const WP={'d-eingang':[[1085,735]],'d-gelb':[[1085,710],[620,710]],'d-moos':[[1085,710],[532,710],[532,580],[270,580]],'d-braun':[[1085,710],[532,710],[532,540],[875,540],[875,250]],'d-rot':[[1085,710],[532,710],[532,540],[875,540],[875,160],[620,160]],'d-blau':[[1085,710],[532,710],[532,540],[875,540],[875,160],[532,160],[260,160]]}[b.room]||[];
   const pts=[[1085,850],...WP],lp=pts[pts.length-1];let ex;
@@ -2505,6 +2507,14 @@ function rpImg(b,kind){try{const area=rpArea(b);if(!area)return null;const P0=pl
  x.fillStyle=GR;x.font='800 30px '+F;x.textAlign='left';x.fillText(kind==='a'?'▶':'◀',lx-bw/2+18,ly+1);x.fillStyle='#202124';x.font='800 34px '+F;x.fillText(nm,lx-bw/2+60,ly+1);
  if(b.key&&kind==='a'){x.font='40px '+F;x.textAlign='center';x.fillText('🔑',lx+bw/2+6,ly-bh/2-4)}
  x.restore();return c.toDataURL('image/jpeg',.72)}catch(e){return null}}
+
+async function copyPlanImg(b){const u=rpImg(b,'a',true);if(!u){toast('Raumplan konnte nicht erstellt werden');return}
+ const txt=`Hallo, hier der Weg zum Zimmer für ${b.pet||'eure Katze'} (${room(b.room).name}). ${room(b.room).loc==='dottingen'?'Der Code für den Schlüsseltresor lautet: ':'Der Schlüssel liegt am vereinbarten Ablageplatz: '}`;
+ try{if(window.LVApp&&LVApp.copyImage&&LVApp.copyImage(u)){toast('Raumplan kopiert – in WhatsApp einfügen');return}}catch(e){}
+ try{const bl=await (await fetch(u)).blob();const png=await new Promise(r=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);c.toBlob(r,'image/png')};im.src=u});
+  if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);toast('Raumplan kopiert – in WhatsApp einfügen');return}
+  const f=new File([bl],'Raumplan.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){}
+ const a=document.createElement('a');a.href=u;a.download='Raumplan '+shortN(b.name)+'.jpg';document.body.appendChild(a);a.click();a.remove();toast('Raumplan als Bild gespeichert')}
 function famDesired(){const out=[],end=ds(add(pd(TODAY),30));const CB=BOOK.filter(b=>b.st!=='r'&&b.to>=TODAY&&b.from<=end);
  const lab=b=>`${shortN(b.name)} · ${labOf(b)}${b.pet?' ('+b.pet+')':''}`;
 const where=(b,d)=>{if((b.animal||'katze')!=='katze')return'';if(1)return room(b.room).loc==='undingen'?' · Undingen':'';const r=room(b.room),g=FPR[b.room]?grpOf(b.room,d||b.from):null;const ids=g?[b.room,...g.ids.filter(x=>x!==b.room)]:[b.room];return` · ${b.type==='einzel'?'EZ':'GZ'} ${ids.map(id=>emoDot(room(id).c)).join('')}${r.loc==='undingen'?' Undingen':''}`};
