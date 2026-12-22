@@ -54,7 +54,7 @@ public class PlanWidget extends AppWidgetProvider {
             boolean land = c.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
             int w = land ? o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH) : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
             int h = land ? o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
-            if (w > 0 && h > 60) want = (w - 0.0) / (h - 44.0);
+            if (w > 0 && h > 60) want = (w - 20.0) / (h - 64.0);
         } catch (Throwable ignored) {}
         int best = -1; double bd = 1e9;
         for (int j = 0; j < RATIOS.length; j++) {
