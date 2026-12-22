@@ -787,7 +787,7 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
 #kcal .kc-t.res .hd{background-image:none}
 #kcal .kc-cl>div,#kcal .kc-cl>div.t,#kcal .kc-cl>div.past{background:#fbf9f3}
 #kcal .kc-cl>div.fer{background:#f7e2df}
-#kcal .kc-cl>div.t,#kcal .kc-cl>div.t.fer{background:#fcf3d2}
+#kcal .kc-cl>div.so{background:#eaf2f8}#kcal .kc-cl>div.t,#kcal .kc-cl>div.t.fer,#kcal .kc-cl>div.t.so{background:#fcf3d2}
 
 .kc-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.kc-three.two{grid-template-columns:1fr 1fr}
 .kc-three .btn{width:100%;min-width:0;padding-left:6px;padding-right:6px;font-size:15px;white-space:nowrap;hyphens:none;overflow:hidden;text-overflow:ellipsis}
@@ -1099,7 +1099,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612221741';window.LV_VERSION=APP_V;
+ const APP_V='202612221743';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2222,7 +2222,7 @@ function renderK(){try{setTimeout(stMigrate,1500)}catch(e){}try{renderTmMiss()}c
   const sq=CATS.map(([k])=>{const L=here.filter(e=>e.cat===k);const c1=L.filter(e=>e.st!=='a').reduce((a,e)=>a+e.cnt,0),q=L.filter(e=>e.st==='a').reduce((a,e)=>a+e.cnt,0);return c1||q?`<i class="${c1?'':'qo'}" style="--c:${ccol(k)}" title="${esc(cname(k))}">${c1||''}${q?`<sup>+${q}</sup>`:''}</i>`:''}).join('');
   const lab=CATS.map(([k])=>{const c1=here.filter(e=>e.cat===k&&e.st!=='a').reduce((a,e)=>a+e.cnt,0),q=here.filter(e=>e.cat===k&&e.st==='a').reduce((a,e)=>a+e.cnt,0);return c1||q?`, ${cname(k)} ${c1}${q?' plus '+q+' angefragt':''}`:''}).join('');
   return`<button class="kc-dh${d===TODAY?' t':''}${d<TODAY?' past':''}" data-kd="${d}" aria-label="Tagesübersicht ${esc(pd(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}${esc(lab)}"><small style="${isSun(d)||hn?'color:#d6403b':''}">${KDOW[pd(d).getDay()]}</small><b style="${isSun(d)||hn?'color:#d6403b':''}">${pd(d).getDate()}</b>${hn?`<span class="kcap h">${esc(shortHol(hn))}</span>`:isFer(d)?`<span class="kcap f" data-fer="${esc(ferTxt(d))}">Ferien</span>`:''}</button>`}).join('')+'</div>';
- h+=`<div class="kc-bw"><div class="kc-cl" style="${gt}">`+DA.map(d=>`<div class="${isSun(d)?'fer ':''}${d===TODAY?'t':''}${d<TODAY?' past':''}"></div>`).join('')+'</div>';
+ h+=`<div class="kc-bw"><div class="kc-cl" style="${gt}">`+DA.map(d=>`<div class="${holName(d)?'fer ':pd(d).getDay()===0?'so ':''}${d===TODAY?'t':''}${d<TODAY?' past':''}"></div>`).join('')+'</div>';
  const BD=DA.map(d=>{const out=[];EH.filter(e=>e.k==='b'&&e.from<=d&&e.to>=d).forEach(e=>{const c=custOf(e.name);if(!c)return;petsOf(c).forEach(t=>{if(t.geb&&/^\d{4}-\d\d-\d\d$/.test(t.geb)&&t.geb.slice(5)===d.slice(5)&&t.geb<d){const y=+d.slice(0,4)-+t.geb.slice(0,4);out.push(`🎂 ${esc(t.name||e.name)} wird ${y}`)}})});return out});
  if(BD.some((x,i)=>x.length&&DA[i]>=f&&DA[i]<=l))h+=`<div class="kc-xr" style="${gt}">`+BD.map(L=>`<div class="kc-xc">${L.map(t=>`<span class="kc-bd" title="${t}">${t}</span>`).join('')}</div>`).join('')+'</div>';
  const KO=kOrder(),ko=k=>{const i=KO.indexOf(k);return i<0?99:i};
