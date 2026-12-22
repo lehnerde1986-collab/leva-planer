@@ -844,6 +844,8 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
 
 .fp-map{max-width:min(100%,calc((100dvh - 250px) * 1.305));margin-left:auto;margin-right:auto}
 @media(max-width:600px){.fp-map{max-width:100%}}
+
+body.vK main{padding-bottom:calc(var(--navh,74px) + 2px)!important}body.vK #v-kalender{padding-bottom:0!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -1093,7 +1095,7 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612221246';window.LV_VERSION=APP_V;
+ const APP_V='202612221250';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2235,7 +2237,7 @@ function renderK(){try{setTimeout(stMigrate,1500)}catch(e){}try{renderTmMiss()}c
  h+=`<div class="kc-days" style="${gt};grid-template-rows:repeat(${KSL},var(--krh,44px))">`+DA.map(d=>{const L=EH.filter(e=>e.from<=d&&e.to>=d);return L.map(e=>tile(e,d)).join('')}).join('')+'</div>';
  if(!EV.length)h+=`<div class="kc-none" style="${pad}">In diesem Zeitraum ist nichts eingetragen.<br>Tippe auf einen Tag, um eine Buchung einzutragen.</div>`;
  box.innerHTML=h+'</div></div></div>';kSticky();kHeight()}
-function kHeight(){const bw=$('#kcal .kc-bw'),dy=$('#kcal .kc-days');if(!bw||!dy||!bw.offsetParent)return;const nav=document.querySelector('nav'),nh=nav?nav.getBoundingClientRect().height:0;
+function kHeight(){const bw=$('#kcal .kc-bw'),dy=$('#kcal .kc-days');if(!bw||!dy||!bw.offsetParent)return;const nav=document.querySelector('nav'),nh=nav?nav.getBoundingClientRect().height:0;document.documentElement.style.setProperty('--navh',Math.ceil(nh)+'px');
  const top=dy.getBoundingClientRect().top+scrollY,avail=innerHeight-nh-top-10,rg=parseFloat(getComputedStyle(dy).rowGap)||0;const rh=Math.max(30,Math.min(60,Math.floor((avail-7-rg*(KSL-1))/KSL)));$('#kcal').style.setProperty('--krh',rh+'px');
  const none=bw.querySelector('.kc-none');bw.style.height=none?'':(dy.offsetTop+dy.offsetHeight+4)+'px';try{kLines()}catch(e){}}
 function kLines(){const d=$('#kcal .kc-days');if(!d)return;const bw=d.parentElement;let o=bw.querySelector('.kc-hl');if(!o){o=document.createElement('div');o.className='kc-hl';bw.insertBefore(o,d)}const cs=getComputedStyle(d);const cols=cs.gridTemplateColumns.split(' ').map(parseFloat),rows=cs.gridTemplateRows.split(' ').map(parseFloat),cg=parseFloat(cs.columnGap)||0,rg=parseFloat(cs.rowGap)||0,pl=parseFloat(cs.paddingLeft)||0,pt=parseFloat(cs.paddingTop)||0;
@@ -2961,7 +2963,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
  document.addEventListener('contextmenu',e=>{if(e.target.closest('.kc-mg .kc-md.st,.kc-mg .kc-md.en'))e.preventDefault()});
 })();
 // ---- Navigation ----
-function show(v){document.body.classList.toggle('noFab',!(v==='kalender'||v==='aufgaben'));if(v==='kalender'){renderK();requestAnimationFrame(()=>{kSticky();kHeight()})}document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='belegung')requestAnimationFrame(()=>{fpPlace();$('#occHW').scrollLeft=$('#occW').scrollLeft;renderOccSum()})}
+function show(v){document.body.classList.toggle('noFab',!(v==='kalender'||v==='aufgaben'));document.body.classList.toggle('vK',v==='kalender');if(v==='kalender'){renderK();requestAnimationFrame(()=>{kSticky();kHeight()})}document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='belegung')requestAnimationFrame(()=>{fpPlace();$('#occHW').scrollLeft=$('#occW').scrollLeft;renderOccSum()})}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 function renderAll(){for(const k in _gc)delete _gc[k];renderTasks();renderCal();renderK();renderOcc();renderFP();renderCalc();renderStat()}
 function renderStat(){const sel=$('#stYear'),box=$('#statBox');if(!sel||!box)return;const now=new Date().getFullYear();
