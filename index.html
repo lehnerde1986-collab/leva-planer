@@ -797,7 +797,7 @@ main{padding-top:6px!important}
       <label for="fRab">Rabatt (optional)</label>
       <div class="rabrow"><input id="fRab" inputmode="decimal" placeholder="z. B. 10"><div class="seg" id="sRabU"><button data-x="eur" aria-pressed="true">€</button><button data-x="pct" aria-pressed="false">%</button></div></div>
       <label class="chk"><input type="checkbox" id="cFerien"> Ferienpauschale <span class="small" id="ferHint"></span></label>
-      <label class="chk"><input type="checkbox" id="cEnergie"> Energiepauschale (Okt.–Apr.)</label>
+      <label class="chk" id="lEnergie"><input type="checkbox" id="cEnergie"> Energiepauschale (Okt.–Apr.)</label>
       <label class="chk"><input type="checkbox" id="cMedi"> Medigabe</label>
       <div id="mediBox" class="medi" hidden>
         <div class="mrow" id="rArr"><span class="ml" id="lArr">Anreisetag</span><div class="seg" id="mArr"></div></div>
@@ -976,7 +976,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612220903';window.LV_VERSION=APP_V;
+ const APP_V='202612220910';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1134,7 +1134,7 @@ function calc(o){const c=calcRaw(o);const r=o&&o.rabatt,v=r?+r.v||0:0;c.full=c.t
 function calcRaw(o){
  const ani=o.animal||'katze',L=days(o.from,o.to),n=o.count;
  if(ani==='mobil'){const m=o.mob||{},per=Math.max(1,+m.perDay||1),pr=+m.price||0,km=+m.km||0,VN=L.map((d,i)=>mobDayN(m,L,i)),visits=VN.reduce((a,x)=>a+x,0),pa=+o.pauschal>0?+o.pauschal:0,sunV=pa?0:L.reduce((a,d,i)=>a+(isSun(d)?VN[i]:0),0),uni=VN.every(x=>x===VN[0]);
-  const base=pa||visits*pr,sur=sunV*pr*(P.mzuschlag!=null&&P.mzuschlag!==''?+P.mzuschlag:50)/100,kmc=visits*km*P.km,fer=o.ferien?P.ferien*n:0,en=o.energie?enAmt(n):0,mg=medGaben(o,L),med=mg*P.medi;
+  const base=pa||visits*pr,sur=sunV*pr*(P.mzuschlag!=null&&P.mzuschlag!==''?+P.mzuschlag:50)/100,kmc=visits*km*P.km,fer=o.ferien?P.ferien*n:0,en=0,mg=medGaben(o,L),med=mg*P.medi;
   return{L,n,daily:per*pr,sun:sunV,base,sur,fer,en,pa,mg,med,hol:0,lf:0,t:null,ani,per:uni?VN[0]:per,uni,VG:mobGroups(m,L),pr,km,visits,kmc,total:base+sur+fer+en+med+kmc}}
  const t=ani==='katze'?null:tarOf(o),dailyN=ani!=='katze'?tarDaily(t,n):o.type==='gruppe'?P.gruppe*n:P.einzel+P.weitere*(n-1);
  const mueE=ani==='katze'&&o.type==='einzel'&&o.loc==='dottingen',num=(v,d)=>isNaN(parseFloat(v))?d:+v;
@@ -1302,7 +1302,7 @@ function waText(o,c){
  return t;
 }
 
-function autoFlags(){const L=days($('#fFrom').value,$('#fTo').value);if(F.animal!=='katze'){if(!ferienTouched)$('#cFerien').checked=false;if(!energieTouched)$('#cEnergie').checked=false;$('#ferHint').textContent='';return}if(!ferienTouched)$('#cFerien').checked=inFerien(L);if(!energieTouched)$('#cEnergie').checked=inEnergie(L);$('#ferHint').textContent=L.length?(inFerien(L)?'(Schulferien BW erkannt)':'(keine Schulferien)'):''}
+function autoFlags(){const L=days($('#fFrom').value,$('#fTo').value);if(F.animal!=='katze'){if(!ferienTouched)$('#cFerien').checked=inFerien(L);if(F.animal==='mobil'||!energieTouched)$('#cEnergie').checked=false;$('#ferHint').textContent=L.length?(inFerien(L)?'(Schulferien BW erkannt)':'(keine Schulferien)'):'';return}if(!ferienTouched)$('#cFerien').checked=inFerien(L);if(!energieTouched)$('#cEnergie').checked=inEnergie(L);$('#ferHint').textContent=L.length?(inFerien(L)?'(Schulferien BW erkannt)':'(keine Schulferien)'):''}
 const M={on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1};
 const TZ=['Morgens','Mittags','Abends'];
 ['Arr','Reg','Dep'].forEach(k=>{const el=$('#m'+k);el.innerHTML=TZ.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=M[k.toLowerCase()];a[+b.dataset.i]=a[+b.dataset.i]?0:1;renderCalc()})});
@@ -1322,7 +1322,7 @@ function rule9(){const o=form(),L=days(o.from,o.to);const box=$('#r9'),bt=$('#r9
  box.classList.remove('on');bt.innerHTML=svgI('refresh','bi')+'Als Einzelzimmer berechnen';if((o.animal||'katze')!=='katze'||o.type!=='gruppe'||o.count!==1||!L.length){$('#r9').hidden=true;return}const a=aloneDays(o);if(!a){$('#r9').hidden=true;return}
  $('#r9').hidden=false;if(a<L.length)bt.innerHTML=svgI('refresh','bi')+'Mischkalkulation berechnen';$('#r9t').textContent=a===L.length?`Hinweis Regel 9: Im gewählten Zeitraum ist aktuell keine andere Katze in ${LOCN[o.loc]} angemeldet. Azra wäre allein – dann wird ein Einzelzimmer berechnet.`.replace('Azra',o.pet||'Die Katze'):`Hinweis Regel 9: An ${a} von ${L.length} Tagen ist aktuell keine andere Katze in ${LOCN[o.loc]} angemeldet. Vorschlag: Mischkalkulation – an diesen Tagen Einzelzimmer, sonst Gruppenzimmer.`}
 $('#r9b').onclick=()=>{if(F.r9on){F.r9on=false;renderCalc();return}const o=form(),L=days(o.from,o.to),a=aloneList(o).length;if(a&&a<L.length){F.r9on=true}else{F.type='einzel';setSeg('#sType','einzel')}renderCalc()};
-function animalUI(){setTimeout(()=>{try{keyUI()}catch(e){}},0);const a=F.animal,cat=a==='katze',mob=a==='mobil';$('#catOnly').hidden=!cat;$('#tarBox').hidden=cat||mob;$('#mobBox').hidden=!mob;$('#lHol').hidden=mob;if(mob){$('#holBox').hidden=true;renderMob()}$('#lfBox').hidden=a!=='hund';$('#lCount').textContent='Anzahl '+ANI[a].p;$('#lmCats').textContent='Für wie viele '+ANI[a].p+'?';$('#fCount').setAttribute('aria-label','Andere Anzahl '+ANI[a].p);
+function animalUI(){setTimeout(()=>{try{keyUI()}catch(e){}},0);const a=F.animal,cat=a==='katze',mob=a==='mobil';$('#catOnly').hidden=!cat;$('#tarBox').hidden=cat||mob;$('#mobBox').hidden=!mob;$('#lHol').hidden=mob;$('#lEnergie').hidden=mob;if(mob)$('#cEnergie').checked=false;if(mob){$('#holBox').hidden=true;renderMob()}$('#lfBox').hidden=a!=='hund';$('#lCount').textContent='Anzahl '+ANI[a].p;$('#lmCats').textContent='Für wie viele '+ANI[a].p+'?';$('#fCount').setAttribute('aria-label','Andere Anzahl '+ANI[a].p);
  if(!cat&&!mob){const sel=$('#fTar'),cur=sel.value,L=TAR.filter(t=>t.a===a);if(sel.dataset.a!==a||sel.options.length!==L.length){sel.innerHTML=L.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} – ${+t.price?eur(+t.price)+'/Tag':'Preis fehlt'}</option>`).join('');sel.dataset.a=a;if(L.some(t=>t.id===cur))sel.value=cur}
   const t=TAR.find(x=>x.id===sel.value);$('#tarNote').textContent=t&&!+t.price?'Für diesen Tarif ist noch kein Preis hinterlegt – bitte unter Einstellungen eintragen.':'';$('#lfHint').textContent='(+'+eur(P.laeufig)+'/Tag)'}}
 $('#mSpec').innerHTML=SPEC.map(x=>`<button data-x="${x[0]}" aria-pressed="false">${x[1]} ${x[2]}</button>`).join('');
@@ -2278,7 +2278,7 @@ function takeCust(c){if(!c)return;const lb=lastBook(c.name)||{};const o={...c,..
  NB.cat=catOf({animal:o.animal||'katze',loc:o.loc,type:o.type,room:lb.room});NB.n=+o.count||1;NB.pet=lb.pet||c.pets||'';NB.tar=o.tar||'';NB.lauf=!!o.lauf;NB.hol=!!(o.hol&&o.hol.on);NB.holB=o.hol&&o.hol.betrag?String(o.hol.betrag).replace('.',','):'';if(o.mob)NB.mob={species:[...(o.mob.species||[])],perDay:o.mob.perDay||1,price:o.mob.price||'',km:o.mob.km||''};
  const k=$('#nbKnown');k.hidden=false;k.innerHTML=esc('✓ Bestandskunde – Angaben der '+(lb.id?'letzten Buchung':'Kundenkartei')+' übernommen: '+labOf({...o,count:NB.n})+(NB.pet?' ('+NB.pet+')':''))+tkPills(c,NB.pet);nbDraw()}
 function nbObj(){const c=NB.cat;const animal={hun:'hund',kle:'kleintier',mob:'mobil'}[c]||'katze';const L=days(NB.A,NB.B||'');const num=v=>parseFloat(String(v||'').replace(',','.'))||0;
- const o={name:NB.name.trim(),pet:NB.pet.trim(),from:NB.A,to:NB.B,count:NB.n,animal,type:c==='ein'||c==='uein'?'einzel':'gruppe',loc:animal==='katze'?(c==='mue'||c==='ein'?'dottingen':'undingen'):animal==='mobil'?'mobil':'undingen',tar:animal==='hund'||animal==='kleintier'?(NB.tar||(TAR.find(t=>t.a===animal)||{}).id||''):'',lauf:animal==='hund'&&NB.lauf,hol:{on:animal!=='mobil'&&NB.hol,betrag:num(NB.holB)},ferien:animal==='katze'&&inFerien(L),energie:animal==='katze'&&inEnergie(L),medi:null,pauschal:0,mob:animal==='mobil'?{species:[...NB.mob.species],extra:'',perDay:NB.mob.perDay,price:num(NB.mob.price),km:num(NB.mob.km)}:null};
+ const o={name:NB.name.trim(),pet:NB.pet.trim(),from:NB.A,to:NB.B,count:NB.n,animal,type:c==='ein'||c==='uein'?'einzel':'gruppe',loc:animal==='katze'?(c==='mue'||c==='ein'?'dottingen':'undingen'):animal==='mobil'?'mobil':'undingen',tar:animal==='hund'||animal==='kleintier'?(NB.tar||(TAR.find(t=>t.a===animal)||{}).id||''):'',lauf:animal==='hund'&&NB.lauf,hol:{on:animal!=='mobil'&&NB.hol,betrag:num(NB.holB)},ferien:inFerien(L),energie:animal==='katze'&&inEnergie(L),medi:null,pauschal:0,mob:animal==='mobil'?{species:[...NB.mob.species],extra:'',perDay:NB.mob.perDay,price:num(NB.mob.price),km:num(NB.mob.km)}:null};
  return o}
 function nbDraw(){const A=NB.A,B=NB.B;const[y,m]=NB.m.split('-').map(Number);
  const fmt=s=>s?pd(s).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}):'–';
