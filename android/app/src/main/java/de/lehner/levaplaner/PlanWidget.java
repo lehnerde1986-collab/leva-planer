@@ -184,11 +184,11 @@ public class PlanWidget extends AppWidgetProvider {
                     if (a > ba) { ba = a; best = h; }
                 }
                 if (best != null && ba > 0.18 * (x1 - x0) * (y1 - y0)) {
-                    Intent o = new Intent(c, MainActivity.class);
+                    Intent o = new Intent(c, WgPopActivity.class);
                     o.setAction(Intent.ACTION_VIEW);
                     o.putExtra("bid", best.optString("id"));
                     o.putExtra("bk", best.optString("k"));
-                    o.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    o.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     cell.setOnClickPendingIntent(R.id.wg_cell, PendingIntent.getActivity(c, 200000 + id * 400 + r * GC + k, o, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
                 }
                 row.addView(R.id.wg_row, cell);
