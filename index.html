@@ -1095,7 +1095,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612221253';window.LV_VERSION=APP_V;
+ const APP_V='202612221300';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2491,7 +2491,7 @@ function rpDraw(){const el=$('#rpk');if(!el)return;const{A,B}=RP,eu=x=>Math.roun
  $('#rpGo').onclick=()=>{if(!RP.A||!RP.B){toast('Bitte Start und Ende wählen');return}const L=kDays();if(!RP.mode&&RP.A===L[0]&&RP.B===L[L.length-1])REVR=null;else REVR={a:RP.A,b:RP.B};try{REVR?localStorage.setItem('lvRevR',JSON.stringify(REVR)):localStorage.removeItem('lvRevR')}catch(e){}closeSheet();renderRev()}}
 function revFit(){const box=$('#rvF'),vp=$('#kcal .kc-vp'),nv=document.querySelector('nav');if(box&&nv)box.style.bottom=(nv.getBoundingClientRect().height+8)+'px';if(!box||!vp||!vp.offsetWidth)return;const r=vp.getBoundingClientRect();box.style.left=Math.max(4,r.left+2)+'px';box.style.right=Math.max(4,innerWidth-r.right+2)+'px'}
 addEventListener('resize',()=>{try{revFit()}catch(e){}});
-function setRev(on){REVON=on;try{localStorage.setItem('lvRev',on?'1':'0')}catch(e){}const box=$('#rvF');
+function setRev(on){REVON=on;try{localStorage.setItem('lvRev',on?'1':'0')}catch(e){}const box=$('#rvF');{const e=$('#kEye');if(e){e.innerHTML=on?EYE1:EYE0;e.setAttribute('aria-pressed',String(on));e.setAttribute('aria-label',on?'Einnahmen ausblenden':'Einnahmen anzeigen')}}
  if(on){document.body.classList.add('revOn');setTimeout(renderRev,180);return}
  if(box){box.classList.remove('on');clearTimeout(setRev.t);setRev.t=setTimeout(()=>{if(!REVON){box.hidden=true;document.body.classList.remove('revOn')}},260)}}
 $('#kEye').onclick=()=>setRev(!REVON);
