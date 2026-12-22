@@ -1096,8 +1096,9 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
  window.LVFAM={list:async(c,k)=>{const fs=await init();const q=await fs.collection(fp(c,k)).get();return q.docs.map(d=>({...d.data(),id:d.id}))},
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
-  del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612221341';window.LV_VERSION=APP_V;
+  del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
+  watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
+ const APP_V='202612221445';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2833,7 +2834,9 @@ function costImg(b,kind,sum){const c=document.createElement('canvas'),x=c.getCon
  x.fillStyle=dep?'#c0392b':'#2a2a2a';x.font='700 30px "Fira Sans",sans-serif';x.textAlign='left';x.fillText(dep?'Noch offen':'Gesamtsumme',P,by+(rows.length?56:46));x.font='800 40px "Fira Sans",sans-serif';x.textAlign='right';x.fillText(eur(sum),W-P,by+(rows.length?58:48));
  return c.toDataURL('image/jpeg',.82)}
 setInterval(()=>{if(document.visibilityState==='visible')famSoon(0)},90000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')famSoon(800)});
-function famSoon(ms){if(!window.LVFAM)return;clearTimeout(famT);famT=setTimeout(famSync,ms==null?2500:ms)}
+function famSoon(ms){if(!window.LVFAM)return;famWatch();clearTimeout(famT);famT=setTimeout(famSync,ms==null?2500:ms)}
+/* Abhaken in der Familien APP sofort übernehmen (statt nur alle 90 s) */
+let famW=null,famWc='',famWT=0;function famWatch(){try{if(!window.LVFAM||!LVFAM.watch||FAM.on===false)return;const code=famCode();if(!code||famWc===code)return;try{famW&&famW()}catch(e){}famWc=code;LVFAM.watch(code,'todos',()=>{clearTimeout(famWT);famWT=setTimeout(()=>{famCheckDone(code).catch(()=>{})},600)}).then(u=>{famW=u}).catch(()=>{famWc=''})}catch(e){}}
 function famState(t){window.__famState=t;const e=document.getElementById('famSt');if(e)e.textContent=t}
 async function famSync(){if(!window.LVFAM||FAM.on===false)return;if(famBusy){famAgain=true;return}const code=famCode();if(!code){famState('Noch nicht verbunden – Sync-Code der Familien APP eintragen');return}if(db&&!famBookSeen){famSoon(1500);return}famBusy=true;
  try{if(!famMem.length){famMem=(await LVFAM.list(code,'members')).filter(m=>m&&m.name);renderFam()}
