@@ -738,7 +738,7 @@ main{padding-top:6px!important}
 .kc-eye{width:40px;height:40px;border-radius:12px;border:0;background:#3a3a3d;display:flex;align-items:center;justify-content:center;margin-left:4px;flex:none;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 0 rgba(0,0,0,.4)}
 .kc-eye svg{width:22px;height:22px;fill:none;stroke:#cfe9c2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .kc-eye[aria-pressed=true]{background:#a8d99a}.kc-eye[aria-pressed=true] svg{stroke:#1f3a18}
-.rvF{position:fixed;left:10px;right:10px;bottom:calc(152px + env(safe-area-inset-bottom));z-index:14;background:#2b2b2e;border:1px solid #4a4a4e;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.55);padding:10px 12px;max-width:720px;margin:0 auto}
+.rvF{position:fixed;left:10px;right:10px;bottom:calc(152px + env(safe-area-inset-bottom));z-index:14;background:#2b2b2e;border:1px solid #4a4a4e;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.55);padding:10px 12px}
 .rvF[hidden],body.noFab .rvF{display:none}
 .rvF .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .rvF .dt{display:flex;align-items:center;gap:8px;border:1.5px solid #5d6b58;background:#333836;border-radius:12px;padding:6px 11px;color:#fff;font:700 15px "Fira Sans",sans-serif;cursor:pointer;min-width:0;white-space:nowrap}
@@ -1004,7 +1004,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612220955';window.LV_VERSION=APP_V;
+ const APP_V='202612220956';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2360,7 +2360,7 @@ function renderRev(){const e=$('#kEye'),box=$('#rvF');if(!e||!box)return;e.inner
  let body;if(REVR){const n=revN(a,b);body=`<div class="r1"><div class="c"><span>${n} ${n===1?'Anreise':'Anreisen'} im Zeitraum</span><b>${eu(sum)}</b></div></div>`}
  else body=`<div class="r">${L.map(d=>{const r=revDay(d),D=pd(d);return`<button type="button" data-rvd="${d}" class="c${r?'':' z'}${d===TODAY?' t':''}" aria-label="${D.getDate()}. ${MON[D.getMonth()]}: ${r?eu(r):'keine Einnahmen'}"><span>${KD[D.getDay()]} ${D.getDate()}</span><b>${r?eu(r):'–'}</b></button>`}).join('')}</div>`;
  box.innerHTML=`<div class="hd"><button type="button" class="dt" id="rvDt" aria-label="Zeitraum ${esc(lab)} – antippen zum Ändern"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>${esc(lab)}</span><small aria-hidden="true">▾</small></button><div class="sum"><small>Summe</small>${eu(sum)}</div></div>${body}`;
- $('#rvDt').onclick=openRevPick;box.querySelectorAll('[data-rvd]').forEach(x=>x.onclick=()=>openDayK(x.dataset.rvd))}
+ revFit();$('#rvDt').onclick=openRevPick;box.querySelectorAll('[data-rvd]').forEach(x=>x.onclick=()=>openDayK(x.dataset.rvd))}
 let RP=null;
 function openRevPick(){const L=kDays();RP={A:REVR?REVR.a:L[0],B:REVR?REVR.b:L[L.length-1],mode:null,x:0};RP.base=RP.A;openSheetK(sheetHead('Zeitraum für die Einnahmen')+'<div id="rpk"></div>');rpDraw()}
 function rpSet(mode,step){const d=pd(RP.A||TODAY);if(mode==='m'){const m=new Date(d.getFullYear(),d.getMonth()+(step||0),1);RP.A=ds(m);RP.B=ds(new Date(m.getFullYear(),m.getMonth()+1,0))}else{const y=d.getFullYear()+(step||0);RP.A=y+'-01-01';RP.B=y+'-12-31'}RP.mode=mode;RP.base=RP.A;RP.x=0;rpDraw()}
@@ -2378,6 +2378,8 @@ function rpDraw(){const el=$('#rpk');if(!el)return;const{A,B}=RP,eu=x=>Math.roun
  el.querySelectorAll('[data-rpx]').forEach(x=>x.onclick=()=>{const d=+x.dataset.rpx;if(d<0&&!RP.x){RP.base=kcPrev(RP.base||TODAY);rpDraw();return}RP.x=Math.max(0,Math.min(3,(RP.x||0)+d));rpDraw()});
  $('#rpBack').onclick=()=>{if(REVR){REVR=null;try{localStorage.removeItem('lvRevR')}catch(e){}renderRev()}closeSheet()};
  $('#rpGo').onclick=()=>{if(!RP.A||!RP.B){toast('Bitte Start und Ende wählen');return}const L=kDays();if(!RP.mode&&RP.A===L[0]&&RP.B===L[L.length-1])REVR=null;else REVR={a:RP.A,b:RP.B};try{REVR?localStorage.setItem('lvRevR',JSON.stringify(REVR)):localStorage.removeItem('lvRevR')}catch(e){}closeSheet();renderRev()}}
+function revFit(){const box=$('#rvF'),vp=$('#kcal .kc-vp');if(!box||!vp||!vp.offsetWidth)return;const r=vp.getBoundingClientRect();box.style.left=Math.max(4,r.left+2)+'px';box.style.right=Math.max(4,innerWidth-r.right+2)+'px'}
+addEventListener('resize',()=>{try{revFit()}catch(e){}});
 function setRev(on){REVON=on;try{localStorage.setItem('lvRev',on?'1':'0')}catch(e){}renderRev()}
 $('#kEye').onclick=()=>setRev(!REVON);
 // ---- Plus-Menü: Anfrage / Reservierung / Buchung ----
