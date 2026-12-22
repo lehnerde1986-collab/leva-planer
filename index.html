@@ -1100,7 +1100,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612221806';window.LV_VERSION=APP_V;
+ const APP_V='202612221827';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2822,29 +2822,38 @@ const where=(b,d)=>{if((b.animal||'katze')!=='katze')return'';if(1)return room(b
  for(let d=TODAY;d<=end;d=ds(add(pd(d),1)))for(const a of['mue','und','hun','kle']){if(ev[a+'|'+d])continue;if(CB.some(b=>areaOf(b)===a&&b.from<=d&&b.to>=d))out.push({id:`leva_day_${a}_${d}`,a,date:d,time:'',text:DN[a]})}
  return out}
 function tkPets(b){const c=custOf(b.name);if(!c)return null;let T=petsOf(c).filter(t=>t&&(t.name||(t.photos||[]).length));if(!T.length)return null;if(b.pet){const L=String(b.pet).toLowerCase();const f=T.filter(t=>t.name&&L.includes(String(t.name).toLowerCase()));if(f.length)T=f}return{c,T}}
-function tkSig(b){const o=tkPets(b);if(!o)return'';return'tk1|'+o.T.map(t=>[t.name,t.sex,t.kastr,t.geb,t.alter,t.rasse,t.fell,t.gesund,t.merkmale,t.futter,t.charakter,t.tierarzt,t.notiz,((t.photos||[]).filter(okImg)[0]||'').length].join('~')).join('#')}
-async function tkImg(b){const o=tkPets(b);if(!o)return'';const{c,T}=o;const ani=c.animal||'katze',kat=ani==='katze';const W=720,P=30,F='"Fira Sans",sans-serif',PH=190;
+function tkSig(b){const o=tkPets(b);if(!o)return'';return'tk2|'+o.T.map(t=>[t.name,t.sex,t.kastr,t.geb,t.alter,t.rasse,t.fell,t.gesund,t.merkmale,t.futter,t.charakter,t.tierarzt,t.notiz,((t.photos||[]).filter(okImg)[0]||'').length].join('~')).join('#')}
+async function tkImg(b){const o=tkPets(b);if(!o)return'';const{c,T}=o;const ani=c.animal||'katze',kat=ani==='katze';const W=720,P=28,F='"Fira Sans",sans-serif',PH=176,S=1.25;
  const ld=u=>new Promise(r=>{if(!u)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
  const meas=document.createElement('canvas').getContext('2d');
  const wrap=(t,font,w)=>{meas.font=font;const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(wd=>{const tt=line?line+' '+wd:wd;if(meas.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt});if(line)out.push(line)});return out};
- const items=[];for(const t of T){const img=await ld((t.photos||[]).filter(okImg)[0]);
-  const sub=[t.sex==='w'?(kat?'Kätzin':'weiblich'):t.sex==='m'?(kat?'Kater':'männlich'):'',t.kastr==='ja'?'kastriert':t.kastr==='nein'?'nicht kastriert':'',petAge(t)].filter(Boolean).join(' · ');
-  const tx=img?P+PH+22:P,tw=W-tx-P;const head=[];head.push({f:'800 38px '+F,c:'#1f1f1f',l:wrap(t.name||'Ohne Namen','800 38px '+F,tw),lh:44});
-  if(sub)head.push({f:'600 24px '+F,c:'#555',l:wrap(sub,'600 24px '+F,tw),lh:30});const rf=[t.rasse,t.fell].filter(Boolean).join(', ');if(rf)head.push({f:'500 23px '+F,c:'#555',l:wrap(rf,'500 23px '+F,tw),lh:29});
-  const rows=[];if(t.gesund&&String(t.gesund).trim())rows.push({warn:1,l:wrap('💊 '+t.gesund,'700 24px '+F,W-2*P-28)});
-  [['Erkennen',t.merkmale],['Futter',t.futter],['Wesen',t.charakter],['Tierarzt',t.tierarzt],['Notizen',t.notiz]].forEach(([k,v])=>{if(v&&String(v).trim())rows.push({k,l:wrap(v,'500 24px '+F,W-2*P-150)})});
-  let hh=head.reduce((a,x)=>a+x.l.length*x.lh,0)+8;const top=Math.max(img?PH:0,hh);const rh=rows.reduce((a,r)=>a+r.l.length*31+(r.warn?26:14),0);items.push({t,img,head,rows,h:top+(rows.length?18+rh:0)})}
- const H=86+items.reduce((a,x)=>a+x.h+40,0)+10;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
- x.fillStyle='#fffdf7';x.fillRect(0,0,W,H);x.fillStyle='#2f9e5b';x.fillRect(0,0,W,70);x.fillStyle='#fff';x.font='800 30px '+F;x.textBaseline='middle';x.textAlign='left';x.fillText((kat?'🐱 ':ani==='hund'?'🐶 ':'🐾 ')+'Tierkarte · '+shortN(c.name),P,36);
- let y=96;x.textBaseline='alphabetic';
- items.forEach((it,ix)=>{if(ix){x.strokeStyle='#e3dccb';x.lineWidth=2;x.beginPath();x.moveTo(P,y-18);x.lineTo(W-P,y-18);x.stroke()}
-  if(it.img){const s=Math.min(it.img.width,it.img.height);x.save();x.beginPath();x.roundRect(P,y,PH,PH,18);x.clip();x.drawImage(it.img,(it.img.width-s)/2,(it.img.height-s)/2,s,s,P,y,PH,PH);x.restore()}
-  const tx=it.img?P+PH+22:P;let ty=y;it.head.forEach(hd=>{x.font=hd.f;x.fillStyle=hd.c;hd.l.forEach(l=>{ty+=hd.lh;x.fillText(l,tx,ty-8)})});
-  let ry=y+Math.max(it.img?PH:0,ty-y+8)+18;
-  it.rows.forEach(r=>{if(r.warn){const hh=r.l.length*31+14;x.fillStyle='#fdeaea';x.beginPath();x.roundRect(P,ry,W-2*P,hh,12);x.fill();x.fillStyle='#b3261e';x.font='700 24px '+F;r.l.forEach((l,i)=>x.fillText(l,P+14,ry+31*(i+1)));ry+=hh+12}
-   else{x.fillStyle='#8a8172';x.font='700 21px '+F;x.fillText(r.k,P,ry+26);x.fillStyle='#1f1f1f';x.font='500 24px '+F;r.l.forEach((l,i)=>x.fillText(l,P+150,ry+26+31*i));ry+=r.l.length*31+14}});
-  y+=it.h+40});
- return cv.toDataURL('image/jpeg',.82)}
+ const CW=W-2*P,IP=24;const items=[];
+ for(const t of T){const img=await ld((t.photos||[]).filter(okImg)[0]);
+  const chips=[t.sex==='w'?(kat?'♀ Kätzin':'♀ weiblich'):t.sex==='m'?(kat?'♂ Kater':'♂ männlich'):'',t.kastr==='ja'?'kastriert':t.kastr==='nein'?'nicht kastriert':'',petAge(t)].filter(Boolean);
+  const tx=img?IP+PH+22:IP,tw=CW-tx-IP;const name=wrap(t.name||'Ohne Namen','800 40px '+F,tw);const rf=[t.rasse,t.fell].filter(Boolean).join(' · ');const rfl=rf?wrap(rf,'500 22px '+F,tw):[];
+  meas.font='700 19px '+F;const cl=[];let cx=0,cy=0;chips.forEach(ch=>{const cw=meas.measureText(ch).width+26;if(cx&&cx+cw>tw){cx=0;cy+=40}cl.push({ch,x:cx,y:cy,w:cw});cx+=cw+8});
+  const headH=name.length*46+(rfl.length?rfl.length*28+4:0)+(cl.length?cy+44:0);const top=Math.max(img?PH:0,headH);
+  const rows=[];if(t.gesund&&String(t.gesund).trim())rows.push({warn:1,l:wrap(t.gesund,'700 23px '+F,CW-2*IP-60)});
+  [['Erkennen',t.merkmale],['Futter',t.futter],['Wesen',t.charakter],['Tierarzt',t.tierarzt],['Notizen',t.notiz]].forEach(([k,v])=>{if(v&&String(v).trim())rows.push({k,l:wrap(v,'500 23px '+F,CW-2*IP)})});
+  const rh=rows.reduce((a,r)=>a+(r.warn?r.l.length*30+30+12:26+r.l.length*30+16),0);items.push({t,img,name,rfl,cl,tx,rows,top,h:IP+top+(rows.length?22+rh:0)+IP-4})}
+ const HH=146;const H=HH+items.reduce((a,x)=>a+x.h+20,0)+12;const cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);const x=cv.getContext('2d');x.scale(S,S);
+ const g0=x.createLinearGradient(0,0,W,H);g0.addColorStop(0,'#eef4ef');g0.addColorStop(1,'#f6f3ec');x.fillStyle=g0;x.fillRect(0,0,W,H);
+ const gh=x.createLinearGradient(0,0,W,0);gh.addColorStop(0,'#2f9e5b');gh.addColorStop(1,'#1f7a8c');x.fillStyle=gh;x.beginPath();x.roundRect(P,P-6,CW,HH-P-14,26);x.fill();
+ x.save();x.beginPath();x.roundRect(P,P-6,CW,HH-P-14,26);x.clip();x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.arc(W-P-30,P+4,86,0,Math.PI*2);x.fill();x.beginPath();x.arc(W-P-120,HH-10,40,0,Math.PI*2);x.fill();x.restore();
+ x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle='rgba(255,255,255,.85)';x.font='700 18px '+F;x.fillText('TIERKARTE · '+(T.length>1?(kat?'KATZEN':ani==='hund'?'HUNDE':'TIERE'):(kat?'KATZE':ani==='hund'?'HUND':'TIER')),P+IP,P+30);
+ x.fillStyle='#fff';x.font='800 34px '+F;x.fillText(wrap(shortN(c.name),'800 36px '+F,CW-2*IP)[0]||'',P+IP,P+78);
+ let y=HH;
+ items.forEach(it=>{x.save();x.shadowColor='rgba(30,40,35,.14)';x.shadowBlur=22;x.shadowOffsetY=8;x.fillStyle='#fff';x.beginPath();x.roundRect(P,y,CW,it.h,26);x.fill();x.restore();
+  const ox=P,oy=y+IP;
+  if(it.img){const s=Math.min(it.img.width,it.img.height);x.save();x.beginPath();x.roundRect(ox+IP,oy,PH,PH,22);x.clip();x.drawImage(it.img,(it.img.width-s)/2,(it.img.height-s)/2,s,s,ox+IP,oy,PH,PH);x.restore()}
+  let ty=oy;x.fillStyle='#1d2a26';x.font='800 40px '+F;it.name.forEach(l=>{ty+=42;x.fillText(l,ox+it.tx,ty);ty+=4});
+  if(it.rfl.length){x.fillStyle='#6b7570';x.font='500 22px '+F;it.rfl.forEach(l=>{ty+=26;x.fillText(l,ox+it.tx,ty);ty+=2});ty+=4}
+  if(it.cl.length){const cy0=ty+12;x.font='700 19px '+F;it.cl.forEach(c=>{x.fillStyle='#e6f3ec';x.beginPath();x.roundRect(ox+it.tx+c.x,cy0+c.y,c.w,32,16);x.fill();x.fillStyle='#22744a';x.fillText(c.ch,ox+it.tx+c.x+13,cy0+c.y+22)})}
+  let ry=oy+it.top+22;
+  it.rows.forEach(r=>{if(r.warn){const hh=r.l.length*30+30;x.fillStyle='#fdecea';x.beginPath();x.roundRect(ox+IP,ry,CW-2*IP,hh,18);x.fill();x.fillStyle='#e5484d';x.beginPath();x.roundRect(ox+IP,ry,6,hh,3);x.fill();x.font='24px '+F;x.fillText('💊',ox+IP+18,ry+38);x.fillStyle='#b3261e';x.font='700 23px '+F;r.l.forEach((l,i)=>x.fillText(l,ox+IP+56,ry+38+30*i));ry+=hh+12}
+   else{x.fillStyle='#8b938e';x.font='700 15px '+F;x.fillText(r.k.toUpperCase(),ox+IP,ry+18);x.fillStyle='#1d2a26';x.font='500 23px '+F;r.l.forEach((l,i)=>x.fillText(l,ox+IP,ry+26+28+30*i-4));ry+=26+r.l.length*30+16}});
+  y+=it.h+20});
+ return cv.toDataURL('image/jpeg',.84)}
 /* Widget: Name mit an/ab angetippt → Tierkarte + Kostenaufstellung + Erledigt */
 async function lvWgOpen(bid,k){const b=BOOK.find(x=>x.id===bid);if(!b){toast('Termin nicht gefunden');return}
  const isA=k==='a',dt=isA?b.from:b.to,tm=isA?b.tA:b.tB,done=isA?b.arr:b.dep;const pay=isA?Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0)):(+b.offen||0);
