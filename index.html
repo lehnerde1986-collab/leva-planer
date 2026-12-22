@@ -734,6 +734,25 @@ main{padding-top:6px!important}
 .fab svg{transition:transform .18s}.fab[aria-expanded=true] svg{transform:rotate(45deg)}
 #kcal{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .kc-lp{position:fixed;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;pointer-events:none;z-index:30;background:conic-gradient(var(--pine) var(--p,0%),rgba(255,255,255,.25) 0);-webkit-mask:radial-gradient(circle,transparent 21px,#000 22px);mask:radial-gradient(circle,transparent 21px,#000 22px)}
+
+.kc-eye{width:40px;height:40px;border-radius:12px;border:0;background:#3a3a3d;display:flex;align-items:center;justify-content:center;margin-left:4px;flex:none;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 0 rgba(0,0,0,.4)}
+.kc-eye svg{width:22px;height:22px;fill:none;stroke:#cfe9c2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kc-eye[aria-pressed=true]{background:#a8d99a}.kc-eye[aria-pressed=true] svg{stroke:#1f3a18}
+.rvF{position:fixed;left:10px;right:10px;bottom:calc(152px + env(safe-area-inset-bottom));z-index:14;background:#2b2b2e;border:1px solid #4a4a4e;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.55);padding:10px 12px;max-width:720px;margin:0 auto}
+.rvF[hidden],body.noFab .rvF{display:none}
+.rvF h4{margin:0 0 6px;font:700 14px "Fira Sans",sans-serif;color:#fff;display:flex;justify-content:space-between;gap:8px}.rvF h4 b{color:#a8d99a;white-space:nowrap}
+.rvF .r{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);gap:4px;overflow-x:auto;scrollbar-width:none}
+.rvF .r button{border:0;background:#3a3a3e;border-radius:9px;padding:4px 0;text-align:center;font:600 10px/13px "Fira Sans",sans-serif;color:#bbb;cursor:pointer;min-width:0}
+.rvF .r button.t{outline:1.5px solid #a8d99a}
+.rvF .r b{display:block;font:800 11.5px/16px "Fira Sans",sans-serif;color:#a8d99a;white-space:nowrap}.rvF .r .z b{color:#666}
+.rvF .x{position:absolute;right:10px;top:-14px;width:28px;height:28px;border-radius:50%;background:#444;color:#fff;border:0;font-size:16px;cursor:pointer;line-height:28px;padding:0}
+
+#fCal .rf{font:inherit;color:inherit;text-align:left;cursor:pointer}
+#fCal .fcb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s ease,opacity .3s ease}
+#fCal .fcb>div{overflow:hidden;min-height:0}
+#fCal.col .fcb{grid-template-rows:0fr;opacity:0}
+#fCal .fcok{margin-top:10px}
+@media(prefers-reduced-motion:reduce){#fCal .fcb{transition:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -829,7 +848,7 @@ main{padding-top:6px!important}
 
 <section class="view on" id="v-kalender">
   <div class="kc-top"><button class="navbtn" id="kPrev" aria-label="Zurück">‹</button><h2 id="kTitle"></h2><button class="navbtn" id="kNext" aria-label="Vor">›</button><button class="kc-tday" id="kToday">Heute</button>
-   <div class="kc-vw" id="kVw"><div class="kc-vo" id="kN" role="group" aria-label="Ansicht wählen"><button data-n="1" aria-pressed="false">1 Tag</button><button data-n="3" aria-pressed="false">3</button><button data-n="5" aria-pressed="false">5</button><button data-n="7" aria-pressed="true">7</button></div><button class="kc-vb" id="kVwB" aria-expanded="false" aria-controls="kN" aria-label="Ansicht: 7 Tage – ändern"><span id="kVwL">7</span></button></div></div>
+   <div class="kc-vw" id="kVw"><div class="kc-vo" id="kN" role="group" aria-label="Ansicht wählen"><button data-n="1" aria-pressed="false">1 Tag</button><button data-n="3" aria-pressed="false">3</button><button data-n="5" aria-pressed="false">5</button><button data-n="7" aria-pressed="true">7</button></div><button class="kc-vb" id="kVwB" aria-expanded="false" aria-controls="kN" aria-label="Ansicht: 7 Tage – ändern"><span id="kVwL">7</span></button></div><button class="kc-eye" id="kEye" aria-pressed="false" aria-label="Einnahmen anzeigen"></button></div>
   <div id="tmMiss"></div>
   <div id="kWeek"><div class="kc" id="kcal"></div></div>
   <div id="mWrap" hidden>
@@ -950,7 +969,7 @@ main{padding-top:6px!important}
 <div class="modal" id="pick"><div class="sheet pick"><h2 class="h2m">Keine Tierart erkannt</h2><p class="note">Bitte wählen, worum es in der Anfrage geht:</p>
 <div class="pgrid"><button data-x="katze" style="--g1:#b5d9a5;--g2:#7fb87a"><span>🐱</span>Katze</button><button data-x="hund" style="--g1:#b9a2e8;--g2:#8a6fd0"><span>🐶</span>Hund</button><button data-x="kleintier" style="--g1:#9fe3e6;--g2:#4fb7bd"><span>🐰</span>Kleintiere</button><button data-x="mobil" style="--g1:#cfd8dc;--g2:#90a4ae"><span>🚗</span>Mobiler Einsatz</button></div></div></div>
 <div class="toast" id="toast"></div>
-<div class="fabbg" id="fabBg" hidden></div><div class="fabm" id="fabM" hidden><button type="button" data-fm="a"><span>Anfrage</span><i></i></button><button type="button" data-fm="r"><span>Reservierung</span><i></i></button><button type="button" data-fm="b"><span>Buchung</span><i></i></button></div>
+<div class="rvF" id="rvF" hidden></div><div class="fabbg" id="fabBg" hidden></div><div class="fabm" id="fabM" hidden><button type="button" data-fm="a"><span>Anfrage</span><i></i></button><button type="button" data-fm="r"><span>Reservierung</span><i></i></button><button type="button" data-fm="b"><span>Buchung</span><i></i></button></div>
 <button class="fab" id="fab" aria-label="Neu: Anfrage, Reservierung oder Buchung" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -976,7 +995,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612220938';window.LV_VERSION=APP_V;
+ const APP_V='202612220940';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2062,7 +2081,7 @@ function wgImg(d,ratio){try{ratio=ratio||1.34;const P0=planDef('dottingen');cons
 const WG_R=[0.8,1.0,1.15,1.3,1.45,1.6,1.8,2.0,2.3];
 let wgT=null,wgSig='w6';
 function wgPush(){if(!window.LVApp||!LVApp.setPlan)return;clearTimeout(wgT);wgT=setTimeout(()=>(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{const sig=JSON.stringify([TODAY,BOOK.filter(b=>FPR[b.room]).map(b=>[b.id,b.room,b.from,b.to,b.count,b.name]),DPLAN]);if(sig===wgSig)return;wgSig=sig;for(let i=0;i<7;i++){const d=ds(add(pd(TODAY),i));if(LVApp.setPlanR){WG_R.forEach((r,j)=>{const u=wgImg(d,r);if(u)LVApp.setPlanR(d,j,u)})}else{const u=wgImg(d);if(u)LVApp.setPlan(d,u)}}LVApp.planDone()}catch(e){}}),1500)}
-function renderK(){try{renderTmMiss()}catch(e){}try{wgPush()}catch(e){}const box=$('#kcal');if(!box)return;
+function renderK(){try{renderTmMiss()}catch(e){}try{setTimeout(renderRev,0)}catch(e){}try{wgPush()}catch(e){}const box=$('#kcal');if(!box)return;
  document.querySelectorAll('#kN button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===KN)));
  const month=KN==='m';$('#kWeek').hidden=month;$('#mWrap').hidden=!month;$('#calStat').hidden=!month;renderKLeg();
  $('#kVwL').innerHTML=month?svgI('cal','bi')+'<small>Monat</small>':KN==='1'?'1<small>Tag</small>':KN+'<small>Tage</small>';$('#kVwB').setAttribute('aria-label','Ansicht: '+(month?'Monat':KN==='1'?'1 Tag':KN+' Tage')+' – ändern');
@@ -2316,6 +2335,17 @@ function custFromBook(b,cid){const old=(cid&&KUN.find(c=>c.id===cid))||KUN.find(
  return{...old,id:old.id||uid(),name:old.name?(cleanN(b.name)&&(!cleanN(old.name)||normN(b.name).split(' ').length>normN(old.name).split(' ').length)&&nameSim(old.name,b.name)?b.name:old.name):b.name,animal:b.animal,tar:b.tar||'',mob:b.mob||old.mob||null,aliases:[...al].slice(-12),pets:b.pet||old.pets||'',count:b.count,type:b.type,loc:b.loc,hol:b.hol&&b.hol.on?b.hol:null,medi:old.medi||null,visits:(old.visits||0)+1,updated:Date.now()}}
 // ---- Neue Anfrage (Plus-Knopf) ----
 
+
+// ---- Einnahmen bei Anreise (Auge) ----
+let REVON=false;try{REVON=localStorage.getItem('lvRev')==='1'}catch(e){}
+const EYE1='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE0='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
+function revDay(d){return BOOK.filter(b=>b.from===d).reduce((a,b)=>a+(+b.total||0),0)}
+function renderRev(){const e=$('#kEye'),box=$('#rvF');if(!e||!box)return;e.innerHTML=REVON?EYE1:EYE0;e.setAttribute('aria-pressed',String(REVON));e.setAttribute('aria-label',REVON?'Einnahmen ausblenden':'Einnahmen anzeigen');
+ box.hidden=!REVON;if(!REVON)return;const KD=['So','Mo','Di','Mi','Do','Fr','Sa'],L=kDays(),sum=L.reduce((a,d)=>a+revDay(d),0),eu=x=>Math.round(x).toLocaleString('de-DE')+' €';
+ box.innerHTML=`<button class="x" id="rvX" aria-label="Einnahmen ausblenden">×</button><h4><span>Einnahmen bei Anreise</span><b>${L.length===7?'Woche':'Summe'} ${eu(sum)}</b></h4><div class="r">${L.map(d=>{const r=revDay(d),D=pd(d);return`<button type="button" data-rvd="${d}" class="${r?'':'z'}${d===TODAY?' t':''}" aria-label="${D.getDate()}. ${MON[D.getMonth()]}: ${r?eu(r):'keine Einnahmen'}">${KD[D.getDay()]} ${D.getDate()}<b>${r?eu(r):'–'}</b></button>`}).join('')}</div>`;
+ $('#rvX').onclick=()=>setRev(false);box.querySelectorAll('[data-rvd]').forEach(x=>x.onclick=()=>openDayK(x.dataset.rvd))}
+function setRev(on){REVON=on;try{localStorage.setItem('lvRev',on?'1':'0')}catch(e){}renderRev()}
+$('#kEye').onclick=()=>setRev(!REVON);
 // ---- Plus-Menü: Anfrage / Reservierung / Buchung ----
 const FMI={a:'<svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg>',r:'<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',b:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 document.querySelectorAll('#fabM [data-fm] i').forEach(x=>x.innerHTML=FMI[x.parentNode.dataset.fm]);
@@ -2720,19 +2750,27 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tkc]');if(
 function custForB(b){return custOf(b&&b.name)}
 
 // ---- Anfrage: Zeitraum inline + Einlesen-Plus ----
-const FC={base:null,x:0,own:null};
+const FC={base:null,x:0,own:null,col:'open',bak:null,pick:null,seen:null};
 function fCalDraw(){const el=document.getElementById('fCal');if(!el)return;const A=$('#fFrom').value||'',B=$('#fTo').value||'',key=A+'|'+B;
+ if(key!==FC.seen){if(!FC.mine&&FC.col!=='edit')FC.col=A&&B?'closed':'open';if(!A||!B){if(FC.col!=='edit')FC.col='open'}FC.seen=key;FC.mine=false}
  if(!FC.base||key!==FC.own){FC.base=A||TODAY;{const b0=pd(FC.base),e=pd(wkStart(FC.base));e.setDate(e.getDate()+34);FC.x=A&&B&&B>ds(e)?Math.max(1,Math.min(3,(pd(B).getFullYear()-b0.getFullYear())*12+pd(B).getMonth()-b0.getMonth())):0}FC.own=key}const fmt=d=>d?pd(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}):'–';
  const L=A&&B?days(A,B):[],fd=L.filter(isFer).length;
  let EZ=[];try{if(F.r9on&&F.type==='gruppe'&&F.animal==='katze'&&L.length)EZ=aloneList({from:A,to:B,loc:F.loc})}catch(e){}if(!(EZ.length&&EZ.length<L.length))EZ=[];
- el.innerHTML=`<div class="kc-range"><div class="rf${!A?' act':''}"><small>Anreise</small><b>${esc(fmt(A))}</b></div><span style="color:var(--mut)" aria-hidden="true">→</span><div class="rf${A&&!B?' act':''}"><small>Abreise</small><b>${esc(fmt(B))}</b></div></div>
+ const ed=FC.col==='edit',actA=ed?FC.pick==='A':!A,actB=ed?FC.pick==='B':!!(A&&!B);el.classList.toggle('col',FC.col==='closed');
+ el.innerHTML=`<div class="kc-range"><button type="button" class="rf${actA?' act':''}" data-rf="A" aria-label="Anreise ${esc(fmt(A))} – antippen zum Ändern"><small>Anreise</small><b>${esc(fmt(A))}</b></button><span style="color:var(--mut)" aria-hidden="true">→</span><button type="button" class="rf${actB?' act':''}" data-rf="B" aria-label="Abreise ${esc(fmt(B))} – antippen zum Ändern"><small>Abreise</small><b>${esc(fmt(B))}</b></button></div><div class="fcb"><div>
  ${EZ.length?`<div class="kc-mixc"><span class="g">Gruppenzimmer ${L.length-EZ.length} ${L.length-EZ.length===1?'Tag':'Tage'}</span><span class="e">Einzelzimmer ${EZ.length} ${EZ.length===1?'Tag':'Tage'}</span></div>`:''}${kcStrip(FC.base,FC.x,[A,B],'data-fm')}
- <div class="kc-mi">${EZ.length?'<span><i class="lg"></i>Gruppenzimmer</span><span><i class="le"></i>Einzelzimmer (allein)</span>':''}<span><i></i>Schulferien</span><span style="color:#ff9b96">rot = Sonn- und Feiertag</span></div><div class="kc-dur" aria-live="polite">${L.length?`${L.length} ${L.length===1?'Tag':'Tage'}${fd?` · davon ${fd} in den Ferien`:''}`:A?'Abreisetag antippen':'Anreisetag antippen'}</div>`;
+ <div class="kc-mi">${EZ.length?'<span><i class="lg"></i>Gruppenzimmer</span><span><i class="le"></i>Einzelzimmer (allein)</span>':''}<span><i></i>Schulferien</span><span style="color:#ff9b96">rot = Sonn- und Feiertag</span></div>${ed?`<div class="kc-two fcok"><button type="button" class="btn sec" data-fc="x">Abbrechen</button><button type="button" class="btn" data-fc="ok">OK</button></div>`:''}</div></div><div class="kc-dur" aria-live="polite">${L.length?`${L.length} ${L.length===1?'Tag':'Tage'}${fd?` · davon ${fd} in den Ferien`:''}`:A?'Abreisetag antippen':'Anreisetag antippen'}</div>`;
  if(EZ.length)EZ.forEach(d=>el.querySelectorAll(`[data-dd="${d}"]`).forEach(x=>{x.classList.add('ez');x.setAttribute('aria-label',x.getAttribute('aria-label')+', Einzelzimmer')}))}
-document.addEventListener('click',e=>{const c=e.target.closest('#fCal');if(!c)return;const mv=e.target.closest('[data-fm]');
+document.addEventListener('click',e=>{const c=e.target.closest('#fCal');if(!c)return;
+ const rf=e.target.closest('[data-rf]');if(rf){if(FC.col!=='edit'&&!(($('#fFrom').value)&&($('#fTo').value)))return;if(FC.col!=='edit'){FC.bak=[$('#fFrom').value,$('#fTo').value];FC.col='edit'}FC.pick=rf.dataset.rf;fCalDraw();return}
+ const fb=e.target.closest('[data-fc]');if(fb){if(fb.dataset.fc==='x'&&FC.bak){const[a,b]=FC.bak;$('#fFrom').value=a;$('#fTo').value=b;FC.own=a+'|'+b;FC.seen=FC.own;for(const el of [$('#fTo'),$('#fFrom')]){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}}
+  else if(!($('#fFrom').value&&$('#fTo').value)){toast('Bitte Anreise und Abreise wählen');return}
+  FC.col='open';FC.pick=null;FC.bak=null;fCalDraw();requestAnimationFrame(()=>{FC.col='closed';c.classList.add('col');fCalDraw()});return}
+ const mv=e.target.closest('[data-fm]');
  if(mv){const d=+mv.dataset.fm;if(d<0&&!FC.x){FC.base=kcPrev(FC.base);fCalDraw();return}kcNavAnim(c,d,()=>{FC.x=Math.max(0,Math.min(3,FC.x+d));fCalDraw()});return}
  const t=e.target.closest('[data-dd]');if(!t)return;const d=t.dataset.dd;let A=$('#fFrom').value||'',B=$('#fTo').value||'';
- if(!A||B||d<A){A=d;B=''}else B=d;$('#fFrom').value=A;$('#fTo').value=B;FC.own=A+'|'+B;
+ if(FC.col==='edit'&&FC.pick==='A'){A=d;if(B&&d>B)B='';FC.pick=B?null:'B'}else if(FC.col==='edit'&&FC.pick==='B'){if(!A||d<A){A=d;B=''}else{B=d;FC.pick=null}}else if(!A||B||d<A){A=d;B=''}else B=d;$('#fFrom').value=A;$('#fTo').value=B;FC.own=A+'|'+B;FC.mine=true;
+ if(A&&B&&FC.col==='open')setTimeout(()=>{if(FC.col!=='open'||!($('#fFrom').value&&$('#fTo').value))return;FC.col='closed';const el=$('#fCal');if(el)el.classList.add('col')},450);
  if(A&&B){for(const el of [$('#fTo'),$('#fFrom')]){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}}
  fCalDraw();const f=document.querySelector(`#fCal [data-dd="${d}"]`);if(f)f.focus({preventScroll:true})});
 (()=>{const pl=$('#rdPlus'),pop=$('#rdPop');if(!pl||!pop)return;pop.querySelectorAll('.pvi').forEach(x=>x.innerHTML=svgI(x.dataset.i,''));
