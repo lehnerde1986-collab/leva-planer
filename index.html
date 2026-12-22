@@ -1099,7 +1099,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612221743';window.LV_VERSION=APP_V;
+ const APP_V='202612221748';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2814,12 +2814,37 @@ const where=(b,d)=>{if((b.animal||'katze')!=='katze')return'';if(1)return room(b
  const ev={};
  for(const b of CB){const a=areaOf(b);
   if(a==='mob'){for(const d of days(b.from,b.to)){if(d<TODAY||d>end)continue;const per=mobDayD(b.mob,b.from,b.to,d);if(!per)continue;out.push({id:`leva_${b.id}_m_${d}`,a,date:d,time:'',text:`Mobile Versorgung: ${shortN(b.name)}${+b.count>1?' · '+b.count+' Tiere':''}${per>1?' ('+per+'× täglich)':''}`})}continue}
-  if(b.from>=TODAY&&b.from<=end){ev[a+'|'+b.from]=1;const pay=Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0));out.push({id:`leva_${b.id}_a`,a,date:b.from,time:b.tA||'',rimg:rpArea(b)?{b,kind:'a'}:null,text:`${b.key?'🔑 ':''}Bringen: ${lab(b)}${b.key?' · Schlüssel ('+keyTxt(room(b.room).loc)+')':''}${where(b)} · ${eur(pay)} kassieren`,img:{b,kind:'a',sum:pay},ph:phOf(custOf(b.name)).slice(0,3)})}
-  if(b.to>=TODAY&&b.to<=end){ev[a+'|'+b.to]=1;out.push({id:`leva_${b.id}_d`,a,date:b.to,time:b.tB||'',rimg:rpArea(b)?{b,kind:'d'}:null,text:`Abholen: ${lab(b)}${where(b,b.to)}${b.offen>0?' · Achtung: noch '+eur(+b.offen)+' kassieren':''}`,img:b.offen>0?{b,kind:'d',sum:+b.offen}:null,ph:phOf(custOf(b.name)).slice(0,3)})}}
+  if(b.from>=TODAY&&b.from<=end){ev[a+'|'+b.from]=1;const pay=Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0));out.push({id:`leva_${b.id}_a`,a,date:b.from,time:b.tA||'',rimg:rpArea(b)?{b,kind:'a'}:null,text:`${b.key?'🔑 ':''}Bringen: ${lab(b)}${b.key?' · Schlüssel ('+keyTxt(room(b.room).loc)+')':''}${where(b)} · ${eur(pay)} kassieren`,img:{b,kind:'a',sum:pay},tk:b})}
+  if(b.to>=TODAY&&b.to<=end){ev[a+'|'+b.to]=1;out.push({id:`leva_${b.id}_d`,a,date:b.to,time:b.tB||'',rimg:rpArea(b)?{b,kind:'d'}:null,text:`Abholen: ${lab(b)}${where(b,b.to)}${b.offen>0?' · Achtung: noch '+eur(+b.offen)+' kassieren':''}`,img:b.offen>0?{b,kind:'d',sum:+b.offen}:null,tk:b})}}
  for(const b of BOOK)(b.relo||[]).forEach((m,i)=>{if(m.at<TODAY||m.at>end)return;out.push({id:`leva_${b.id}_mv${i}`,a:'mue',date:m.at,time:'',text:`Umsetzen: ${lab(b)} von ${room(m.from).name} nach ${room(m.to).name}`})});
  const DN={mue:'Pension Münsingen',und:'Katzen Undingen versorgen',hun:'Hunde versorgen',kle:'Kleintiere versorgen'};
  for(let d=TODAY;d<=end;d=ds(add(pd(d),1)))for(const a of['mue','und','hun','kle']){if(ev[a+'|'+d])continue;if(CB.some(b=>areaOf(b)===a&&b.from<=d&&b.to>=d))out.push({id:`leva_day_${a}_${d}`,a,date:d,time:'',text:DN[a]})}
  return out}
+function tkPets(b){const c=custOf(b.name);if(!c)return null;let T=petsOf(c).filter(t=>t&&(t.name||(t.photos||[]).length));if(!T.length)return null;if(b.pet){const L=String(b.pet).toLowerCase();const f=T.filter(t=>t.name&&L.includes(String(t.name).toLowerCase()));if(f.length)T=f}return{c,T}}
+function tkSig(b){const o=tkPets(b);if(!o)return'';return'tk1|'+o.T.map(t=>[t.name,t.sex,t.kastr,t.geb,t.alter,t.rasse,t.fell,t.gesund,t.merkmale,t.futter,t.charakter,t.tierarzt,t.notiz,((t.photos||[]).filter(okImg)[0]||'').length].join('~')).join('#')}
+async function tkImg(b){const o=tkPets(b);if(!o)return'';const{c,T}=o;const ani=c.animal||'katze',kat=ani==='katze';const W=720,P=30,F='"Fira Sans",sans-serif',PH=190;
+ const ld=u=>new Promise(r=>{if(!u)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+ const meas=document.createElement('canvas').getContext('2d');
+ const wrap=(t,font,w)=>{meas.font=font;const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(wd=>{const tt=line?line+' '+wd:wd;if(meas.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt});if(line)out.push(line)});return out};
+ const items=[];for(const t of T){const img=await ld((t.photos||[]).filter(okImg)[0]);
+  const sub=[t.sex==='w'?(kat?'Kätzin':'weiblich'):t.sex==='m'?(kat?'Kater':'männlich'):'',t.kastr==='ja'?'kastriert':t.kastr==='nein'?'nicht kastriert':'',petAge(t)].filter(Boolean).join(' · ');
+  const tx=img?P+PH+22:P,tw=W-tx-P;const head=[];head.push({f:'800 38px '+F,c:'#1f1f1f',l:wrap(t.name||'Ohne Namen','800 38px '+F,tw),lh:44});
+  if(sub)head.push({f:'600 24px '+F,c:'#555',l:wrap(sub,'600 24px '+F,tw),lh:30});const rf=[t.rasse,t.fell].filter(Boolean).join(', ');if(rf)head.push({f:'500 23px '+F,c:'#555',l:wrap(rf,'500 23px '+F,tw),lh:29});
+  const rows=[];if(t.gesund&&String(t.gesund).trim())rows.push({warn:1,l:wrap('💊 '+t.gesund,'700 24px '+F,W-2*P-28)});
+  [['Erkennen',t.merkmale],['Futter',t.futter],['Wesen',t.charakter],['Tierarzt',t.tierarzt],['Notizen',t.notiz]].forEach(([k,v])=>{if(v&&String(v).trim())rows.push({k,l:wrap(v,'500 24px '+F,W-2*P-150)})});
+  let hh=head.reduce((a,x)=>a+x.l.length*x.lh,0)+8;const top=Math.max(img?PH:0,hh);const rh=rows.reduce((a,r)=>a+r.l.length*31+(r.warn?26:14),0);items.push({t,img,head,rows,h:top+(rows.length?18+rh:0)})}
+ const H=86+items.reduce((a,x)=>a+x.h+40,0)+10;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ x.fillStyle='#fffdf7';x.fillRect(0,0,W,H);x.fillStyle='#2f9e5b';x.fillRect(0,0,W,70);x.fillStyle='#fff';x.font='800 30px '+F;x.textBaseline='middle';x.textAlign='left';x.fillText((kat?'🐱 ':ani==='hund'?'🐶 ':'🐾 ')+'Tierkarte · '+shortN(c.name),P,36);
+ let y=96;x.textBaseline='alphabetic';
+ items.forEach((it,ix)=>{if(ix){x.strokeStyle='#e3dccb';x.lineWidth=2;x.beginPath();x.moveTo(P,y-18);x.lineTo(W-P,y-18);x.stroke()}
+  if(it.img){const s=Math.min(it.img.width,it.img.height);x.save();x.beginPath();x.roundRect(P,y,PH,PH,18);x.clip();x.drawImage(it.img,(it.img.width-s)/2,(it.img.height-s)/2,s,s,P,y,PH,PH);x.restore()}
+  const tx=it.img?P+PH+22:P;let ty=y;it.head.forEach(hd=>{x.font=hd.f;x.fillStyle=hd.c;hd.l.forEach(l=>{ty+=hd.lh;x.fillText(l,tx,ty-8)})});
+  let ry=y+Math.max(it.img?PH:0,ty-y+8)+18;
+  it.rows.forEach(r=>{if(r.warn){const hh=r.l.length*31+14;x.fillStyle='#fdeaea';x.beginPath();x.roundRect(P,ry,W-2*P,hh,12);x.fill();x.fillStyle='#b3261e';x.font='700 24px '+F;r.l.forEach((l,i)=>x.fillText(l,P+14,ry+31*(i+1)));ry+=hh+12}
+   else{x.fillStyle='#8a8172';x.font='700 21px '+F;x.fillText(r.k,P,ry+26);x.fillStyle='#1f1f1f';x.font='500 24px '+F;r.l.forEach((l,i)=>x.fillText(l,P+150,ry+26+31*i));ry+=r.l.length*31+14}});
+  y+=it.h+40});
+ return cv.toDataURL('image/jpeg',.82)}
+try{window.LVtk=tkImg}catch(e){}
 function costImg(b,kind,sum){const c=document.createElement('canvas'),x=c.getContext('2d'),W=720,P=34,dep=kind==='d';
  let src='';if(dep){try{src=costLines(b,calc(b))}catch(e){}}if(!src)src=costOnly(b.text||'');
  const raw=src.replace(/\*/g,'').split('\n').map(s=>s.replace(/\s+$/,'')).filter((s,i,a)=>s||(a[i-1]||'')!=='');while(raw.length&&(!raw[raw.length-1].trim()||/^\s*[\d.,]+\s*€\s*$/.test(raw[raw.length-1])||/^[-=]{4,}/.test(raw[raw.length-1].trim())))raw.pop();while(raw.length&&(/^(hallo|liebe|lieber|guten|hi)\b/i.test(raw[0].trim())||!raw[0].trim()))raw.shift();
@@ -2842,8 +2867,8 @@ function famState(t){window.__famState=t;const e=document.getElementById('famSt'
 async function famSync(){if(!window.LVFAM||FAM.on===false)return;if(famBusy){famAgain=true;return}const code=famCode();if(!code){famState('Noch nicht verbunden – Sync-Code der Familien APP eintragen');return}if(db&&!famBookSeen){famSoon(1500);return}famBusy=true;
  try{if(!famMem.length){famMem=(await LVFAM.list(code,'members')).filter(m=>m&&m.name);renderFam()}
   const want=famDesired(),seen={};let n=0;const todo=[];
-  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,(w.ph&&w.ph.length?'p'+w.ph.map(u=>u.length).join('.')+'|':'')+(w.rimg?'rp5|'+w.rimg.b.room+'|'+JSON.stringify(doorsOn(w.rimg.kind==='a'?w.rimg.b.from:w.rimg.b.to))+'|':'')+(w.img?'v3|'+(+w.img.b.total||0)+'|'+w.img.b.from+w.img.b.to+'|'+costOnly(w.img.b.text)+'|'+w.img.sum:'')].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;todo.push({w,who,h,reg})}
-  const one=async({w,who,h,reg},i)=>{try{const old=reg?await LVFAM.get(code,'todos',w.id):null;const docs=[...(w.img?[costImg(w.img.b,w.img.kind,w.img.sum)]:[]),...(w.rimg?[rpImg(w.rimg.b,w.rimg.kind)]:[])].filter(Boolean);const pets=[...(w.ph||[])];let tot=docs.reduce((a,u)=>a+u.length,0)+pets.reduce((a,u)=>a+u.length,0);while(pets.length&&tot>850000){tot-=pets.pop().length}const photos=[...pets,...docs];
+  for(const w of want){const who=famOwner(w.a);const h=hstr([w.text,w.time,w.date,who,(w.tk?tkSig(w.tk)+'|':'')+(w.rimg?'rp5|'+w.rimg.b.room+'|'+JSON.stringify(doorsOn(w.rimg.kind==='a'?w.rimg.b.from:w.rimg.b.to))+'|':'')+(w.img?'v3|'+(+w.img.b.total||0)+'|'+w.img.b.from+w.img.b.to+'|'+costOnly(w.img.b.text)+'|'+w.img.sum:'')].join('|'));seen[w.id]=1;const reg=FAMREG[w.id];if(reg&&reg.h===h)continue;todo.push({w,who,h,reg})}
+  const one=async({w,who,h,reg},i)=>{try{const old=reg?await LVFAM.get(code,'todos',w.id):null;let tk='';if(w.tk){try{tk=await tkImg(w.tk)}catch(e){}}const photos=[tk,...(w.img?[costImg(w.img.b,w.img.kind,w.img.sum)]:[]),...(w.rimg?[rpImg(w.rimg.b,w.rimg.kind)]:[])].filter(Boolean);
    await LVFAM.put(code,'todos',w.id,{list:'wd'+pd(w.date).getDay(),due:w.date,text:w.text,who:'',whos:who?[who]:[],weekly:false,prio:false,time:w.time,remMins:[],photos,doneOn:old&&old.doneOn||'',doneBy:old&&old.doneBy||'',doneTs:old&&old.doneTs||0,order:old&&old.order||Date.now()+i,src:'leva'});FAMREG[w.id]={h,d:w.date};n++}catch(e){console.log('To-Do nicht übertragen',w.id,e)}};
   for(let i=0;i<todo.length;i+=8){if(todo.length>8)famState(`Übertrage To-Dos … ${i} von ${todo.length}`);await Promise.all(todo.slice(i,i+8).map((x,j)=>one(x,i+j)))}
   for(const id of Object.keys(FAMREG)){if(seen[id])continue;if(FAMREG[id].d<TODAY){delete FAMREG[id];n++;continue}await LVFAM.del(code,'todos',id);delete FAMREG[id];n++}
