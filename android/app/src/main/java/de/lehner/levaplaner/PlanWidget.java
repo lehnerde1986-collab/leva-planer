@@ -54,7 +54,7 @@ public class PlanWidget extends AppWidgetProvider {
             boolean land = c.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
             int w = land ? o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH) : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
             int h = land ? o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
-            if (w > 0 && h > 60) want = (w - 12.0) / (h - 52.0);
+            if (w > 0 && h > 60) want = (w - 0.0) / (h - 44.0);
         } catch (Throwable ignored) {}
         int best = -1; double bd = 1e9;
         for (int j = 0; j < RATIOS.length; j++) {
@@ -132,7 +132,7 @@ public class PlanWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.plan_empty, View.VISIBLE);
         }
         v.setTextViewText(R.id.plan_date, label(off));
-        v.setViewVisibility(R.id.plan_prev, off > 0 ? View.VISIBLE : View.INVISIBLE);
+        v.setViewVisibility(R.id.plan_prev, off > 0 ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.plan_next, off < MAX_OFF && hasDay(c, day(off + 1)) ? View.VISIBLE : View.INVISIBLE);
         v.setOnClickPendingIntent(R.id.plan_prev, nav(c, ACT_PREV, id, 1000 + id * 2));
         v.setOnClickPendingIntent(R.id.plan_next, nav(c, ACT_NEXT, id, 1001 + id * 2));
