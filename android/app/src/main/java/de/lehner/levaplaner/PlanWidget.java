@@ -131,6 +131,7 @@ public class PlanWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.plan_img, View.GONE);
             v.setViewVisibility(R.id.plan_empty, View.VISIBLE);
         }
+        grid(c, v, id, f, bm != null);
         v.setTextViewText(R.id.plan_date, label(off));
         v.setViewVisibility(R.id.plan_prev, off > 0 ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.plan_next, off < MAX_OFF && hasDay(c, day(off + 1)) ? View.VISIBLE : View.INVISIBLE);
@@ -145,6 +146,55 @@ public class PlanWidget extends AppWidgetProvider {
         PendingIntent pi = PendingIntent.getActivity(c, 7, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         v.setOnClickPendingIntent(R.id.plan_open, pi);
         m.updateAppWidget(id, v);
+    }
+
+    static final int GR = 12, GC = 16;
+
+    /** Unsichtbares Tipp-Raster über dem Plan: nur Felder auf einem an/ab-Namen öffnen dessen Infos. */
+    static void grid(Context c, RemoteViews v, int id, File f, boolean show) {
+        v.removeAllViews(R.id.plan_grid);
+        if (!show) return;
+        org.json.JSONArray H = null;
+        try {
+            File hf = new File(f.getParentFile(), f.getName().replace("plan-", "hits-").replace(".png", ".json"));
+            if (hf.exists()) {
+                byte[] b = new byte[(int) hf.length()];
+                try (java.io.FileInputStream in = new java.io.FileInputStream(hf)) { int n = 0; while (n < b.length) { int r = in.read(b, n, b.length - n); if (r < 0) break; n += r; } }
+                H = new org.json.JSONArray(new String(b, "UTF-8"));
+            }
+        } catch (Throwable ignored) { H = null; }
+        if (H == null || H.length() == 0) return;
+        for (int r = 0; r < GR; r++) {
+            RemoteViews row = new RemoteViews(c.getPackageName(), R.layout.wg_row);
+            double ry0 = (double) r / GR, ry1 = (double) (r + 1) / GR;
+            boolean any = false;
+            for (int q = 0; q < H.length() && !any; q++) { org.json.JSONObject h = H.optJSONObject(q); if (h != null && h.optDouble("y1") > ry0 && h.optDouble("y0") < ry1) any = true; }
+            if (!any) { v.addView(R.id.plan_grid, row); continue; }
+            for (int k = 0; k < GC; k++) {
+                RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.wg_cell);
+                double x0 = (double) k / GC, x1 = (double) (k + 1) / GC, y0 = (double) r / GR, y1 = (double) (r + 1) / GR;
+                org.json.JSONObject best = null; double ba = 0;
+                for (int q = 0; q < H.length(); q++) {
+                    org.json.JSONObject h = H.optJSONObject(q);
+                    if (h == null) continue;
+                    double ox = Math.min(x1, h.optDouble("x1")) - Math.max(x0, h.optDouble("x0"));
+                    double oy = Math.min(y1, h.optDouble("y1")) - Math.max(y0, h.optDouble("y0"));
+                    if (ox <= 0 || oy <= 0) continue;
+                    double a = ox * oy;
+                    if (a > ba) { ba = a; best = h; }
+                }
+                if (best != null && ba > 0.18 * (x1 - x0) * (y1 - y0)) {
+                    Intent o = new Intent(c, MainActivity.class);
+                    o.setAction(Intent.ACTION_VIEW);
+                    o.putExtra("bid", best.optString("id"));
+                    o.putExtra("bk", best.optString("k"));
+                    o.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    cell.setOnClickPendingIntent(R.id.wg_cell, PendingIntent.getActivity(c, 200000 + id * 400 + r * GC + k, o, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                }
+                row.addView(R.id.wg_row, cell);
+            }
+            v.addView(R.id.plan_grid, row);
+        }
     }
 
     static void scheduleMidnight(Context c) {

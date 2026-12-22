@@ -67,7 +67,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        if (b != null) web.restoreState(b); else web.loadUrl("belegung".equals(getIntent().getStringExtra("view")) ? HOME + "#belegung" : HOME);
+        if (b != null) web.restoreState(b); else web.loadUrl(wgHash(getIntent()) != null ? HOME + wgHash(getIntent()) : "belegung".equals(getIntent().getStringExtra("view")) ? HOME + "#belegung" : HOME);
     }
 
     String version() {
@@ -88,8 +88,17 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         setIntent(i);
+        String wh = wgHash(i);
+        if (wh != null && web != null) { web.evaluateJavascript("try{lvWgOpen(" + org.json.JSONObject.quote(i.getStringExtra("bid")) + "," + org.json.JSONObject.quote(i.getStringExtra("bk")) + ")}catch(e){location.hash=" + org.json.JSONObject.quote(wh) + "}", null); return; }
         if (i != null && "belegung".equals(i.getStringExtra("view")) && web != null)
             web.evaluateJavascript("try{show('belegung')}catch(e){location.hash='belegung'}", null);
+    }
+
+    static String wgHash(Intent i) {
+        if (i == null) return null;
+        String b = i.getStringExtra("bid"), k = i.getStringExtra("bk");
+        if (b == null || b.isEmpty() || k == null || !k.matches("[ad]")) return null;
+        try { return "#wgb=" + java.net.URLEncoder.encode(b, "UTF-8") + ":" + k; } catch (Exception e) { return null; }
     }
 
     @Override protected void onResume() { super.onResume(); web.onResume(); }
@@ -170,6 +179,20 @@ public class MainActivity extends Activity {
                 if (old != null) for (File x : old) {
                     String n = x.getName();
                     if (n.startsWith("plan-") && n.length() >= 15 && n.substring(5, 15).compareTo(t) < 0) x.delete();
+                }
+                return true;
+            } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface public boolean setHits(String day, int j, String json) {
+            try {
+                if (day == null || !day.matches("\\d{4}-\\d{2}-\\d{2}") || json == null || j < 0 || j > 20) return false;
+                File f = new File(getFilesDir(), "hits-" + day + "-r" + j + ".json");
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(json.getBytes("UTF-8")); }
+                File[] old = getFilesDir().listFiles();
+                String t = PlanWidget.today();
+                if (old != null) for (File x : old) {
+                    String n = x.getName();
+                    if (n.startsWith("hits-") && n.length() >= 15 && n.substring(5, 15).compareTo(t) < 0) x.delete();
                 }
                 return true;
             } catch (Exception e) { return false; }
