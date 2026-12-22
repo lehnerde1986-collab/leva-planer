@@ -831,6 +831,12 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
 #fpMap .fp-tok.nm i{padding:.25em .4em;border-radius:.45em}
 
 #fpMap .fp-tok.nm{border-width:max(1px,.14em)}#fpMap .fp-tok.nm.an,#fpMap .fp-tok.nm.ab{border-width:max(1.5px,.22em)}#fpMap .fp-tok.nm{line-height:1.05}
+
+#v-preise>.card.kk.fold{background:linear-gradient(#bfeccf,#98dcb0);border:0;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.12),0 3px 0 #5ea877,0 6px 14px rgba(0,0,0,.35);padding-top:8px;padding-bottom:8px}
+#v-preise>.card.kk.fold>h2{font-size:21px!important;min-height:48px;color:#163d22}
+#v-preise>.card.kk.fold>h2 .hi{color:#1f6b3a;width:24px!important;height:24px!important}
+#v-preise>.card.kk.fold.open{background:var(--card,#2c2c2f);box-shadow:none;border:2px solid #98dcb0}
+#v-preise>.card.kk.fold.open>h2{color:var(--ink)}#v-preise>.card.kk.fold.open>h2 .hi{color:#98dcb0}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -948,7 +954,14 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
 </section>
 
 <section class="view" id="v-preise">
-  <div class="card" style="max-width:720px">
+  <div class="card kk" style="max-width:720px">
+    <h2 class="h2s">Kundenkartei</h2>
+    <p class="note">Wird automatisch gefüllt, sobald du eine Kostenaufstellung erstellst. Erkennt die App einen Kunden wieder (auch bei abgeschnittenem Namen oder am Tiernamen), übernimmt sie Name, Tiere, Anzahl, Zimmer, Medigabe und Hol-/Bringservice vom letzten Mal.</p>
+    <input id="kunQ" placeholder="Kunde oder Tier suchen" style="margin:6px 0 8px">
+    <div id="kunList"></div>
+    <details class="aik" id="aiKeyBox" hidden><summary>KI-Schlüssel für die Foto-Erkennung</summary><p class="small" style="margin:6px 0">Nur für die installierte App nötig. Derselbe Claude-Schlüssel wie in der Familien APP (beginnt mit sk-ant-). Wird nur auf diesem Handy gespeichert.</p><div style="display:flex;gap:8px"><input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-…" style="flex:1;min-width:0"><button class="btn" id="aiKeyOk" style="flex:none">Speichern</button></div></details>
+  </div>
+  <div class="card" style="max-width:720px;margin-top:18px">
     <h2 class="h2s">Preise Katzen</h2>
     <div class="prices" id="prices"></div>
     <button class="btn big psave">Preise speichern</button>
@@ -1014,13 +1027,6 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
     <button class="btn big" id="saveTx">Texte speichern</button>
   </div>
   <div class="card" style="max-width:720px;margin-top:18px">
-    <h2 class="h2s">Kundenkartei</h2>
-    <p class="note">Wird automatisch gefüllt, sobald du eine Kostenaufstellung erstellst. Erkennt die App einen Kunden wieder (auch bei abgeschnittenem Namen oder am Tiernamen), übernimmt sie Name, Tiere, Anzahl, Zimmer, Medigabe und Hol-/Bringservice vom letzten Mal.</p>
-    <input id="kunQ" placeholder="Kunde oder Tier suchen" style="margin:6px 0 8px">
-    <div id="kunList"></div>
-    <details class="aik" id="aiKeyBox" hidden><summary>KI-Schlüssel für die Foto-Erkennung</summary><p class="small" style="margin:6px 0">Nur für die installierte App nötig. Derselbe Claude-Schlüssel wie in der Familien APP (beginnt mit sk-ant-). Wird nur auf diesem Handy gespeichert.</p><div style="display:flex;gap:8px"><input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-…" style="flex:1;min-width:0"><button class="btn" id="aiKeyOk" style="flex:none">Speichern</button></div></details>
-  </div>
-  <div class="card" style="max-width:720px;margin-top:18px">
     <h2 class="h2s">Statistik</h2>
     <div class="ysel"><label for="stYear">Kalenderjahr</label><select id="stYear"></select></div>
     <div id="statBox"></div>
@@ -1080,7 +1086,7 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612221152';window.LV_VERSION=APP_V;
+ const APP_V='202612221205';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
