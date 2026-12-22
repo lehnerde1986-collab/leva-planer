@@ -581,7 +581,7 @@ body.kc-dragging{-webkit-user-select:none;user-select:none}
 .kc-days{position:relative;z-index:1;display:grid;column-gap:1px;row-gap:3px;padding:3px 6px 4px;align-items:start}
 .kc-col{display:flex;flex-direction:column;gap:4px;padding:3px 2px 4px;min-width:0}
 .kc-qs{height:3px;grid-column:1/-1}
-.kc-t{display:block;width:100%;box-sizing:border-box;border:1.5px solid var(--c);border-radius:9px;overflow:hidden;padding:0;margin:0;background:color-mix(in srgb,var(--c) 40%,#fff);font-family:"Fira Sans",sans-serif;cursor:pointer;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.14);color:#202124}
+.kc-t{display:block;width:100%;box-sizing:border-box;border:1.5px solid var(--c);border-radius:2px;overflow:hidden;padding:0;margin:0;background:color-mix(in srgb,var(--c) 40%,#fff);font-family:"Fira Sans",sans-serif;cursor:pointer;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.14);color:#202124}
 .kc-t:focus-visible{outline:2px solid #202124;outline-offset:1px}
 .kc-t .hd{background:var(--c);color:#fff;height:21px;display:flex;align-items:center;gap:3px;padding:0 4px 0 5px;white-space:nowrap;min-width:0;overflow:hidden}
 .kc-t .bt{height:27px;display:flex;align-items:center;gap:3px;padding:0 4px 0 5px;white-space:nowrap;min-width:0;overflow:hidden}
@@ -687,7 +687,7 @@ header{padding:0!important;background:none!important;min-height:0}
 #kcal .kc-days .kc-t{height:100%;display:flex;flex-direction:column;align-self:stretch}
 #kcal .kc-days .kc-t .hd{height:auto;flex:0 0 46%;min-height:0}
 #kcal .kc-days .kc-t .bt{height:auto;flex:1 1 auto;min-height:0}
-#kcal .kc-t.half{width:calc(50% - .5px);border-radius:7px}
+#kcal .kc-t.half{width:calc(50% - .5px);border-radius:2px}
 #kcal .kc-t.half .hd{padding:0 2px 0 3px;gap:1px}#kcal .kc-t.half .nm{text-overflow:clip}#kcal .kc-t.half .nm{font-size:11px}
 #kcal .kc-t.half .bt{padding:0 2px;gap:1px}#kcal .kc-t.half .tp,#kcal .kc-t.half .eu{font-size:9.5px;padding:0 2px;line-height:14px}#kcal .kc-t.half .sb{font-size:10px}
 #kcal .kc-t.half .rds i{width:8px;height:8px;border-width:1px}
@@ -1123,7 +1123,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612221904';window.LV_VERSION=APP_V;
+ const APP_V='202612230058';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
