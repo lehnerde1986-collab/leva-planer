@@ -787,6 +787,10 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
 #kcal .kc-t.res .hd{background-image:none}
 #kcal .kc-cl>div,#kcal .kc-cl>div.t,#kcal .kc-cl>div.past{background:#fbf9f3}
 #kcal .kc-cl>div.fer{background:#f7e2df}
+
+.kc-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.kc-three.two{grid-template-columns:1fr 1fr}
+.kc-three .btn{width:100%;min-width:0;padding-left:6px;padding-right:6px;font-size:15px;white-space:nowrap;hyphens:none;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:480px){.kc-three .btn .bi{display:none}.kc-three .btn{font-size:14.5px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -870,6 +874,7 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
     <div class="posSum" id="posSum" hidden></div>
     <div class="total"><span>Gesamt</span><b id="total">0 €</b></div>
     <div class="alert r9" id="r9" hidden><span id="r9t"></span><br><button class="btn sec" id="r9b" style="margin-top:8px">Als Einzelzimmer berechnen</button></div>
+    <label class="chk" id="cConfL" hidden style="margin:12px 0 4px"><input type="checkbox" id="cConf"> Direkt bestätigen</label>
     <button class="btn big" id="mkBtn">Kostenaufstellung erstellen &amp; kopieren</button>
     <p class="small" id="mkHint">Kopiert den Text für WhatsApp, legt eine Anfrage an und springt zu den offenen Anfragen.</p>
   </div>
@@ -1035,7 +1040,7 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612221052';window.LV_VERSION=APP_V;
+ const APP_V='202612221105';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1605,13 +1610,13 @@ $('#mkBtn').addEventListener('click',()=>{
  const old=editId&&REQ.find(x=>x.id===editId);
  const r={id:editId||uid(),...(items?items[0]:o),name:o.name||'Unbekannter Kunde',total:tot,days:calc(items?items[0]:o).L.length,text,created:old?old.created:Date.now(),fT:items?items[0].fT:ferienTouched,eT:items?items[0].eT:energieTouched};
  if(items){r.items=items.map(x=>({...x,total:calc(x).total}));r.nAll=items.length}else delete r.nAll;
- const wasEdit=!!editId,mode=wasEdit?'a':(F.mode||'a');lastId=r.id;put('requests',r);if(r.name&&r.name!=='Unbekannter Kunde')saveCustForm(o);
+ const wasEdit=!!editId,mode=wasEdit?'a':(F.mode||'a')==='a'?'a':($('#cConf').checked?'b':'r');lastId=r.id;put('requests',r);if(r.name&&r.name!=='Unbekannter Kunde')saveCustForm(o);
  if(mode!=='a'){if(!REQ.some(x=>x.id===r.id))REQ.push(r);clearForm();show('kalender');window.scrollTo(0,0);toast('Kopiert – jetzt das Zimmer wählen');setTimeout(()=>confirmFlow(r.id,mode),60);return}
  clearForm();renderTasks();kStart=r.from||kStart;show('kalender');window.scrollTo(0,0);
  toast(wasEdit?'Neu berechnet & kopiert':'Kopiert & Anfrage angelegt');
 });
 function setEditUI(){const r=editId&&REQ.find(x=>x.id===editId);$('#editBan').style.display=editId?'flex':'none';$('#editTxt').textContent=r?'Du bearbeitest die Anfrage von '+r.name+'.':'';$('#mkBtn').textContent=editId?'Änderungen speichern, neu berechnen & kopieren':'Kostenaufstellung erstellen & kopieren';try{modeUI()}catch(e){}}
-function clearForm(){F.mode='a';setTimeout(()=>{try{modeUI()}catch(e){}},0);try{showReadPh(null)}catch(e){}POS=[];lastRead={roh:'',cust:null};MB={species:[],perDay:1};['#mSpecX','#mPrice','#mKm'].forEach(q=>$(q).value='');$('#cKey').checked=false;$('#fRab').value='';F.rabU='eur';setSeg('#sRabU','eur');$('#cLauf').checked=false;$('#cHol').checked=false;$('#hBetrag').value='';Object.assign(M,{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});['#fName','#fPet','#fFrom','#fTo','#paste'].forEach(s=>$(s).value='');Object.assign(F,{animal:'katze',count:1,type:'gruppe',loc:'dottingen',r9on:false});setSeg('#sAnimal','katze');setCount(1);$('#fPausch').value='';setSeg('#sType','gruppe');setSeg('#sLoc','dottingen');
+function clearForm(){F.mode='a';try{$('#cConf').checked=false}catch(e){}setTimeout(()=>{try{modeUI()}catch(e){}},0);try{showReadPh(null)}catch(e){}POS=[];lastRead={roh:'',cust:null};MB={species:[],perDay:1};['#mSpecX','#mPrice','#mKm'].forEach(q=>$(q).value='');$('#cKey').checked=false;$('#fRab').value='';F.rabU='eur';setSeg('#sRabU','eur');$('#cLauf').checked=false;$('#cHol').checked=false;$('#hBetrag').value='';Object.assign(M,{on:false,reg:[0,0,0],arr:[0,0,0],dep:[0,0,0],cats:1});['#fName','#fPet','#fFrom','#fTo','#paste'].forEach(s=>$(s).value='');Object.assign(F,{animal:'katze',count:1,type:'gruppe',loc:'dottingen',r9on:false});setSeg('#sAnimal','katze');setCount(1);$('#fPausch').value='';setSeg('#sType','gruppe');setSeg('#sLoc','dottingen');
  imgBlob=null;$('#file').value='';$('#drop').classList.remove('has');$('#dropTxt').textContent='';setTextBox(false);$('#readMsg').textContent='';ferienTouched=energieTouched=false;editId=null;setEditUI();renderCalc()}
 function editReq(id){const r=REQ.find(x=>x.id===id);if(!r)return;clearForm();editId=id;
  if(r.items&&r.items.length>1){$('#fName').value=r.name||'';const it=r.items.map(x=>{const y={...x};delete y.total;return y});POS=it.slice(0,-1);loadItem(it[it.length-1]);setEditUI();renderCalc();show('anfrage');window.scrollTo(0,0);return}
@@ -1750,7 +1755,7 @@ function confirmFlow(id,stat){stat=stat==='r'?'r':'b';const r0=REQ.find(x=>x.id=
   if(st.drawn){$('#sheet').scrollTop=_sy[0];$('#modal').scrollTop=_sy[1]}st.drawn=1;
   if($('#over'))$('#over').onchange=e=>{st.over=e.target.checked};
   $('#doBook').onclick=async()=>{const c=list.find(x=>x.rm.id===st.room);if(!c||c.ck.lv==='lock'){toast('Bitte ein freies Zimmer wählen');return}if(c.ck.lv==='bad'&&!st.over&&!(PA&&liveOK(r,st,ani))){toast(c.ck.ex?'Achtung, Einzelzimmer belegt – bitte erst bestätigen':'Überbelegung bitte bestätigen');return}
-   const bk={id:multi?r0.id+'-'+uid():r.id,name:r.name,pet:r.pet||'',count:r.count,from:r.from,to:r.to,room:st.room,type:st.type,total:r.total,text:r.text,created:Date.now(),loc:r.loc,animal:ani,mob:r.mob||null,tar:r.tar||'',lauf:!!r.lauf,rabatt:r.rabatt||null,key:!!r.key&&ani==='katze'&&(room(st.room).loc==='dottingen'||st.room==='u-gruppe'),medi:r.medi||null,hol:r.hol||null,ferien:!!r.ferien,energie:!!r.energie,pauschal:r.pauschal||0,fT:!!r.fT,eT:!!r.eT,tA:r0.tA||'',tB:r0.tB||'',st:r0.tA?'b':stat,sent:true};
+   const bk={id:multi?r0.id+'-'+uid():r.id,name:r.name,pet:r.pet||'',count:r.count,from:r.from,to:r.to,room:st.room,type:st.type,total:r.total,text:r.text,created:Date.now(),loc:r.loc,animal:ani,mob:r.mob||null,tar:r.tar||'',lauf:!!r.lauf,rabatt:r.rabatt||null,key:!!r.key&&ani==='katze'&&(room(st.room).loc==='dottingen'||st.room==='u-gruppe'),medi:r.medi||null,hol:r.hol||null,ferien:!!r.ferien,energie:!!r.energie,pauschal:r.pauschal||0,fT:!!r.fT,eT:!!r.eT,tA:r0.tA||'',tB:r0.tB||'',st:stat,stv:2,sent:true};
    closeSheet();await put('bookings',bk);
    for(const[id,to]of Object.entries(st.mv||{})){const b=BOOK.find(x=>x.id===id);if(b&&b.room!==to)await put('bookings',{...b,room:to,relo:[...(b.relo||[]),{at:r.from>TODAY?r.from:TODAY,from:b.room,to,by:r.name}]})}
    if(st.doors){const P={...DPLAN};for(const d of days(r.from,r.to)){if(Object.keys(st.doors).length)P[d]={...st.doors};else delete P[d]}DPLAN=P;await saveDoors()}
@@ -2059,7 +2064,7 @@ const CC0={mue:'#4a74d6',und:'#e98ab4',ein:'#7fd1ae',uein:'#b48ee0',hun:'#3f9a7e
 const ccol=k=>{const v=P.cc&&P.cc[k];return /^#[0-9a-f]{6}$/i.test(v||'')?v:CC0[k]};
 const cname=k=>{const c=CATS.find(x=>x[0]===k);return c?(c[0]==='ein'||c[0]==='uein'?c[1]+' '+c[2]:c[1]):''};
 function catOf(o){const a=o.animal||'katze';if(a==='hund')return'hun';if(a==='kleintier')return'kle';if(a==='mobil')return'mob';const loc=(o.room&&room(o.room).loc)||o.loc;return loc==='dottingen'?(o.type==='einzel'?'ein':'mue'):(o.type==='einzel'?'uein':'und')}
-const bSt=b=>b&&b.tA?'b':'r';
+const bSt=b=>!b?'r':b.stv?(b.st==='r'?'r':'b'):(b.tA?'b':'r');
 const cntOf=o=>(o.animal||'katze')==='mobil'?1:(+o.count||1);
 const labOf=o=>(o.animal||'katze')==='mobil'?'Mobile Versorgung'+(+o.count>1?' · '+o.count+' Tiere':''):(+o.count||1)+' '+itemLabel(o);
 const shortN=s=>String(s||'').replace(/^Familie\s+/i,'');const custN=n=>{try{return splitN(n).last||shortN(n)}catch(e){return shortN(n)}};
@@ -2126,7 +2131,8 @@ function wgImg(d,ratio){try{ratio=ratio||1.34;const P0=planDef('dottingen');cons
 const WG_R=[0.8,1.0,1.15,1.3,1.45,1.6,1.8,2.0,2.3];
 let wgT=null,wgSig='w6';
 function wgPush(){if(!window.LVApp||!LVApp.setPlan)return;clearTimeout(wgT);wgT=setTimeout(()=>(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{const sig=JSON.stringify([TODAY,BOOK.filter(b=>FPR[b.room]).map(b=>[b.id,b.room,b.from,b.to,b.count,b.name]),DPLAN]);if(sig===wgSig)return;wgSig=sig;for(let i=0;i<7;i++){const d=ds(add(pd(TODAY),i));if(LVApp.setPlanR){WG_R.forEach((r,j)=>{const u=wgImg(d,r);if(u)LVApp.setPlanR(d,j,u)})}else{const u=wgImg(d);if(u)LVApp.setPlan(d,u)}}LVApp.planDone()}catch(e){}}),1500)}
-function renderK(){try{renderTmMiss()}catch(e){}try{setTimeout(renderRev,0)}catch(e){}try{wgPush()}catch(e){}const box=$('#kcal');if(!box)return;
+const STMIG=new Set();function stMigrate(){try{if(typeof db!=='undefined'&&db&&!bookLoaded)return;for(const b of BOOK){if(b.stv||STMIG.has(b.id))continue;STMIG.add(b.id);put('bookings',{...b,st:b.tA?'b':'r',stv:2})}}catch(e){}}
+function renderK(){try{setTimeout(stMigrate,1500)}catch(e){}try{renderTmMiss()}catch(e){}try{setTimeout(renderRev,0)}catch(e){}try{wgPush()}catch(e){}const box=$('#kcal');if(!box)return;
  document.querySelectorAll('#kN button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===KN)));
  const month=KN==='m';$('#kWeek').hidden=month;$('#mWrap').hidden=!month;$('#calStat').hidden=!month;renderKLeg();
  $('#kVwL').innerHTML=month?svgI('cal','bi')+'<small>Monat</small>':KN==='1'?'1<small>Tag</small>':KN+'<small>Tage</small>';$('#kVwB').setAttribute('aria-label','Ansicht: '+(month?'Monat':KN==='1'?'1 Tag':KN+' Tage')+' – ändern');
@@ -2217,10 +2223,9 @@ function openTermK(key){const[k,id,ii]=key.split('|');
   <div class="row" style="margin-top:4px"><div><label for="tTA">Bringen am ${esc(dm(r.from))}</label><input class="tpick" id="tTA" value="${esc(r.tA||'')}" placeholder="--:--" readonly inputmode="none"></div><div><label for="tTB">Abholen am ${esc(dm(r.to))}</label><input class="tpick" id="tTB" value="${esc(r.tB||'')}" placeholder="--:--" readonly inputmode="none"></div></div>
   <div class="kc-cost"><pre class="wa">${esc(costOnly(r.text))}</pre></div>
   <button class="btn sec kc-full" id="tCp">${svgI('copy','bi')}Kostenaufstellung kopieren</button>
-  <div class="kc-two"><button class="btn sec" id="tEd">${svgI('edit','bi')}Ändern</button><button class="btn sec badl" id="tNo">${svgI('x','bi')}Absagen</button></div>
-  <button class="btn kc-full" id="tConf">Bestätigen</button>`);
+  <div class="kc-three"><button class="btn sec badl" id="tNo">${svgI('x','bi')}Absagen</button><button class="btn sec" id="tEd">${svgI('edit','bi')}Ändern</button><button class="btn" id="tConf">Bestätigen</button></div>`);
   const ttR=(q,f,l)=>{const el=$(q);const op=()=>openTPk(el,l,async v=>{const cur=REQ.find(x=>x.id===id);if(!cur)return;await put('requests',{...cur,[f]:v});openTermK(key);toast(v?'Uhrzeit gespeichert':'Uhrzeit gelöscht')});el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}};ttR('#tTA','tA','Bringen am '+dm(r.from));ttR('#tTB','tB','Abholen am '+dm(r.to));
-  $('#tConf').onclick=()=>{const cur=REQ.find(x=>x.id===id)||r;confirmFlow(r.id,cur.tA?'b':'r')};$('#tEd').onclick=()=>{closeSheet();editReq(r.id)};$('#tCp').onclick=()=>copy(r.text||'');
+  $('#tConf').onclick=()=>confirmFlow(r.id,'b');$('#tEd').onclick=()=>{closeSheet();editReq(r.id)};$('#tCp').onclick=()=>copy(r.text||'');
   $('#tNo').onclick=async()=>{const x=$('#tNo');if(!x.dataset.sure){x.dataset.sure=1;x.lastChild.textContent='Wirklich absagen?';x.classList.remove('sec');x.classList.add('bad');return}const keep=JSON.parse(JSON.stringify(r));closeSheet();await del('requests',r.id);toastU('Anfrage von '+r.name+' abgesagt',()=>put('requests',keep))};return}
  const b=BOOK.find(x=>x.id===id);if(!b){closeSheet();return}const cat=catOf(b),res=bSt(b)==='r',sent=b.sent!==false,rm=room(b.room);
  const mv=(b.moves||[]).map(m=>`<br>↪ verlegt von ${esc(room(m.from).name)} am ${esc(dm(m.at||b.from))}: „${esc(m.why)}“`).join('');
@@ -2232,16 +2237,16 @@ function openTermK(key){const[k,id,ii]=key.split('|');
  <div class="kc-cost"><pre class="wa">${esc(costOnly(b.text))}</pre>${b.offen>0?`<p class="note" style="color:var(--warn);font-weight:700;margin:6px 0 0">Noch offen: ${eur(b.offen)}</p>`:''}</div>
  <button class="btn sec kc-full" id="tCp">${svgI('copy','bi')}Kostenaufstellung kopieren</button>
  ${b.key&&rpArea(b)?`<button class="btn sec kc-full" id="tRp">🔑 Raumplan für den Kunden kopieren</button><p class="small" style="margin:4px 0 0">Bild mit dem Weg zum Zimmer – in WhatsApp einfügen und den ${room(b.room).loc==='dottingen'?'Tresor-Code':'Ablageplatz'} dazuschreiben.</p>`:''}
- <div class="kc-two"><button class="btn sec" id="tEd">${svgI('edit','bi')}Ändern</button><button class="btn sec badl" id="tDel">${svgI('x','bi')}Stornieren</button></div>`);
+ <div class="kc-three${res?'':' two'}"><button class="btn sec badl" id="tDel">${svgI('x','bi')}Stornieren</button><button class="btn sec" id="tEd">${svgI('edit','bi')}Ändern</button>${res?`<button class="btn" id="tConf">Bestätigen</button>`:''}</div>`);
  const save=async ch=>{const cur=BOOK.find(x=>x.id===id);if(!cur)return;await put('bookings',{...cur,...ch})};
- const tt=(q,f,l)=>{const el=$(q);const op=()=>openTPk(el,l,async v=>{const cur=BOOK.find(x=>x.id===id)||b;await save(f==='tA'?{tA:v,st:v?'b':'r',sent:true}:{[f]:v});openTermK(key);toast(v?'Uhrzeit gespeichert':'Uhrzeit gelöscht')});el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}};tt('#tTA','tA','Bringen am '+dm(b.from));tt('#tTB','tB','Abholen am '+dm(b.to));
+ const tt=(q,f,l)=>{const el=$(q);const op=()=>openTPk(el,l,async v=>{const cur=BOOK.find(x=>x.id===id)||b;await save({[f]:v});openTermK(key);toast(v?'Uhrzeit gespeichert':'Uhrzeit gelöscht')});el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}};tt('#tTA','tA','Bringen am '+dm(b.from));tt('#tTB','tB','Abholen am '+dm(b.to));
  
  if($('#tRoom'))$('#tRoom').onclick=()=>openRoomPick(b.id);
  $('#tCp').onclick=()=>copy(b.text||'');
  $('#tEd').onclick=()=>{$('#modal').classList.remove('mid');editBooking(b.id)};
  if($('#tRp'))$('#tRp').onclick=()=>copyPlanImg(b);
  if($('#tRpV'))$('#tRpV').onclick=()=>{const u=rpImg(b,'a',true);const ov=document.createElement('div');ov.className='rpov';ov.innerHTML=`<img src="${u}" alt="Raumplan"><div class="rpov-b"><button class="btn sec" data-x>Schließen</button><button class="btn" data-c>🔑 Raumplan kopieren</button></div>`;document.body.appendChild(ov);ov.querySelector('[data-x]').onclick=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)ov.remove()};ov.querySelector('[data-c]').onclick=()=>copyPlanImg(b)};
- if($('#tConf'))$('#tConf').onclick=async()=>{await save({st:'b',sent:true});openTermK(key);toast('Bestätigt')};
+ if($('#tConf'))$('#tConf').onclick=async()=>{await save({st:'b',stv:2,sent:true});openTermK(key);toast('Bestätigt')};
  $('#tDel').onclick=async()=>{const x=$('#tDel');if(!x.dataset.sure){x.dataset.sure=1;x.lastChild.textContent='Wirklich stornieren?';x.classList.remove('sec');x.classList.add('bad');return}const keep=JSON.parse(JSON.stringify(b));closeSheet();await del('bookings',b.id);toastU('Buchung von '+b.name+' storniert',()=>put('bookings',keep))}}
 // ---- Verträglichkeit ----
 function compat(b){const me=normN(b.name),good=new Set(),bad=new Map();
@@ -2371,7 +2376,7 @@ async function nbSave(){if(!NB.B){toast('Bitte Abreisetag antippen');return}if(!
  const o=nbObj(),c=calc(o);const id=uid();let rm=null;
  if(o.animal==='katze'&&o.loc==='dottingen')rm=suggestMue({...o,id});
  if(!rm)rm=suggestRoom(o);if(!rm){toast('Kein passendes Zimmer gefunden');return}
- const bk={id,name:o.name,pet:o.pet,count:o.count,from:o.from,to:o.to,room:rm.id,type:o.type,total:c.total,text:waText(o,c),created:Date.now(),loc:rm.loc||o.loc,animal:o.animal,mob:o.mob,tar:o.tar,lauf:!!o.lauf,medi:null,hol:o.hol,ferien:o.ferien,energie:o.energie,pauschal:0,fT:false,eT:false,st:'r',sent:false};
+ const bk={id,name:o.name,pet:o.pet,count:o.count,from:o.from,to:o.to,room:rm.id,type:o.type,total:c.total,text:waText(o,c),created:Date.now(),loc:rm.loc||o.loc,animal:o.animal,mob:o.mob,tar:o.tar,lauf:!!o.lauf,medi:null,hol:o.hol,ferien:o.ferien,energie:o.energie,pauschal:0,fT:false,eT:false,st:'r',stv:2,sent:false};
  const cid0=NB.cid;closeSheet();await put('bookings',bk);try{let cid=cid0;if(!cid&&!KUN.find(c=>normN(c.name)===normN(bk.name))){const c=dupCand(bk.name,bk.pet,bk.animal);if(c&&await askSame(c,bk.name))cid=c.id}putCust(custFromBook(bk,cid))}catch(e){}
  kStart=(+KN||7)===7?bk.from:(bk.from<kDays()[0]||bk.from>kDays().slice(-1)[0]?bk.from:kStart);renderK();
  toastU('Reserviert: '+bk.name+' · '+room(bk.room).name,async()=>{await del('bookings',bk.id)})}
@@ -2425,9 +2430,9 @@ document.querySelectorAll('#fabM [data-fm] i').forEach(x=>x.innerHTML=FMI[x.pare
 let FM_D=null;
 function fabMenu(on,d){$('#fabM').hidden=!on;$('#fabBg').hidden=!on;$('#fab').setAttribute('aria-expanded',String(on));FM_D=on?(d||null):null;if(on)document.body.classList.remove('noFab')}
 function newMode(m,d){closeSheet();if(!editId)clearForm();F.mode=m;modeUI();if(d){$('#fFrom').value=d;try{$('#fFrom').dispatchEvent(new Event('input'))}catch(e){}try{renderCalc()}catch(e){}}show('anfrage');window.scrollTo(0,0)}
-function modeUI(){const m=editId?'a':(F.mode||'a');const h=$('#v-anfrage .nfback h2');if(h)h.textContent=editId?'Anfrage bearbeiten':m==='r'?'Neue Buchung':m==='b'?'Neue Buchung':'Neue Anfrage';
- if(!editId){$('#mkBtn').textContent=m==='r'?'Kostenaufstellung kopieren & buchen':m==='b'?'Kostenaufstellung kopieren & buchen':'Kostenaufstellung erstellen & kopieren';$('#mkHint').textContent=m==='a'?'Kopiert den Text für WhatsApp, legt eine Anfrage an und springt zu den offenen Anfragen.':'Kopiert den Text für WhatsApp, danach wählst du das Zimmer. Die Buchung steht schraffiert im Kalender, bis die Bring-Uhrzeit eingetragen ist.'}}
-$('#fab').onclick=()=>{fabMenu($('#fabM').hidden)};
+function modeUI(){const m=editId?'a':(F.mode||'a');const h=$('#v-anfrage .nfback h2');if(h)h.textContent=editId?'Anfrage bearbeiten':'Kundenanfrage';const cl=$('#cConfL');if(cl)cl.hidden=!!editId||m==='a';
+ if(!editId){$('#mkBtn').textContent=m==='r'?'Kostenaufstellung kopieren & speichern':m==='b'?'Kostenaufstellung kopieren & buchen':'Kostenaufstellung erstellen & kopieren';$('#mkHint').textContent=m==='a'?'Kopiert den Text für WhatsApp, legt eine Anfrage an und springt zu den offenen Anfragen.':'Kopiert den Text für WhatsApp, danach wählst du das Zimmer. Ohne „Direkt bestätigen“ steht der Termin schraffiert im Kalender.'}}
+$('#fab').onclick=()=>{fabMenu(false);newMode('r')};
 $('#fabBg').onclick=()=>fabMenu(false);
 $('#fabM').onclick=e=>{const b=e.target.closest('[data-fm]');if(!b)return;const d=FM_D;fabMenu(false);newMode(b.dataset.fm,d)};
 // Lange drücken (2 Sek.) im Kalender auf Datum oder freie Stelle -> Plus-Menü
@@ -2438,7 +2443,7 @@ $('#fabM').onclick=e=>{const b=e.target.closest('[data-fm]');if(!b)return;const 
  box.addEventListener('pointerdown',e=>{stop();if(e.button>0)return;const d=dayAt(e);if(!d)return;st={x:e.clientX,y:e.clientY,t:performance.now(),d};
   ring=document.createElement('div');ring.className='kc-lp';ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';ring.style.opacity='0';document.body.appendChild(ring);
   const tick=()=>{if(!st||!ring)return;const p=(performance.now()-st.t)/2000;ring.style.opacity=p<.15?'0':'1';ring.style.setProperty('--p',Math.min(100,p*100)+'%');R=requestAnimationFrame(tick)};R=requestAnimationFrame(tick);
-  T=setTimeout(()=>{const d=st&&st.d;stop();if(!d)return;swallow=true;setTimeout(()=>swallow=false,700);try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}fabMenu(true,d)},2000)});
+  T=setTimeout(()=>{const d=st&&st.d;stop();if(!d)return;swallow=true;setTimeout(()=>swallow=false,700);try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}newMode('r',d)},2000)});
  box.addEventListener('pointermove',e=>{if(st&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>10)stop()});
  ['pointerup','pointercancel','pointerleave'].forEach(k=>box.addEventListener(k,stop));
  box.addEventListener('contextmenu',e=>e.preventDefault());
