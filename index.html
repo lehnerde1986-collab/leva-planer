@@ -769,6 +769,14 @@ main{padding-top:6px!important}
 .pit-r{background:#ffd9a0 repeating-linear-gradient(135deg,rgba(255,255,255,0) 0 6px,rgba(255,255,255,.45) 6px 10px);color:#6b3d00}
 .pit-b{background:#c9efb9;color:#235a17}
 .kc-sh h2{flex:0 1 auto!important}.kc-sh .kc-x{margin-left:auto}
+
+.rvF{opacity:0;transform:translateY(40px) scale(.92);transition:opacity .22s ease,transform .32s cubic-bezier(.34,1.45,.64,1);pointer-events:none}
+.rvF.on{opacity:1;transform:none;pointer-events:auto}
+.fab{transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .2s ease,box-shadow .08s}
+body.revOn .fab:active{transition-duration:.08s}
+body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opacity:0;pointer-events:none}
+.fab:active{transition-duration:.08s}
+@media(prefers-reduced-motion:reduce){.rvF,.fab{transition:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -1011,7 +1019,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612221015';window.LV_VERSION=APP_V;
+ const APP_V='202612221019';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2361,7 +2369,7 @@ const revSum=(a,b)=>BOOK.filter(x=>x.from>=a&&x.from<=b).reduce((s,x)=>s+(+x.tot
 const revN=(a,b)=>BOOK.filter(x=>x.from>=a&&x.from<=b).length;
 const dmyS=d=>{const D=pd(d);return String(D.getDate()).padStart(2,'0')+'.'+String(D.getMonth()+1).padStart(2,'0')+'.'};
 function renderRev(){const e=$('#kEye'),box=$('#rvF');if(!e||!box)return;e.innerHTML=REVON?EYE1:EYE0;e.setAttribute('aria-pressed',String(REVON));e.setAttribute('aria-label',REVON?'Einnahmen ausblenden':'Einnahmen anzeigen');
- box.hidden=!REVON;if(!REVON)return;const KD=['So','Mo','Di','Mi','Do','Fr','Sa'],eu=x=>Math.round(x).toLocaleString('de-DE')+' €';
+ if(REVON)document.body.classList.add('revOn');if(!REVON){if(!box.classList.contains('on'))box.hidden=true;return}if(box.hidden){box.hidden=false;void box.offsetWidth}box.classList.add('on');const KD=['So','Mo','Di','Mi','Do','Fr','Sa'],eu=x=>Math.round(x).toLocaleString('de-DE')+' €';
  const L=kDays(),a=REVR?REVR.a:L[0],b=REVR?REVR.b:L[L.length-1],sum=REVR?revSum(a,b):L.reduce((s,d)=>s+revDay(d),0);
  const lab=dmyS(a)+(a===b?pd(a).getFullYear():' – '+dmyS(b)+pd(b).getFullYear());
  let body;if(REVR){const n=revN(a,b);body=`<div class="r1"><div class="c"><span>${n} ${n===1?'Anreise':'Anreisen'} im Zeitraum</span><b>${eu(sum)}</b></div></div>`}
@@ -2385,9 +2393,11 @@ function rpDraw(){const el=$('#rpk');if(!el)return;const{A,B}=RP,eu=x=>Math.roun
  el.querySelectorAll('[data-rpx]').forEach(x=>x.onclick=()=>{const d=+x.dataset.rpx;if(d<0&&!RP.x){RP.base=kcPrev(RP.base||TODAY);rpDraw();return}RP.x=Math.max(0,Math.min(3,(RP.x||0)+d));rpDraw()});
  $('#rpBack').onclick=()=>{if(REVR){REVR=null;try{localStorage.removeItem('lvRevR')}catch(e){}renderRev()}closeSheet()};
  $('#rpGo').onclick=()=>{if(!RP.A||!RP.B){toast('Bitte Start und Ende wählen');return}const L=kDays();if(!RP.mode&&RP.A===L[0]&&RP.B===L[L.length-1])REVR=null;else REVR={a:RP.A,b:RP.B};try{REVR?localStorage.setItem('lvRevR',JSON.stringify(REVR)):localStorage.removeItem('lvRevR')}catch(e){}closeSheet();renderRev()}}
-function revFit(){const box=$('#rvF'),vp=$('#kcal .kc-vp');if(!box||!vp||!vp.offsetWidth)return;const r=vp.getBoundingClientRect();box.style.left=Math.max(4,r.left+2)+'px';box.style.right=Math.max(4,innerWidth-r.right+2)+'px'}
+function revFit(){const box=$('#rvF'),vp=$('#kcal .kc-vp'),nv=document.querySelector('nav');if(box&&nv)box.style.bottom=(nv.getBoundingClientRect().height+8)+'px';if(!box||!vp||!vp.offsetWidth)return;const r=vp.getBoundingClientRect();box.style.left=Math.max(4,r.left+2)+'px';box.style.right=Math.max(4,innerWidth-r.right+2)+'px'}
 addEventListener('resize',()=>{try{revFit()}catch(e){}});
-function setRev(on){REVON=on;try{localStorage.setItem('lvRev',on?'1':'0')}catch(e){}renderRev()}
+function setRev(on){REVON=on;try{localStorage.setItem('lvRev',on?'1':'0')}catch(e){}const box=$('#rvF');
+ if(on){document.body.classList.add('revOn');setTimeout(renderRev,180);return}
+ if(box){box.classList.remove('on');clearTimeout(setRev.t);setRev.t=setTimeout(()=>{if(!REVON){box.hidden=true;document.body.classList.remove('revOn')}},260)}}
 $('#kEye').onclick=()=>setRev(!REVON);
 // ---- Plus-Menü: Anfrage / Reservierung / Buchung ----
 const FMI={a:'<svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg>',r:'<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',b:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
