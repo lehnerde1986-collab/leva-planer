@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script>try{if(/^#wgpop=/.test(location.hash))document.documentElement.classList.add('wgpop')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LeVa Pensionsplaner</title>
@@ -841,7 +842,18 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
 
 #lFerien.dim{opacity:.55}#lFerien.dim:has(input:checked){opacity:1}
 .fbov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px}
-.kage{font-size:.82em;font-weight:500;color:#a8d99a;white-space:nowrap}.wgimg{display:block;width:100%;border-radius:14px;margin:0 0 10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}.wgdone{margin-top:4px;padding:12px 14px;border-radius:14px;background:#2f6b3f;color:#fff;font-weight:800;text-align:center}.wgok{margin-top:4px}
+.kage{font-size:.82em;font-weight:500;color:#a8d99a;white-space:nowrap}html.wgpop,html.wgpop body{background:transparent!important}
+html.wgpop body>*:not(#modal):not(#toast):not(script){visibility:hidden!important}
+html.wgpop #modal{background:rgba(0,0,0,.45)!important}
+html.wgpop body::before{content:"Lädt …";position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:999px;background:#2a2a2a;color:#ddd;font:600 15px "Fira Sans",sans-serif;z-index:0}
+html.wgpop body:has(#modal.on)::before{display:none}
+.wgtk{background:#fffdf7;color:#1f1f1f;border-radius:16px;margin:0 0 10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.wgtk>summary,.wgtks{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0;color:#1f1f1f;min-height:0}
+.wgtkph{width:84px;height:84px;border-radius:14px;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:38px;background:#efe9dc}
+.wgtkt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.wgtkt b{font-size:20px;font-weight:800;line-height:1.15}.wgtkt b em{font-style:normal;font-size:16px}.wgtkt small{font-size:14px;color:#5b5b55;line-height:1.3}
+.wgtkd{padding:2px 14px 12px}.wgtkd .tkw{margin:0 0 8px;color:#5a3b00}
+.wgtkl{display:grid;grid-template-columns:86px 1fr;gap:8px;padding:5px 0;border-top:1px solid #ece5d6;font-size:15px;line-height:1.35}.wgtkl i{font-style:normal;font-weight:700;color:#8a8172;font-size:13px;padding-top:1px}
+.wgimg{display:block;width:100%;border-radius:14px;margin:0 0 10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}.wgdone{margin-top:4px;padding:12px 14px;border-radius:14px;background:#2f6b3f;color:#fff;font-weight:800;text-align:center}.wgok{margin-top:4px}
 .gbfld{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:500 17px "Fira Sans";cursor:pointer;text-align:left}.gbfld i{font-style:normal;color:var(--mut)}.gbfld svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.gbage{font-weight:600;color:#a8d99a}
 .gbbox{max-width:420px;max-height:92dvh;overflow:auto}.gbm{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.gbm button{min-height:44px}.gby{background:none;border:0;color:var(--ink);font:800 20px "Fira Sans";cursor:pointer;padding:6px 12px;border-radius:10px}.gby small{font-size:13px;color:var(--mut)}.gbd{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.gbd button{min-height:38px;padding:4px 0;font-size:14px}.gbd .gb0{grid-column:1/-1}
 .fbbox{background:#2c2c2f;border-radius:20px;padding:18px;width:100%;max-width:380px;box-shadow:0 12px 30px rgba(0,0,0,.5)}.fbbox h3{margin:0 0 6px;font:800 18px "Fira Sans",sans-serif}.fbbox input{width:100%}
@@ -1830,7 +1842,7 @@ function confirmFlow(id,stat){stat=stat==='r'?'r':'b';const r0=REQ.find(x=>x.id=
 
 // ---- Sheet ----
 function openSheet(h){$('#modal').classList.remove('mid');$('#sheet').innerHTML=h;$('#modal').classList.add('on')}
-function closeSheet(){$('#modal').classList.remove('on')}
+function closeSheet(){$('#modal').classList.remove('on');if(document.documentElement.classList.contains('wgpop'))setTimeout(()=>{try{window.LVPop&&LVPop.close()}catch(e){}},180)}
 window.lvBack=()=>{const tko=[...document.querySelectorAll('.tkov')].pop();if(tko&&tko._no){tko._no();return true}if(TPK){tpkClose();return true}const d=document.querySelector('.dpm.on');if(d){d.querySelector('[data-x=no]')?.click();return true}if($('#pick')?.classList.contains('on')){$('#pick').classList.remove('on');return true}if($('#modal').classList.contains('on')){closeSheet();return true}return false};
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
@@ -2854,22 +2866,28 @@ async function tkImg(b){const o=tkPets(b);if(!o)return'';const{c,T}=o;const ani=
    else{x.fillStyle='#8b938e';x.font='700 15px '+F;x.fillText(r.k.toUpperCase(),ox+IP,ry+18);x.fillStyle='#1d2a26';x.font='500 23px '+F;r.l.forEach((l,i)=>x.fillText(l,ox+IP,ry+26+28+30*i-4));ry+=26+r.l.length*30+16}});
   y+=it.h+20});
  return cv.toDataURL('image/jpeg',.84)}
+function tkHtml(b){const o=tkPets(b);if(!o)return'';const{c,T}=o;const ani=c.animal||'katze',kat=ani==='katze';
+ return T.map(t=>{const ph=(t.photos||[]).filter(okImg)[0];const sub=[t.sex==='w'?(kat?'Kätzin':'weiblich'):t.sex==='m'?(kat?'Kater':'männlich'):'',t.kastr==='ja'?'kastriert':t.kastr==='nein'?'nicht kastriert':'',petAge(t)].filter(Boolean).join(' · ');const rf=[t.rasse,t.fell].filter(Boolean).join(', ');
+  const row=(l,v)=>v&&String(v).trim()?`<div class="wgtkl"><i>${l}</i><span>${esc(v)}</span></div>`:'';
+  const det=(t.gesund&&String(t.gesund).trim()?`<div class="tkw">💊 ${esc(t.gesund)}</div>`:'')+row('Erkennen',t.merkmale)+row('Futter',t.futter)+row('Wesen',t.charakter)+row('Tierarzt',t.tierarzt)+row('Notizen',t.notiz);
+  const head=`${ph?`<img class="wgtkph" src="${ph}" alt="Foto von ${esc(t.name||'')}">`:`<span class="wgtkph wgtkno">${kat?'🐱':ani==='hund'?'🐶':'🐾'}</span>`}<span class="wgtkt"><b>${esc(t.name||'Ohne Namen')}${t.gesund&&String(t.gesund).trim()?' <em title="Medikamente">💊</em>':''}</b>${sub?`<small>${esc(sub)}</small>`:''}${rf?`<small>${esc(rf)}</small>`:''}</span>`;
+  return det?`<details class="wgtk"><summary>${head}</summary><div class="wgtkd">${det}</div></details>`:`<div class="wgtk"><div class="wgtks">${head}</div></div>`}).join('')}
 /* Widget: Name mit an/ab angetippt → Tierkarte + Kostenaufstellung + Erledigt */
 async function lvWgOpen(bid,k){const b=BOOK.find(x=>x.id===bid);if(!b){toast('Termin nicht gefunden');return}
  const isA=k==='a',dt=isA?b.from:b.to,tm=isA?b.tA:b.tB,done=isA?b.arr:b.dep;const pay=isA?Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0)):(+b.offen||0);
  const cost=(isA||b.offen>0)?costImg(b,k,pay):'';
  openSheetK(sheetHeadS(esc(b.name),bSt(b))+`<p class="note" style="margin:0 0 10px"><b>${isA?'Bringen':'Abholen'}</b> · ${esc(dm(dt))}${tm?' · '+esc(tm)+' Uhr':''} · ${esc(labOf(b))}</p>
-  <div id="wgImgs" class="wgimgs"><p class="note">Tierkarte wird geladen …</p></div>
+  ${tkHtml(b)}
   ${cost?`<img class="wgimg" src="${cost}" alt="Kostenaufstellung">`:''}
   ${done?`<div class="wgdone">✓ Erledigt${done.on?' am '+esc(dm(done.on)):''}${done.by?' · '+esc(done.by):''}${isA&&+done.paid?' · '+esc(eur(+done.paid))+' kassiert':''}</div>`:`<button class="btn kc-full wgok" id="wgOk">✓ Erledigt${pay>0?' · '+esc(eur(pay))+' kassiert':''}</button>`}`);
- try{const t=await tkImg(b);const w=$('#wgImgs');if(w)w.innerHTML=t?`<img class="wgimg" src="${t}" alt="Tierkarte">`:''}catch(e){const w=$('#wgImgs');if(w)w.innerHTML=''}
- const ok=$('#wgOk');if(ok)ok.onclick=async()=>{ok.disabled=true;ok.textContent='Wird gespeichert …';
+  const ok=$('#wgOk');if(ok)ok.onclick=async()=>{ok.disabled=true;ok.textContent='Wird gespeichert …';
   const f=isA?'arr':'dep',id=`leva_${b.id}_${k}`;let by='';
   try{const code=window.LVFAM&&FAM.on!==false?famCode():'';if(code){const t=await LVFAM.get(code,'todos',id);if(t){const who=(t.whos&&t.whos[0])||'';by=(famMem.find(m=>m.id===who)||{}).name||'';await LVFAM.put(code,'todos',id,{...t,doneOn:TODAY,doneBy:who,doneTs:Date.now()})}}}catch(e){}
   const cur=BOOK.find(x=>x.id===b.id);if(cur&&!cur[f])await put('bookings',{...cur,[f]:{on:TODAY,ts:Date.now(),by,paid:pay}});
   toast('Als erledigt markiert');closeSheet()}}
-function lvWgHash(){const m=/^#wgb=([^:]+):([ad])$/.exec(location.hash||'');if(!m)return;let n=0;const tr=()=>{const id=decodeURIComponent(m[1]);if(BOOK.some(x=>x.id===id)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}lvWgOpen(id,m[2])}else if(n++<40)setTimeout(tr,300)};tr()}
-setTimeout(lvWgHash,400);
+function lvWgHash(){const m=/^#(?:wgb|wgpop)=([^:]+):([ad])$/.exec(location.hash||'');if(!m)return;let n=0;const tr=()=>{const id=decodeURIComponent(m[1]);if(BOOK.some(x=>x.id===id)){if(!WGPOP)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}lvWgOpen(id,m[2])}else if(n++<40)setTimeout(tr,300);else if(WGPOP)lvPopClose()};tr()}
+const WGPOP=document.documentElement.classList.contains('wgpop');function lvPopClose(){try{window.LVPop&&LVPop.close()}catch(e){}}
+setTimeout(lvWgHash,WGPOP?50:400);
 try{window.LVtk=tkImg;window.lvWgOpen=lvWgOpen}catch(e){}
 function costImg(b,kind,sum){const c=document.createElement('canvas'),x=c.getContext('2d'),W=720,P=34,dep=kind==='d';
  let src='';if(dep){try{src=costLines(b,calc(b))}catch(e){}}if(!src)src=costOnly(b.text||'');
