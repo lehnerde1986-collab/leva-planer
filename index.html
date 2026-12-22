@@ -1123,7 +1123,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612221843';window.LV_VERSION=APP_V;
+ const APP_V='202612221847';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1845,7 +1845,7 @@ function confirmFlow(id,stat){stat=stat==='r'?'r':'b';const r0=REQ.find(x=>x.id=
    const bk={id:multi?r0.id+'-'+uid():r.id,name:r.name,pet:r.pet||'',count:r.count,from:r.from,to:r.to,room:st.room,type:st.type,total:r.total,text:r.text,created:Date.now(),loc:r.loc,animal:ani,mob:r.mob||null,tar:r.tar||'',lauf:!!r.lauf,rabatt:r.rabatt||null,key:!!r.key&&ani==='katze'&&(room(st.room).loc==='dottingen'||st.room==='u-gruppe'),medi:r.medi||null,hol:r.hol||null,ferien:!!r.ferien,ferB:+r.ferB||0,energie:!!r.energie,pauschal:r.pauschal||0,fT:!!r.fT,eT:!!r.eT,tA:r0.tA||'',tB:r0.tB||'',st:stat,stv:2,sent:true};
    closeSheet();await put('bookings',bk);
    for(const[id,to]of Object.entries(st.mv||{})){const b=BOOK.find(x=>x.id===id);if(b&&b.room!==to)await put('bookings',{...b,room:to,relo:[...(b.relo||[]),{at:r.from>TODAY?r.from:TODAY,from:b.room,to,by:r.name}]})}
-   if(st.doors){const P={...DPLAN};for(const d of days(r.from,r.to)){if(Object.keys(st.doors).length)P[d]={...st.doors};else delete P[d]}DPLAN=P;await saveDoors()}
+   if(st.doors){dSetRange(r.from,r.to,st.doors);await saveDoors()}
    if(multi){const rest=r0.items.slice(1);let nr;if(rest.length>1)nr={...r0,items:rest,total:rest.reduce((a,x)=>a+(+x.total||0),0)};else{nr={...r0,...rest[0],name:r0.name,id:r0.id,text:r0.text,created:r0.created};delete nr.items}
     nr.days=calc(rest[0]).L.length;await put('requests',nr);toast('Eingetragen: '+room(st.room).name+' – jetzt das nächste Tier');setTimeout(()=>confirmFlow(r0.id,stat),350);return}
    await del('requests',r.id);toast((stat==='r'?'Eingetragen: ':'Bestätigt: ')+room(st.room).name);cal=pd(r.from);cal.setDate(1);kStart=r.from;renderAll();show('kalender')};
@@ -2392,7 +2392,7 @@ function openRoomPick(id,ret){const b0=BOOK.find(x=>x.id===id);if(!b0)return;con
   if($('#plDoorX'))$('#plDoorX').onclick=()=>{st.doors=null;draw()};$('#sheet').querySelectorAll('[data-mvx]').forEach(x=>x.onclick=()=>{delete st.mv[x.dataset.mvx];draw()});
   $('#rpX').onclick=()=>{ret?ret():closeSheet()};
   const saveRest=async()=>{const at=st.day>TODAY?st.day:TODAY;for(const[i,to]of Object.entries(st.mv)){const x=BOOK.find(y=>y.id===i);if(x&&x.room!==to)await put('bookings',{...x,room:to,relo:[...(x.relo||[]),{at,from:x.room,to,by:b0.name}]})}
-   if(st.doors){const P={...DPLAN};for(const d of days(st.day,b0.to)){if(Object.keys(st.doors).length)P[d]={...st.doors};else delete P[d]}DPLAN=P;await saveDoors()}};
+   if(st.doors){dSetRange(st.day,b0.to,st.doors);await saveDoors()}};
   $('#rpOk').onclick=async()=>{if(st.room===b0.room){await saveRest();closeSheet();toast('Gespeichert');return}
    const to=st.room;askWhy(b0,to,async mv=>{const cur=BOOK.find(x=>x.id===b0.id)||b0;closeSheet();await put('bookings',{...cur,room:to,moves:[...(cur.moves||[]),mv]});await saveRest();toast(shortN(b0.name)+' → '+room(to).name+' · gespeichert')})}};
  draw()}
@@ -2702,15 +2702,27 @@ const FPF=[{o:'v',p:950,s:357,e:412},{o:'v',p:950,s:487,e:542}];
 const k6on=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return'#fff';const n=parseInt(m[1],16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))>175?'#3a2e00':'#fff'};
 // K6-Kopf: Farbkopf mit Name, Belegung und Balken
 function k6Head(x,y,w,c,nm,o,m,grp,txt){const on=k6on(c),bw=w-32,t=txt||`${grp?'gemeinsam ':''}${o}/${m}`;return`<g pointer-events="none"><rect x="${x}" y="${y}" width="${w}" height="58" rx="10" fill="${c}"/><text x="${x+16}" y="${y+27}" font-size="28" font-weight="700" fill="${on}" dominant-baseline="central">${esc(nm)}</text><text x="${x+w-16}" y="${y+27}" font-size="${grp?21:24}" font-weight="700" fill="${on}" text-anchor="end" dominant-baseline="central">${t}</text><rect x="${x+16}" y="${y+47}" width="${bw}" height="6" rx="3" fill="${on}" opacity=".35"/><rect x="${x+16}" y="${y+47}" width="${bw*Math.min(1,m?o/m:0)}" height="6" rx="3" fill="${o>m?'#ff8a80':on}"/></g>`}
-let DPLAN={};const normPlan=o=>{o=o||{};const p={...(o.plan||{})};delete p['2000-01-01'];for(const k in p){if(!/^\d{4}-\d\d-\d\d$/.test(k)||!Object.values(p[k]||{}).some(Boolean))delete p[k]}return p};try{DPLAN=normPlan(JSON.parse(localStorage.getItem('levadoors')||'{}'))}catch(e){}
-function doorsOn(day){return DPLAN[day]||{}}
+let DPLAN={},DCHG={};const normPlan=o=>{o=o||{};const p={...(o.plan||{})};delete p['2000-01-01'];for(const k in p){if(!/^\d{4}-\d\d-\d\d$/.test(k)||!Object.values(p[k]||{}).some(Boolean))delete p[k]}return p};
+/* Türen: Änderungs-Liste je Tür [[Tag, offen?], …] – eine Tür bleibt offen/zu, bis sie wieder umgestellt wird */
+const DHOR=()=>ds(add(pd(TODAY),180));
+function dAt(id,day){const L=DCHG[id]||[];let v=false;for(const[d,o]of L){if(d<=day)v=o;else break}return v}
+function dCompact(id){const L=(DCHG[id]||[]).slice().sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);const out=[];let prev=false;for(const[d,o]of L){if(out.length&&out[out.length-1][0]===d){out[out.length-1][1]=!!o;prev=!!o;continue}if(!!o!==prev){out.push([d,!!o]);prev=!!o}}const lo=ds(add(pd(TODAY),-90));while(out.length>1&&out[1][0]<lo)out.shift();if(out.length===1&&!out[0][1]&&out[0][0]<lo)out.shift();if(out.length)DCHG[id]=out;else delete DCHG[id]}
+function dSetFrom(id,day,on){DCHG[id]=[...(DCHG[id]||[]).filter(x=>x[0]!==day),[day,!!on]];dCompact(id);dExpand()}
+function dSetRange(a,b,DO){const nx=ds(add(pd(b),1));FPD.forEach(dr=>{const id=dr.id,after=dAt(id,nx);DCHG[id]=[...(DCHG[id]||[]).filter(x=>x[0]<a||x[0]>nx),[a,!!(DO&&DO[id])],[nx,after]];dCompact(id)});dExpand()}
+function dExpand(){const P={};const a=ds(add(pd(TODAY),-60)),b=DHOR();for(let d=a;d<=b;d=ds(add(pd(d),1))){const o={};for(const id in DCHG)if(dAt(id,d))o[id]=true;if(Object.keys(o).length)P[d]=o}DPLAN=P}
+function dLoad(o){o=o||{};if(o.chg&&typeof o.chg==='object'){DCHG={};for(const id in o.chg){const L=o.chg[id];if(Array.isArray(L))DCHG[id]=L.filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])).map(x=>[x[0],!!x[1]])}}
+ else{const p=normPlan(o);DCHG={};const ks=Object.keys(p).sort();if(ks.length){const ids=new Set();ks.forEach(k=>Object.keys(p[k]).forEach(i=>ids.add(i)));ids.forEach(id=>{const L=[];let prev=false;const end=ds(add(pd(ks[ks.length-1]),1));for(let d=ks[0];d<=end;d=ds(add(pd(d),1))){const v=!!(p[d]&&p[d][id]);if(v!==prev){L.push([d,v]);prev=v}}if(L.length)DCHG[id]=L})}}
+ Object.keys(DCHG).forEach(dCompact);dExpand()}
+try{dLoad(JSON.parse(localStorage.getItem('levadoors')||'{}'))}catch(e){}
+function doorsOn(day){const o={};for(const id in DCHG)if(dAt(id,day))o[id]=true;return o}
+try{window.__lvDoors={set:(i,d,o)=>dSetFrom(i,d,o),range:(a,b,o)=>dSetRange(a,b,o),on:d=>doorsOn(d),chg:()=>DCHG,ids:()=>FPD.map(x=>x.id)}}catch(e){}
 let fpDay=TODAY;
 function fpGroups(day){const DO=doorsOn(day||TODAY);const p={};Object.keys(FPR).forEach(k=>p[k]=k);const f=k=>p[k]===k?k:(p[k]=f(p[k]));FPD.forEach(d=>{if(d.b&&DO[d.id]&&p[d.a]&&p[d.b])p[f(d.a)]=f(d.b)});const g={};Object.keys(FPR).forEach(k=>{(g[f(k)]=g[f(k)]||[]).push(k)});
  return Object.values(g).map(L=>{const ids=L.filter(k=>!FPR[k].flur),fl=L.length>ids.length;const RS=ids.map(room);return{ids,fl,max:RS.reduce((a,r)=>a+(+r.max||0),0)+(fl&&ids.length?2:0),soft:RS.reduce((a,r)=>a+(+r.soft||0),0)+(fl&&ids.length?2:0)}}).filter(g=>g.ids.length)}
 const _gc={};function grpOf(rid,day){if(!FPR[rid])return null;const key=JSON.stringify(doorsOn(day||TODAY));const G=_gc[key]||(_gc[key]=fpGroups(day||TODAY));const g=G.find(x=>x.ids.includes(rid));return g&&(g.ids.length>1||g.fl)?g:null}
 const grpName=g=>g.ids.map(id=>room(id).name.replace(/es Zimmer$/,'').replace(/ \(grün\)$/,'')).join(' + ')+(g.fl?' + Flur':'');
 function grpOcc(g,day,skip){let n=0;for(const id of g.ids)n+=occ(id,day,skip).n;return n}
-async function saveDoors(){try{localStorage.setItem('levadoors',JSON.stringify({plan:DPLAN}))}catch(e){}if(db){try{await db.doc('settings/doors').set({plan:DPLAN})}catch(e){syncErr(e)}}}
+async function saveDoors(){dExpand();const o={plan:DPLAN,chg:DCHG};try{localStorage.setItem('levadoors',JSON.stringify(o))}catch(e){}if(db){try{await db.doc('settings/doors').set(o)}catch(e){syncErr(e)}}}
 function renderFP(){const box=$('#fpBox');if(!box)return;const DOORS=doorsOn(fpDay),G=fpGroups(fpDay),gOf=k=>G.find(g=>g.ids.includes(k));
  const here=BOOK.filter(b=>FPR[b.room]&&b.from<=fpDay&&b.to>=fpDay&&(b.animal||'katze')==='katze');
  const occR=k=>here.filter(b=>b.room===k).reduce((a,b)=>a+(+b.count||1),0);const occG=g=>g.ids.reduce((a,k)=>a+occR(k),0);
@@ -2733,16 +2745,16 @@ function renderFP(){const box=$('#fpBox');if(!box)return;const DOORS=doorsOn(fpD
  const DL=['So','Mo','Di','Mi','Do','Fr','Sa'];
  box.innerHTML=`<div class="fp-top"><button class="navbtn" id="fpPrev" aria-label="Tag zurück">‹</button><b>${fpDay===TODAY?'Heute, ':''}${DL[pd(fpDay).getDay()]} ${esc(dmy(fpDay))}</b><button class="navbtn" id="fpNext" aria-label="Tag vor">›</button>${fpDay!==TODAY?'<button class="kc-tday" id="fpToday">Heute</button>':''}</div>
  <div class="fp-map" id="fpMap">${s}${Object.keys(FPR).filter(k=>here.some(b=>b.room===k&&b.type==='einzel')).map(k=>`<span class="fp-ez" data-ezr="${k}">Einzelzimmer</span>`).join('')}${here.sort((p,q)=>(p.from===fpDay?0:p.to===fpDay?1:2)-(q.from===fpDay?0:q.to===fpDay?1:2)).map(b=>{const ev=b.from===fpDay?'an':b.to===fpDay?'ab':'';return`<button class="fp-tok nm${ev?' '+ev:''}" data-fb="${esc(b.id)}" aria-label="${esc(b.name)}, ${+b.count||1} ${aw('katze',+b.count||1)}, ${esc(room(b.room).name)}${ev==='an'?', bringt heute':ev==='ab'?', holt heute ab':''} – antippen für Details, gedrückt halten zum Verlegen"><span>${esc(custN(b.name))}${(+b.count||1)>1?' ·'+(+b.count||1):''}</span>${b.medi&&b.medi.on?'<em class="ic" title="Medigabe">💊</em>':''}${b.key&&ev?'<em class="ic" title="Schlüssel">🔑</em>':''}${ev?`<i>${ev}</i>`:''}</button>`}).join('')}</div>
- <p class="small" style="margin:8px 0 0">Standard: alle Türen zu. Tür antippen = öffnen oder schließen, danach fragt die App, für welche Tage. Katze antippen = Details, in ein anderes Zimmer ziehen = verlegen.</p>
+ <p class="small" style="margin:8px 0 0">Standard: alle Türen zu. Tür antippen = öffnen oder schließen – gilt ab dem gewählten Tag, bis du sie wieder umstellst. Katze antippen = Details, in ein anderes Zimmer ziehen = verlegen.</p>
  ${(()=>{const ks=Object.keys(DPLAN).sort(),act=ks.filter(k=>k<=TODAY).pop(),L=ks.filter(k=>k>TODAY);const list=[...(act?[act]:[]),...L];if(!list.length)return'';const txt=k=>{const gs=fpGroups(k).filter(g=>g.ids.length>1||g.fl);return gs.length?gs.map(grpName).join(' · '):'alle Türen zu'};
   return''})()}${(()=>{const ks=Object.keys(DPLAN).filter(k=>k>=TODAY).sort();if(!ks.length&&!DPLAN[fpDay])return'';const R=[];for(const k of ks){const s=JSON.stringify(DPLAN[k]),last=R[R.length-1];if(last&&last.s===s&&ds(add(pd(last.to),1))===k)last.to=k;else R.push({from:k,to:k,s})}
   const txt=k=>fpGroups(k).filter(g=>g.ids.length>1||g.fl).map(grpName).join(' · ')||'alle Türen zu',fd=k=>esc(KDOW[pd(k).getDay()]+' '+dm(k));
-  return`<div class="fp-plan"><b>Geplante offene Türen</b>${R.map(r=>`<button class="fp-pl${fpDay>=r.from&&fpDay<=r.to?' on':''}" data-pday="${r.from}"><span>${fd(r.from)}${r.to!==r.from?' – '+fd(r.to):''}</span><small>${esc(txt(r.from))}</small></button>`).join('')}${DPLAN[fpDay]?`<button class="btn sec" id="fpDel" style="margin-top:6px;width:100%">Am ${fd(fpDay)} alle Türen schließen</button>`:''}</div>`})()}
+  return`<div class="fp-plan"><b>Geplante offene Türen</b>${R.map(r=>`<button class="fp-pl${fpDay>=r.from&&fpDay<=r.to?' on':''}" data-pday="${r.from}"><span>${r.to>=DHOR()?'ab '+fd(r.from)+' (bis du sie schließt)':fd(r.from)+(r.to!==r.from?' – '+fd(r.to):'')}</span><small>${esc(txt(r.from))}</small></button>`).join('')}${DPLAN[fpDay]?`<button class="btn sec" id="fpDel" style="margin-top:6px;width:100%">Ab ${fd(fpDay)} alle Türen schließen</button>`:''}</div>`})()}
  <div id="fpGrp" hidden>${G.map(g=>{const o=occG(g),full=o>g.max,multi=g.ids.length>1||g.fl;return`<div class="fp-g"><span class="dots">${g.ids.map(k=>`<i style="background:${room(k).c}"></i>`).join('')}</span><span class="nm"><b>${esc(multi?grpName(g):room(g.ids[0]).name)}</b><small>${multi?`${g.ids.map(k=>room(k).max).join(' + ')}${g.fl?' + 2 Flur':''} = ${g.max} Plätze · ein großes Zimmer`:`${g.max} Plätze${room(g.ids[0]).single?' · auch als Einzelzimmer':''}`}</small></span><span class="num${full?' full':''}">${o} / ${g.max}<small>${full?'überbelegt':(g.max-o)+' frei'}</small></span></div>`}).join('')}</div>`;
  fpPlace();
  $('#fpPrev').onclick=()=>{fpDay=ds(add(pd(fpDay),-1));renderFP()};$('#fpNext').onclick=()=>{fpDay=ds(add(pd(fpDay),1));renderFP()};if($('#fpToday'))$('#fpToday').onclick=()=>{fpDay=TODAY;renderFP()};
  box.querySelectorAll('[data-door]').forEach(g=>{const t=()=>askDoor(g.dataset.door);g.onclick=t;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
- box.querySelectorAll('[data-pday]').forEach(x=>x.onclick=()=>{fpDay=x.dataset.pday;renderFP()});if($('#fpDel'))$('#fpDel').onclick=async()=>{const p={...DPLAN};delete p[fpDay];DPLAN=p;await saveDoors();renderAll();toast('Am '+dm(fpDay)+' sind alle Türen zu')};
+ box.querySelectorAll('[data-pday]').forEach(x=>x.onclick=()=>{fpDay=x.dataset.pday;renderFP()});if($('#fpDel'))$('#fpDel').onclick=async()=>{Object.keys(DCHG).forEach(id=>dSetFrom(id,fpDay,false));await saveDoors();renderAll();toast('Ab '+dm(fpDay)+' sind alle Türen zu')};
  box.querySelectorAll('.fp-tok').forEach(fpDrag);
  if(!fpDrag.rs){fpDrag.rs=1;addEventListener('resize',()=>fpPlace())}}
 function fpPlace(){const m=$('#fpMap');if(!m||!m.clientWidth)return;const sc=m.clientWidth/(FPW+60)||1;m.classList.toggle('sm',m.clientWidth<620);m.style.setProperty('--fs',Math.max(10.5,Math.min(22,26*sc)).toFixed(1)+'px');const by={};
@@ -2767,6 +2779,7 @@ function fpDrag(t){t.onpointerdown=e=>{if(e.button>0)return;e.preventDefault();c
  t.addEventListener('pointermove',move);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)};
  t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTermK('b|'+t.dataset.fb+'|0')}};t.onclick=e=>{if(e.detail===0)openTermK('b|'+t.dataset.fb+'|0')}}
 function askDoor(id){const d=FPD.find(x=>x.id===id);const nv=!doorsOn(fpDay)[id];const nm=k=>k==='flur'?'Flur':room(k).name.replace(/es Zimmer$/,'').replace(/ \(grün\)$/,'');const lab=nm(d.a)+' ↔ '+nm(d.b);const fd=k=>KDOW[pd(k).getDay()]+' '+dm(k);
+ dSetFrom(id,fpDay,nv);saveDoors().then(()=>{renderAll();toast(`${lab} ${nv?'offen':'zu'} ab ${fd(fpDay)} – bleibt so, bis du sie wieder ${nv?'schließt':'öffnest'}`)});return;
  const G=fpGroups(fpDay),comp=k=>{if(k==='flur'){const g=G.find(x=>x.fl);return g?g.ids:[]}const g=G.find(x=>x.ids.includes(k));return g?g.ids:[k]};const aff=[...new Set([...comp(d.a),...comp(d.b)])];const busy=BOOK.some(b=>aff.includes(b.room)&&b.from<=fpDay&&b.to>=fpDay&&(b.animal||'katze')==='katze');
  const rooms=aff;const stays=BOOK.filter(b=>rooms.includes(b.room)&&b.from<=fpDay&&b.to>=fpDay&&b.to>=fpDay).sort((a,b)=>a.to<b.to?1:-1).slice(0,3);
  const opts=[['1',`Nur ${fd(fpDay)}`,fpDay,fpDay],...stays.map(b=>['s'+b.id,`Ganzer Aufenthalt ${shortN(b.name)} (${dm(b.from<fpDay?fpDay:b.from)}–${dm(b.to)})`,b.from<fpDay?fpDay:b.from,b.to]),['3','3 Tage',fpDay,ds(add(pd(fpDay),2))],['7','1 Woche',fpDay,ds(add(pd(fpDay),6))],['14','2 Wochen',fpDay,ds(add(pd(fpDay),13))]];
@@ -3125,7 +3138,7 @@ lsLoad();renderTarEd();renderTx();renderKun();setTimeout(()=>{if(!db)cleanup()},
  db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());famBookSeen=true;lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first)gcSync()}famSoon()},fail);
  db.doc('settings/keysafe').onSnapshot(s=>{if(s.exists){KSAFE=String((s.data()||{}).code||'');try{localStorage.setItem('levaksafe',KSAFE)}catch(e){}renderKsafe()}},fail);
  db.doc('settings/roomimg').onSnapshot(s=>{if(s.exists){RIMG={...s.data()};try{localStorage.setItem('levarimg',JSON.stringify(RIMG))}catch(e){}renderRimgEd()}},fail);
- db.doc('settings/doors').onSnapshot(s=>{if(s.exists){DPLAN=normPlan(s.data());try{localStorage.setItem('levadoors',JSON.stringify({plan:DPLAN}))}catch(e){}renderAll()}},fail);
+ db.doc('settings/doors').onSnapshot(s=>{if(s.exists){dLoad(s.data());try{localStorage.setItem('levadoors',JSON.stringify({plan:DPLAN,chg:DCHG}))}catch(e){}renderAll()}},fail);
  db.doc('settings/fam').onSnapshot(s=>{if(s.exists){FAM={...FAM,...s.data()};try{localStorage.setItem('levafam',JSON.stringify(FAM))}catch(e){}renderFam();famSoon()}},fail);
  db.doc('settings/famreg').onSnapshot(s=>{if(s.exists&&!famBusy){FAMREG=(s.data()||{}).m||{};try{localStorage.setItem('levafamreg',JSON.stringify(FAMREG))}catch(e){}}},fail);
  db.doc('settings/gcal').onSnapshot(s=>{if(s.exists){GC={...GC,...s.data()};try{localStorage.setItem('levagc',JSON.stringify(GC))}catch(e){}renderGc()}},fail);
