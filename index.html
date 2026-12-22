@@ -716,7 +716,7 @@ main{padding-top:6px!important}
 .rpov img{max-width:100%;max-height:calc(100dvh - 110px);border-radius:10px;object-fit:contain}
 .rpov-b{display:flex;gap:10px;width:min(520px,100%)}.rpov-b .btn{flex:1}
 #kcal .kc-t.res .bt{background-image:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--c) 30%,transparent) 7px 14px)}
-#kcal .kc-t.res{border-style:dashed;border-width:2px}
+#kcal .kc-t.res{border-style:solid}
 
 .rabrow{display:flex;gap:8px;align-items:stretch}.rabrow input{flex:1;min-width:0}.rabrow .seg{flex:none;width:130px;margin:0}
 
@@ -1011,7 +1011,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612221011';window.LV_VERSION=APP_V;
+ const APP_V='202612221015';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2577,7 +2577,7 @@ function renderFP(){const box=$('#fpBox');if(!box)return;const DOORS=doorsOn(fpD
   return''})()}${(()=>{const ks=Object.keys(DPLAN).filter(k=>k>=TODAY).sort();if(!ks.length&&!DPLAN[fpDay])return'';const R=[];for(const k of ks){const s=JSON.stringify(DPLAN[k]),last=R[R.length-1];if(last&&last.s===s&&ds(add(pd(last.to),1))===k)last.to=k;else R.push({from:k,to:k,s})}
   const txt=k=>fpGroups(k).filter(g=>g.ids.length>1||g.fl).map(grpName).join(' · ')||'alle Türen zu',fd=k=>esc(KDOW[pd(k).getDay()]+' '+dm(k));
   return`<div class="fp-plan"><b>Geplante offene Türen</b>${R.map(r=>`<button class="fp-pl${fpDay>=r.from&&fpDay<=r.to?' on':''}" data-pday="${r.from}"><span>${fd(r.from)}${r.to!==r.from?' – '+fd(r.to):''}</span><small>${esc(txt(r.from))}</small></button>`).join('')}${DPLAN[fpDay]?`<button class="btn sec" id="fpDel" style="margin-top:6px;width:100%">Am ${fd(fpDay)} alle Türen schließen</button>`:''}</div>`})()}
- <div id="fpGrp">${G.map(g=>{const o=occG(g),full=o>g.max,multi=g.ids.length>1||g.fl;return`<div class="fp-g"><span class="dots">${g.ids.map(k=>`<i style="background:${room(k).c}"></i>`).join('')}</span><span class="nm"><b>${esc(multi?grpName(g):room(g.ids[0]).name)}</b><small>${multi?`${g.ids.map(k=>room(k).max).join(' + ')}${g.fl?' + 2 Flur':''} = ${g.max} Plätze · ein großes Zimmer`:`${g.max} Plätze${room(g.ids[0]).single?' · auch als Einzelzimmer':''}`}</small></span><span class="num${full?' full':''}">${o} / ${g.max}<small>${full?'überbelegt':(g.max-o)+' frei'}</small></span></div>`}).join('')}</div>`;
+ <div id="fpGrp" hidden>${G.map(g=>{const o=occG(g),full=o>g.max,multi=g.ids.length>1||g.fl;return`<div class="fp-g"><span class="dots">${g.ids.map(k=>`<i style="background:${room(k).c}"></i>`).join('')}</span><span class="nm"><b>${esc(multi?grpName(g):room(g.ids[0]).name)}</b><small>${multi?`${g.ids.map(k=>room(k).max).join(' + ')}${g.fl?' + 2 Flur':''} = ${g.max} Plätze · ein großes Zimmer`:`${g.max} Plätze${room(g.ids[0]).single?' · auch als Einzelzimmer':''}`}</small></span><span class="num${full?' full':''}">${o} / ${g.max}<small>${full?'überbelegt':(g.max-o)+' frei'}</small></span></div>`}).join('')}</div>`;
  fpPlace();
  $('#fpPrev').onclick=()=>{fpDay=ds(add(pd(fpDay),-1));renderFP()};$('#fpNext').onclick=()=>{fpDay=ds(add(pd(fpDay),1));renderFP()};if($('#fpToday'))$('#fpToday').onclick=()=>{fpDay=TODAY;renderFP()};
  box.querySelectorAll('[data-door]').forEach(g=>{const t=()=>askDoor(g.dataset.door);g.onclick=t;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
