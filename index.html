@@ -1011,7 +1011,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612221006';window.LV_VERSION=APP_V;
+ const APP_V='202612221011';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1747,7 +1747,7 @@ function renderCal(){
  let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="dow">${d}</div>`).join('');
  for(let i=0;i<42;i++){const d=add(start,i),s=ds(d);if(i>=35&&d.getMonth()!==cal.getMonth())break;
   const bs=BOOK.filter(b=>s>=b.from&&s<=b.to).sort((a,b)=>a.room<b.room?-1:1);const tot=bs.reduce((a,b)=>a+b.count,0);const ta={katze:0,hund:0,kleintier:0,mobil:0};bs.forEach(b=>ta[b.animal||'katze']+=(b.animal==='mobil'?1:b.count));const pc={katze:'var(--acc)',hund:room('u-hund').c,kleintier:room('u-klein').c,mobil:room('m-mobil').c};const CW={mobil:['Einsatz','Einsätze']};const cw=(a,n)=>CW[a]?CW[a][n>1?1:0]:aw(a,n);const hn=holName(s);
-  h+=`<button class="day${d.getMonth()!==cal.getMonth()?' out':''}${s===TODAY?' today':''}${isSun(s)?' sun':''}" data-d="${s}" aria-label="${d.getDate()}. ${MON[d.getMonth()]}${['katze','hund','kleintier','mobil'].filter(a=>ta[a]).map(a=>', '+ta[a]+' '+cw(a,ta[a])).join('')}"><span class="dn">${d.getDate()}</span>${hn?`<span class="hol">${esc(hn)}</span>`:''}<span class="bars">${bs.slice(0,3).map(b=>`<span class="chip" style="--c:${ccol(catOf(b))}${b.st==='r'?';opacity:.75':''}">${esc(b.name.replace(/^Familie /,''))} · ${b.count}</span>`).join('')}</span>${bs.length>3?`<span class="more">+${bs.length-3}</span>`:''}${tot?`<span class="cnts">${['katze','hund','kleintier','mobil'].filter(a=>ta[a]).map(a=>`<span class="cnt" style="--pc:${pc[a]}">${ta[a]}<span class="s"> ${ANI[a].ab}</span><span class="l"> ${cw(a,ta[a])}</span></span>`).join('')}</span>`:''}</button>`}
+  h+=`<button class="day${d.getMonth()!==cal.getMonth()?' out':''}${s===TODAY?' today':''}${isSun(s)?' sun':''}" data-d="${s}" aria-label="${d.getDate()}. ${MON[d.getMonth()]}${['katze','hund','kleintier','mobil'].filter(a=>ta[a]).map(a=>', '+ta[a]+' '+cw(a,ta[a])).join('')}"><span class="dn">${d.getDate()}</span>${hn?`<span class="hol">${esc(hn)}</span>`:''}<span class="bars">${bs.slice(0,3).map(b=>`<span class="chip" style="--c:${ccol(catOf(b))}${bSt(b)==='r'?';opacity:.75':''}">${esc(b.name.replace(/^Familie /,''))} · ${b.count}</span>`).join('')}</span>${bs.length>3?`<span class="more">+${bs.length-3}</span>`:''}${tot?`<span class="cnts">${['katze','hund','kleintier','mobil'].filter(a=>ta[a]).map(a=>`<span class="cnt" style="--pc:${pc[a]}">${ta[a]}<span class="s"> ${ANI[a].ab}</span><span class="l"> ${cw(a,ta[a])}</span></span>`).join('')}</span>`:''}</button>`}
  $('#cal').innerHTML=h;
  renderCalStat();
 }
@@ -2031,6 +2031,7 @@ const CC0={mue:'#4a74d6',und:'#e98ab4',ein:'#7fd1ae',uein:'#b48ee0',hun:'#3f9a7e
 const ccol=k=>{const v=P.cc&&P.cc[k];return /^#[0-9a-f]{6}$/i.test(v||'')?v:CC0[k]};
 const cname=k=>{const c=CATS.find(x=>x[0]===k);return c?(c[0]==='ein'||c[0]==='uein'?c[1]+' '+c[2]:c[1]):''};
 function catOf(o){const a=o.animal||'katze';if(a==='hund')return'hun';if(a==='kleintier')return'kle';if(a==='mobil')return'mob';const loc=(o.room&&room(o.room).loc)||o.loc;return loc==='dottingen'?(o.type==='einzel'?'ein':'mue'):(o.type==='einzel'?'uein':'und')}
+const bSt=b=>b&&b.tA?'b':'r';
 const cntOf=o=>(o.animal||'katze')==='mobil'?1:(+o.count||1);
 const labOf=o=>(o.animal||'katze')==='mobil'?'Mobile Versorgung'+(+o.count>1?' · '+o.count+' Tiere':''):(+o.count||1)+' '+itemLabel(o);
 const shortN=s=>String(s||'').replace(/^Familie\s+/i,'');const custN=n=>{try{return splitN(n).last||shortN(n)}catch(e){return shortN(n)}};
@@ -2047,7 +2048,7 @@ function openSheetK(h,mid){openSheet(h);$('#modal').classList.toggle('mid',!!mid
 let ktT;function toastU(msg,undo){$('#toast').classList.remove('on');document.querySelectorAll('.kc-toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='kc-toast';d.setAttribute('role','status');d.textContent=msg;if(undo){const u=document.createElement('button');u.textContent='Rückgängig';u.onclick=()=>{undo();d.remove()};d.appendChild(u)}document.body.appendChild(d);clearTimeout(ktT);ktT=setTimeout(()=>d.remove(),5000)}
 function kDays(){const n=+KN||7;const st=kStart;return Array.from({length:n},(_,i)=>ds(add(pd(st),i)))}
 function kEntries(){const E=[];
- for(const b of BOOK)E.push({k:'b',id:b.id,b,name:b.name,from:b.from,to:b.to,cat:catOf(b),cnt:cntOf(b),lab:labOf(b),st:b.st==='r'?'r':'b',sent:b.sent!==false,tA:b.tA||'',tB:b.tB||'',room:b.room,arr:b.arr||null,dep:b.dep||null});
+ for(const b of BOOK)E.push({k:'b',id:b.id,b,name:b.name,from:b.from,to:b.to,cat:catOf(b),cnt:cntOf(b),lab:labOf(b),st:bSt(b),sent:b.sent!==false,tA:b.tA||'',tB:b.tB||'',room:b.room,arr:b.arr||null,dep:b.dep||null});
  for(const r of REQ){if(r.created&&Date.now()-r.created>EXP)continue;const its=r.items&&r.items.length>1?r.items:[r];its.forEach((o,i)=>E.push({k:'a',id:r.id,i,r,name:r.name,from:o.from||r.from,to:o.to||r.to,cat:catOf(o),cnt:cntOf(o),lab:labOf(o),st:'a'}))}
  return E.filter(e=>e.from&&e.to)}
 
@@ -2193,7 +2194,7 @@ function openTermK(key){const[k,id,ii]=key.split('|');
   const ttR=(q,f,l)=>{const el=$(q);const op=()=>openTPk(el,l,async v=>{const cur=REQ.find(x=>x.id===id);if(!cur)return;await put('requests',{...cur,[f]:v});openTermK(key);toast(v?'Uhrzeit gespeichert':'Uhrzeit gelöscht')});el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}};ttR('#tTA','tA','Bringen am '+dm(r.from));ttR('#tTB','tB','Abholen am '+dm(r.to));
   $('#tConf').onclick=()=>{const cur=REQ.find(x=>x.id===id)||r;confirmFlow(r.id,cur.tA?'b':'r')};$('#tEd').onclick=()=>{closeSheet();editReq(r.id)};$('#tCp').onclick=()=>copy(r.text||'');
   $('#tNo').onclick=async()=>{const x=$('#tNo');if(!x.dataset.sure){x.dataset.sure=1;x.lastChild.textContent='Wirklich absagen?';x.classList.remove('sec');x.classList.add('bad');return}const keep=JSON.parse(JSON.stringify(r));closeSheet();await del('requests',r.id);toastU('Anfrage von '+r.name+' abgesagt',()=>put('requests',keep))};return}
- const b=BOOK.find(x=>x.id===id);if(!b){closeSheet();return}const cat=catOf(b),res=b.st==='r',sent=b.sent!==false,rm=room(b.room);
+ const b=BOOK.find(x=>x.id===id);if(!b){closeSheet();return}const cat=catOf(b),res=bSt(b)==='r',sent=b.sent!==false,rm=room(b.room);
  const mv=(b.moves||[]).map(m=>`<br>↪ verlegt von ${esc(room(m.from).name)} am ${esc(dm(m.at||b.from))}: „${esc(m.why)}“`).join('');
  const isMue=(b.animal||'katze')==='katze'&&rm.loc==='dottingen';
  openSheetK(sheetHeadS(esc(b.name),res?'r':'b')+`
@@ -2205,7 +2206,7 @@ function openTermK(key){const[k,id,ii]=key.split('|');
  ${b.key&&rpArea(b)?`<button class="btn sec kc-full" id="tRp">🔑 Raumplan für den Kunden kopieren</button><p class="small" style="margin:4px 0 0">Bild mit dem Weg zum Zimmer – in WhatsApp einfügen und den ${room(b.room).loc==='dottingen'?'Tresor-Code':'Ablageplatz'} dazuschreiben.</p>`:''}
  <div class="kc-two"><button class="btn sec" id="tEd">${svgI('edit','bi')}Ändern</button><button class="btn sec badl" id="tDel">${svgI('x','bi')}Stornieren</button></div>`);
  const save=async ch=>{const cur=BOOK.find(x=>x.id===id);if(!cur)return;await put('bookings',{...cur,...ch})};
- const tt=(q,f,l)=>{const el=$(q);const op=()=>openTPk(el,l,async v=>{const cur=BOOK.find(x=>x.id===id)||b;await save(f==='tA'?{tA:v,st:v?'b':(cur.st==='b'&&!cur.tA?'b':'r'),sent:true}:{[f]:v});openTermK(key);toast(v?'Uhrzeit gespeichert':'Uhrzeit gelöscht')});el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}};tt('#tTA','tA','Bringen am '+dm(b.from));tt('#tTB','tB','Abholen am '+dm(b.to));
+ const tt=(q,f,l)=>{const el=$(q);const op=()=>openTPk(el,l,async v=>{const cur=BOOK.find(x=>x.id===id)||b;await save(f==='tA'?{tA:v,st:v?'b':'r',sent:true}:{[f]:v});openTermK(key);toast(v?'Uhrzeit gespeichert':'Uhrzeit gelöscht')});el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}};tt('#tTA','tA','Bringen am '+dm(b.from));tt('#tTB','tB','Abholen am '+dm(b.to));
  
  if($('#tRoom'))$('#tRoom').onclick=()=>openRoomPick(b.id);
  $('#tCp').onclick=()=>copy(b.text||'');
@@ -2570,7 +2571,7 @@ function renderFP(){const box=$('#fpBox');if(!box)return;const DOORS=doorsOn(fpD
  s+='</svg>';
  const DL=['So','Mo','Di','Mi','Do','Fr','Sa'];
  box.innerHTML=`<div class="fp-top"><button class="navbtn" id="fpPrev" aria-label="Tag zurück">‹</button><b>${fpDay===TODAY?'Heute, ':''}${DL[pd(fpDay).getDay()]} ${esc(dmy(fpDay))}</b><button class="navbtn" id="fpNext" aria-label="Tag vor">›</button>${fpDay!==TODAY?'<button class="kc-tday" id="fpToday">Heute</button>':''}</div>
- <div class="fp-map" id="fpMap">${s}${here.map(b=>`<button class="fp-tok${b.st==='r'?' res':''}" data-fb="${esc(b.id)}" style="--c:${ccol(catOf(b))}" aria-label="${esc(b.name)}, ${+b.count||1} ${aw('katze',+b.count||1)}, ${esc(room(b.room).name)} – antippen für Details, ziehen zum Verlegen">${+b.count||1}<small>${esc(custN(b.name))}</small></button>`).join('')}</div>
+ <div class="fp-map" id="fpMap">${s}${here.map(b=>`<button class="fp-tok${bSt(b)==='r'?' res':''}" data-fb="${esc(b.id)}" style="--c:${ccol(catOf(b))}" aria-label="${esc(b.name)}, ${+b.count||1} ${aw('katze',+b.count||1)}, ${esc(room(b.room).name)} – antippen für Details, ziehen zum Verlegen">${+b.count||1}<small>${esc(custN(b.name))}</small></button>`).join('')}</div>
  <p class="small" style="margin:8px 0 0">Standard: alle Türen zu. Tür antippen = öffnen oder schließen, danach fragt die App, für welche Tage. Katze antippen = Details, in ein anderes Zimmer ziehen = verlegen.</p>
  ${(()=>{const ks=Object.keys(DPLAN).sort(),act=ks.filter(k=>k<=TODAY).pop(),L=ks.filter(k=>k>TODAY);const list=[...(act?[act]:[]),...L];if(!list.length)return'';const txt=k=>{const gs=fpGroups(k).filter(g=>g.ids.length>1||g.fl);return gs.length?gs.map(grpName).join(' · '):'alle Türen zu'};
   return''})()}${(()=>{const ks=Object.keys(DPLAN).filter(k=>k>=TODAY).sort();if(!ks.length&&!DPLAN[fpDay])return'';const R=[];for(const k of ks){const s=JSON.stringify(DPLAN[k]),last=R[R.length-1];if(last&&last.s===s&&ds(add(pd(last.to),1))===k)last.to=k;else R.push({from:k,to:k,s})}
