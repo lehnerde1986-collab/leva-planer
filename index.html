@@ -1009,7 +1009,7 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
 <div class="modal" id="pick"><div class="sheet pick"><h2 class="h2m">Keine Tierart erkannt</h2><p class="note">Bitte wählen, worum es in der Anfrage geht:</p>
 <div class="pgrid"><button data-x="katze" style="--g1:#b5d9a5;--g2:#7fb87a"><span>🐱</span>Katze</button><button data-x="hund" style="--g1:#b9a2e8;--g2:#8a6fd0"><span>🐶</span>Hund</button><button data-x="kleintier" style="--g1:#9fe3e6;--g2:#4fb7bd"><span>🐰</span>Kleintiere</button><button data-x="mobil" style="--g1:#cfd8dc;--g2:#90a4ae"><span>🚗</span>Mobiler Einsatz</button></div></div></div>
 <div class="toast" id="toast"></div>
-<div class="rvF" id="rvF" hidden></div><div class="fabbg" id="fabBg" hidden></div><div class="fabm" id="fabM" hidden><button type="button" data-fm="a"><span>Anfrage</span><i></i></button><button type="button" data-fm="r"><span>Reservierung</span><i></i></button></div>
+<div class="rvF" id="rvF" hidden></div><div class="fabbg" id="fabBg" hidden></div><div class="fabm" id="fabM" hidden><button type="button" data-fm="a"><span>Anfrage</span><i></i></button><button type="button" data-fm="r"><span>Buchung</span><i></i></button></div>
 <button class="fab" id="fab" aria-label="Neu: Anfrage, Reservierung oder Buchung" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1035,7 +1035,7 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612221051';window.LV_VERSION=APP_V;
+ const APP_V='202612221052';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2425,8 +2425,8 @@ document.querySelectorAll('#fabM [data-fm] i').forEach(x=>x.innerHTML=FMI[x.pare
 let FM_D=null;
 function fabMenu(on,d){$('#fabM').hidden=!on;$('#fabBg').hidden=!on;$('#fab').setAttribute('aria-expanded',String(on));FM_D=on?(d||null):null;if(on)document.body.classList.remove('noFab')}
 function newMode(m,d){closeSheet();if(!editId)clearForm();F.mode=m;modeUI();if(d){$('#fFrom').value=d;try{$('#fFrom').dispatchEvent(new Event('input'))}catch(e){}try{renderCalc()}catch(e){}}show('anfrage');window.scrollTo(0,0)}
-function modeUI(){const m=editId?'a':(F.mode||'a');const h=$('#v-anfrage .nfback h2');if(h)h.textContent=editId?'Anfrage bearbeiten':m==='r'?'Neue Reservierung':m==='b'?'Neue Buchung':'Neue Anfrage';
- if(!editId){$('#mkBtn').textContent=m==='r'?'Kostenaufstellung kopieren & reservieren':m==='b'?'Kostenaufstellung kopieren & buchen':'Kostenaufstellung erstellen & kopieren';$('#mkHint').textContent=m==='a'?'Kopiert den Text für WhatsApp, legt eine Anfrage an und springt zu den offenen Anfragen.':'Kopiert den Text für WhatsApp, danach wählst du das Zimmer – '+(m==='r'?'es kommt schraffiert (reserviert)':'es kommt direkt als Buchung')+' in den Kalender.'}}
+function modeUI(){const m=editId?'a':(F.mode||'a');const h=$('#v-anfrage .nfback h2');if(h)h.textContent=editId?'Anfrage bearbeiten':m==='r'?'Neue Buchung':m==='b'?'Neue Buchung':'Neue Anfrage';
+ if(!editId){$('#mkBtn').textContent=m==='r'?'Kostenaufstellung kopieren & buchen':m==='b'?'Kostenaufstellung kopieren & buchen':'Kostenaufstellung erstellen & kopieren';$('#mkHint').textContent=m==='a'?'Kopiert den Text für WhatsApp, legt eine Anfrage an und springt zu den offenen Anfragen.':'Kopiert den Text für WhatsApp, danach wählst du das Zimmer. Die Buchung steht schraffiert im Kalender, bis die Bring-Uhrzeit eingetragen ist.'}}
 $('#fab').onclick=()=>{fabMenu($('#fabM').hidden)};
 $('#fabBg').onclick=()=>fabMenu(false);
 $('#fabM').onclick=e=>{const b=e.target.closest('[data-fm]');if(!b)return;const d=FM_D;fabMenu(false);newMode(b.dataset.fm,d)};
