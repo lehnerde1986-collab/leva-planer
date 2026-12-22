@@ -803,6 +803,20 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
 .swr input:checked+.sw i{transform:translateX(26px)}
 .swr input:focus-visible+.sw{outline:2px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.sw,.sw i{transition:none}}
+
+.fp-tok.nm{transform:none;width:auto;height:auto;border-radius:.6em;background:#fff;color:#202124;border:2px solid #b9b2a5;box-shadow:0 1px 3px rgba(60,40,10,.25);font:600 var(--fs,13px)/1 "Fira Sans",sans-serif;padding:.45em .6em;display:flex;align-items:center;gap:6px;white-space:nowrap;text-shadow:none;transition:left .3s,top .3s}
+.fp-tok.nm.an{border-color:#2f9e5b;background:color-mix(in srgb,#2f9e5b 18%,#fff);font-weight:800;border-width:3px}
+.fp-tok.nm.ab{border-color:#e8742c;background:color-mix(in srgb,#e8742c 18%,#fff);font-weight:800;border-width:3px}
+.fp-tok.nm i{font:800 .75em/1 "Fira Sans",sans-serif;font-style:normal;color:#fff;border-radius:6px;padding:3px 5px}
+.fp-tok.nm.an i{background:#2f9e5b}.fp-tok.nm.ab i{background:#e8742c}
+.fp-tok.nm.drag{transform:translate(-50%,-50%) scale(1.12);box-shadow:0 8px 18px rgba(0,0,0,.35);z-index:9}
+.fp-tok.nm.wig{animation:fpwig .22s ease-in-out infinite;z-index:9;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.fp-tok.nm.drag.wig{animation:fpwig2 .22s ease-in-out infinite}
+@keyframes fpwig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes fpwig2{0%,100%{transform:translate(-50%,-50%) scale(1.12) rotate(-3deg)}50%{transform:translate(-50%,-50%) scale(1.12) rotate(3deg)}}
+.fp-ez{position:absolute;background:#2f2b40;color:#fff;font:800 calc(var(--fs,13px)*.88)/1 "Fira Sans",sans-serif;border-radius:.6em;padding:.6em .7em;white-space:nowrap;pointer-events:none;z-index:2}
+.fp-map.sm .fp-tok.nm{width:auto;height:auto;gap:4px}
+@media(prefers-reduced-motion:reduce){.fp-tok.nm.wig,.fp-tok.nm.drag.wig{animation:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#232323">
 </head>
@@ -1052,7 +1066,7 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612221108';window.LV_VERSION=APP_V;
+ const APP_V='202612221129';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2136,12 +2150,13 @@ function wgImg(d,ratio){try{ratio=ratio||1.34;const P0=planDef('dottingen');cons
  G.filter(g=>g.ids.length>1||g.fl).forEach(g=>g.ids.forEach(id=>{const[a,b,w,h]=R(FPR[id]);x.strokeStyle=GA;x.lineWidth=4*k;x.setLineDash([12*k,9*k]);x.strokeRect(a+16*k,b+76*k,w-32*k,h-90*k);x.setLineDash([])}));
  P0.R.forEach(g=>{const[a,b,w,h]=R(g);const rm=room(g.id),gg=gOf(g.id),o=gg?gg.ids.reduce((q,id)=>q+occ(id),0):occ(g.id),m=gg?gg.max:+rm.max;const hh=56*k;x.fillStyle=rm.c;x.beginPath();x.roundRect(a+9*k,b+9*k,w-18*k,hh,10*k);x.fill();const on=k6on(rm.c);x.fillStyle=on;x.textAlign='left';x.font='700 '+Math.round(30*k)+'px '+F;x.fillText(rm.name.replace(/es Zimmer$/,'').replace(/ \(grün\)$/,''),a+22*k,b+9*k+hh/2);x.textAlign='right';x.font='700 '+Math.round(26*k)+'px '+F;x.fillText(`${gg?'gem. ':''}${o}/${m}`,a+w-22*k,b+9*k+hh/2);
   const ch=50*k,gap=10*k;let xx=a+16*k,yy=b+9*k+hh+14*k;const L=here.filter(y=>y.room===g.id).sort((p,q)=>(p.from===d?0:p.to===d?1:2)-(q.from===d?0:q.to===d?1:2));
+  if(L.some(y=>y.type==='einzel')){const t='Einzelzimmer';x.font='800 '+Math.round(24*k)+'px '+F;const tw=x.measureText(t).width+28*k;x.fillStyle='#2f2b40';x.beginPath();x.roundRect(xx,yy,tw,ch,12*k);x.fill();x.fillStyle='#fff';x.textAlign='left';x.fillText(t,xx+14*k,yy+ch/2+1);xx+=tw+12*k}
   for(const y of L){const ev=y.from===d?'an':y.to===d?'ab':'',col=ev==='an'?GA:ev==='ab'?GB:null,t=custN(y.name)+((+y.count||1)>1?' ·'+y.count:'');x.font=(col?'800 ':'600 ')+Math.round(28*k)+'px '+F;const tw=x.measureText(t).width+(ev?76:30)*k;if(xx+tw>a+w-12*k){xx=a+16*k;yy+=ch+gap}if(yy+ch>b+h-6*k)break;
    x.fillStyle=col?mixW(col,18):'#fff';x.strokeStyle=col||'#b9b2a5';x.lineWidth=(col?6:2)*k;x.beginPath();x.roundRect(xx,yy,tw,ch,12*k);x.fill();x.stroke();x.fillStyle='#202124';x.textAlign='left';x.fillText(t,xx+14*k,yy+ch/2+1);
    if(ev){x.fillStyle=col;x.beginPath();x.roundRect(xx+tw-54*k,yy+11*k,42*k,28*k,8*k);x.fill();x.fillStyle='#fff';x.font='800 '+Math.round(20*k)+'px '+F;x.textAlign='center';x.fillText(ev,xx+tw-33*k,yy+ch/2+1)}xx+=tw+12*k}});
  return c.toDataURL('image/png')}catch(e){return null}}
 const WG_R=[0.8,1.0,1.15,1.3,1.45,1.6,1.8,2.0,2.3];
-let wgT=null,wgSig='w6';
+let wgT=null,wgSig='w7';
 function wgPush(){if(!window.LVApp||!LVApp.setPlan)return;clearTimeout(wgT);wgT=setTimeout(()=>(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{const sig=JSON.stringify([TODAY,BOOK.filter(b=>FPR[b.room]).map(b=>[b.id,b.room,b.from,b.to,b.count,b.name]),DPLAN]);if(sig===wgSig)return;wgSig=sig;for(let i=0;i<7;i++){const d=ds(add(pd(TODAY),i));if(LVApp.setPlanR){WG_R.forEach((r,j)=>{const u=wgImg(d,r);if(u)LVApp.setPlanR(d,j,u)})}else{const u=wgImg(d);if(u)LVApp.setPlan(d,u)}}LVApp.planDone()}catch(e){}}),1500)}
 const STMIG=new Set();function stMigrate(){try{if(typeof db!=='undefined'&&db&&!bookLoaded)return;for(const b of BOOK){if(b.stv||STMIG.has(b.id))continue;STMIG.add(b.id);put('bookings',{...b,st:b.tA?'b':'r',stv:2})}}catch(e){}}
 function renderK(){try{setTimeout(stMigrate,1500)}catch(e){}try{renderTmMiss()}catch(e){}try{setTimeout(renderRev,0)}catch(e){}try{wgPush()}catch(e){}const box=$('#kcal');if(!box)return;
@@ -2618,7 +2633,7 @@ function renderFP(){const box=$('#fpBox');if(!box)return;const DOORS=doorsOn(fpD
  s+='</svg>';
  const DL=['So','Mo','Di','Mi','Do','Fr','Sa'];
  box.innerHTML=`<div class="fp-top"><button class="navbtn" id="fpPrev" aria-label="Tag zurück">‹</button><b>${fpDay===TODAY?'Heute, ':''}${DL[pd(fpDay).getDay()]} ${esc(dmy(fpDay))}</b><button class="navbtn" id="fpNext" aria-label="Tag vor">›</button>${fpDay!==TODAY?'<button class="kc-tday" id="fpToday">Heute</button>':''}</div>
- <div class="fp-map" id="fpMap">${s}${here.map(b=>`<button class="fp-tok${bSt(b)==='r'?' res':''}" data-fb="${esc(b.id)}" style="--c:${ccol(catOf(b))}" aria-label="${esc(b.name)}, ${+b.count||1} ${aw('katze',+b.count||1)}, ${esc(room(b.room).name)} – antippen für Details, ziehen zum Verlegen">${+b.count||1}<small>${esc(custN(b.name))}</small></button>`).join('')}</div>
+ <div class="fp-map" id="fpMap">${s}${Object.keys(FPR).filter(k=>here.some(b=>b.room===k&&b.type==='einzel')).map(k=>`<span class="fp-ez" data-ezr="${k}">Einzelzimmer</span>`).join('')}${here.sort((p,q)=>(p.from===fpDay?0:p.to===fpDay?1:2)-(q.from===fpDay?0:q.to===fpDay?1:2)).map(b=>{const ev=b.from===fpDay?'an':b.to===fpDay?'ab':'';return`<button class="fp-tok nm${ev?' '+ev:''}" data-fb="${esc(b.id)}" aria-label="${esc(b.name)}, ${+b.count||1} ${aw('katze',+b.count||1)}, ${esc(room(b.room).name)}${ev==='an'?', bringt heute':ev==='ab'?', holt heute ab':''} – antippen für Details, gedrückt halten zum Verlegen"><span>${esc(custN(b.name))}${(+b.count||1)>1?' ·'+(+b.count||1):''}</span>${ev?`<i>${ev}</i>`:''}</button>`}).join('')}</div>
  <p class="small" style="margin:8px 0 0">Standard: alle Türen zu. Tür antippen = öffnen oder schließen, danach fragt die App, für welche Tage. Katze antippen = Details, in ein anderes Zimmer ziehen = verlegen.</p>
  ${(()=>{const ks=Object.keys(DPLAN).sort(),act=ks.filter(k=>k<=TODAY).pop(),L=ks.filter(k=>k>TODAY);const list=[...(act?[act]:[]),...L];if(!list.length)return'';const txt=k=>{const gs=fpGroups(k).filter(g=>g.ids.length>1||g.fl);return gs.length?gs.map(grpName).join(' · '):'alle Türen zu'};
   return''})()}${(()=>{const ks=Object.keys(DPLAN).filter(k=>k>=TODAY).sort();if(!ks.length&&!DPLAN[fpDay])return'';const R=[];for(const k of ks){const s=JSON.stringify(DPLAN[k]),last=R[R.length-1];if(last&&last.s===s&&ds(add(pd(last.to),1))===k)last.to=k;else R.push({from:k,to:k,s})}
@@ -2631,13 +2646,17 @@ function renderFP(){const box=$('#fpBox');if(!box)return;const DOORS=doorsOn(fpD
  box.querySelectorAll('[data-pday]').forEach(x=>x.onclick=()=>{fpDay=x.dataset.pday;renderFP()});if($('#fpDel'))$('#fpDel').onclick=async()=>{const p={...DPLAN};delete p[fpDay];DPLAN=p;await saveDoors();renderAll();toast('Am '+dm(fpDay)+' sind alle Türen zu')};
  box.querySelectorAll('.fp-tok').forEach(fpDrag);
  if(!fpDrag.rs){fpDrag.rs=1;addEventListener('resize',()=>fpPlace())}}
-function fpPlace(){const m=$('#fpMap');if(!m||!m.clientWidth)return;const sc=m.clientWidth/(FPW+60)||1,nar=m.clientWidth<620;m.classList.toggle('sm',nar);const sx=(nar?34:84)/sc,sy=(nar?34:64)/sc;const by={};
- m.querySelectorAll('.fp-tok').forEach(t=>{const b=BOOK.find(x=>x.id===t.dataset.fb);if(b)(by[b.room]=by[b.room]||[]).push(t)});
- for(const k in by){const r=FPR[k],L=by[k],cols=Math.max(1,Math.min(L.length,Math.floor((r.w-20)/sx)));L.forEach((t,j)=>{const cx=r.x+r.w/2+((j%cols)-(Math.min(cols,L.length)-1)/2)*sx,cy=r.y+r.h/2+34+(Math.floor(j/cols)-(Math.ceil(L.length/cols)-1)/2)*sy;t.style.left=((cx+30)/(FPW+60)*100)+'%';t.style.top=((cy+30)/(FPH+60)*100)+'%'})}}
-function fpDrag(t){t.onpointerdown=e=>{if(e.button>0)return;e.preventDefault();const m=$('#fpMap'),rc=m.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;let mv=false;t.setPointerCapture(e.pointerId);
- const move=ev=>{if(!mv&&Math.abs(ev.clientX-x0)+Math.abs(ev.clientY-y0)<6)return;mv=true;t.classList.add('drag');t.style.left=((ev.clientX-rc.left)/rc.width*100)+'%';t.style.top=((ev.clientY-rc.top)/rc.height*100)+'%'};
- const up=ev=>{t.removeEventListener('pointermove',move);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up);t.classList.remove('drag');const b=BOOK.find(x=>x.id===t.dataset.fb);if(!b)return;
-  if(!mv){openTermK('b|'+b.id+'|0');return}
+function fpPlace(){const m=$('#fpMap');if(!m||!m.clientWidth)return;const sc=m.clientWidth/(FPW+60)||1;m.classList.toggle('sm',m.clientWidth<620);m.style.setProperty('--fs',Math.max(10.5,Math.min(22,26*sc)).toFixed(1)+'px');const by={};
+ m.querySelectorAll('.fp-tok').forEach(t=>{if(t.classList.contains('drag'))return;const b=BOOK.find(x=>x.id===t.dataset.fb);if(b)(by[b.room]=by[b.room]||[]).push(t)});
+ const P=(el,px,py)=>{el.style.left=((px+30)/(FPW+60)*100)+'%';el.style.top=((py+30)/(FPH+60)*100)+'%'};
+ for(const k in FPR){const r=FPR[k],L=by[k]||[],ez=m.querySelector(`.fp-ez[data-ezr="${k}"]`);const gap=8/sc;let xx=r.x+34,yy=r.y+82;const ch=(L[0]||ez)?((L[0]||ez).offsetHeight/sc):0;
+  const items=[...(ez?[ez]:[]),...L];for(const t of items){const tw=t.offsetWidth/sc;if(xx+tw>r.x+r.w-36&&xx>r.x+34){xx=r.x+34;yy+=ch+gap}P(t,xx,yy);t.style.visibility=yy+ch>r.y+r.h-4?'hidden':'';xx+=tw+gap}}}
+
+function fpDrag(t){t.onpointerdown=e=>{if(e.button>0)return;e.preventDefault();const m=$('#fpMap'),rc=m.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;let mv=false,armed=false,moved=false;t.setPointerCapture(e.pointerId);
+ const lt=setTimeout(()=>{armed=true;t.classList.add('wig');try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}},380);
+ const move=ev=>{const dd=Math.abs(ev.clientX-x0)+Math.abs(ev.clientY-y0);if(!armed){if(dd>8){moved=true;clearTimeout(lt)}return}if(!mv&&dd<6)return;mv=true;t.classList.add('drag');t.style.visibility='';t.style.left=((ev.clientX-rc.left)/rc.width*100)+'%';t.style.top=((ev.clientY-rc.top)/rc.height*100)+'%'};
+ const up=ev=>{clearTimeout(lt);t.removeEventListener('pointermove',move);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up);t.classList.remove('drag','wig');const b=BOOK.find(x=>x.id===t.dataset.fb);if(!b)return;
+  if(!mv){if(!armed&&!moved&&ev.type==='pointerup')openTermK('b|'+b.id+'|0');fpPlace();return}
   const px=(ev.clientX-rc.left)/rc.width*(FPW+60)-30,py=(ev.clientY-rc.top)/rc.height*(FPH+60)-30;const k=Object.keys(FPR).find(k=>{const r=FPR[k];return px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h});
   if(!k||k===b.room){fpPlace();return}if(FPR[k].flur){fpPlace();toast('Der Flur ist kein eigenes Zimmer – er zählt nur mit, wenn die Türen offen sind.');return}
   fpPlace();moveCat(b,k)};
