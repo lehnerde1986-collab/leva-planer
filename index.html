@@ -976,7 +976,7 @@ main{padding-top:6px!important}
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()}};
- const APP_V='202612220910';window.LV_VERSION=APP_V;
+ const APP_V='202612220938';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1134,7 +1134,7 @@ function calc(o){const c=calcRaw(o);const r=o&&o.rabatt,v=r?+r.v||0:0;c.full=c.t
 function calcRaw(o){
  const ani=o.animal||'katze',L=days(o.from,o.to),n=o.count;
  if(ani==='mobil'){const m=o.mob||{},per=Math.max(1,+m.perDay||1),pr=+m.price||0,km=+m.km||0,VN=L.map((d,i)=>mobDayN(m,L,i)),visits=VN.reduce((a,x)=>a+x,0),pa=+o.pauschal>0?+o.pauschal:0,sunV=pa?0:L.reduce((a,d,i)=>a+(isSun(d)?VN[i]:0),0),uni=VN.every(x=>x===VN[0]);
-  const base=pa||visits*pr,sur=sunV*pr*(P.mzuschlag!=null&&P.mzuschlag!==''?+P.mzuschlag:50)/100,kmc=visits*km*P.km,fer=o.ferien?P.ferien*n:0,en=0,mg=medGaben(o,L),med=mg*P.medi;
+  const base=pa||visits*pr,sur=sunV*pr*(P.mzuschlag!=null&&P.mzuschlag!==''?+P.mzuschlag:50)/100,kmc=visits*km*P.km,fer=o.ferien?+P.ferien:0,en=0,mg=medGaben(o,L),med=mg*P.medi;
   return{L,n,daily:per*pr,sun:sunV,base,sur,fer,en,pa,mg,med,hol:0,lf:0,t:null,ani,per:uni?VN[0]:per,uni,VG:mobGroups(m,L),pr,km,visits,kmc,total:base+sur+fer+en+med+kmc}}
  const t=ani==='katze'?null:tarOf(o),dailyN=ani!=='katze'?tarDaily(t,n):o.type==='gruppe'?P.gruppe*n:P.einzel+P.weitere*(n-1);
  const mueE=ani==='katze'&&o.type==='einzel'&&o.loc==='dottingen',num=(v,d)=>isNaN(parseFloat(v))?d:+v;
@@ -1196,7 +1196,7 @@ function costLinesB(o,c){
 }
 function mobSpecs(m){const L=(m&&m.species||[]).map(k=>SPEC.find(x=>x[0]===k)).filter(Boolean);return{emo:L.map(x=>x[1]).join('')||'🐾',names:[...L.map(x=>x[2]),...(m&&m.extra?[m.extra]:[])].join(', ')}}
 function costLinesM(o,c){const sp=mobSpecs(o.mob),n=c.n;
- let s=`${sp.emo} *LeVa mobile Tierbetreuung:* ${sp.emo}\nVersorgung bei Ihnen zu Hause${sp.names?': '+sp.names:''}${o.pet?' ('+o.pet+')':''}\n\n`;
+ let s=`${sp.emo} *LeVa mobile Tierbetreuung:* ${sp.emo}\nVersorgung bei Ihnen zu Hause${sp.names?': '+sp.names:''}${o.pet?' ('+o.pet+')':''}${n>0?' – '+n+' '+(n===1?'Tier':'Tiere'):''}\n\n`;
  s+=`*${dm(o.from)} - ${dmy(o.to).slice(0,6)}${o.to.slice(2,4)}*\n`;
  const vb=k=>k+' '+(k>1?'Besuche':'Besuch'),tg=n=>n+' '+(n===1?'Tag':'Tage');
  if(c.pa)s+=c.uni?`(${tg(c.L.length)}) x ${vb(c.per)} täglich – Pauschalbetrag = ${eur(c.base)}\n`:`${c.visits} Besuche – Pauschalbetrag = ${eur(c.base)}\n`;
@@ -1997,7 +1997,7 @@ const ccol=k=>{const v=P.cc&&P.cc[k];return /^#[0-9a-f]{6}$/i.test(v||'')?v:CC0[
 const cname=k=>{const c=CATS.find(x=>x[0]===k);return c?(c[0]==='ein'||c[0]==='uein'?c[1]+' '+c[2]:c[1]):''};
 function catOf(o){const a=o.animal||'katze';if(a==='hund')return'hun';if(a==='kleintier')return'kle';if(a==='mobil')return'mob';const loc=(o.room&&room(o.room).loc)||o.loc;return loc==='dottingen'?(o.type==='einzel'?'ein':'mue'):(o.type==='einzel'?'uein':'und')}
 const cntOf=o=>(o.animal||'katze')==='mobil'?1:(+o.count||1);
-const labOf=o=>(o.animal||'katze')==='mobil'?'Mobile Versorgung':(+o.count||1)+' '+itemLabel(o);
+const labOf=o=>(o.animal||'katze')==='mobil'?'Mobile Versorgung'+(+o.count>1?' · '+o.count+' Tiere':''):(+o.count||1)+' '+itemLabel(o);
 const shortN=s=>String(s||'').replace(/^Familie\s+/i,'');const custN=n=>{try{return splitN(n).last||shortN(n)}catch(e){return shortN(n)}};
 const KDOW=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const tMin=t=>{const m=String(t||'').match(/(\d{1,2})(?:[:.](\d{2}))?/);return m?(+m[1])*60+(+(m[2]||0)):1e4};
@@ -2594,7 +2594,7 @@ function famDesired(){const out=[],end=ds(add(pd(TODAY),30));const CB=BOOK.filte
 const where=(b,d)=>{if((b.animal||'katze')!=='katze')return'';if(1)return room(b.room).loc==='undingen'?' · Undingen':'';const r=room(b.room),g=FPR[b.room]?grpOf(b.room,d||b.from):null;const ids=g?[b.room,...g.ids.filter(x=>x!==b.room)]:[b.room];return` · ${b.type==='einzel'?'EZ':'GZ'} ${ids.map(id=>emoDot(room(id).c)).join('')}${r.loc==='undingen'?' Undingen':''}`};
  const ev={};
  for(const b of CB){const a=areaOf(b);
-  if(a==='mob'){for(const d of days(b.from,b.to)){if(d<TODAY||d>end)continue;const per=mobDayD(b.mob,b.from,b.to,d);if(!per)continue;out.push({id:`leva_${b.id}_m_${d}`,a,date:d,time:'',text:`Mobile Versorgung: ${shortN(b.name)}${per>1?' ('+per+'× täglich)':''}`})}continue}
+  if(a==='mob'){for(const d of days(b.from,b.to)){if(d<TODAY||d>end)continue;const per=mobDayD(b.mob,b.from,b.to,d);if(!per)continue;out.push({id:`leva_${b.id}_m_${d}`,a,date:d,time:'',text:`Mobile Versorgung: ${shortN(b.name)}${+b.count>1?' · '+b.count+' Tiere':''}${per>1?' ('+per+'× täglich)':''}`})}continue}
   if(b.from>=TODAY&&b.from<=end){ev[a+'|'+b.from]=1;const pay=Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0));out.push({id:`leva_${b.id}_a`,a,date:b.from,time:b.tA||'',rimg:rpArea(b)?{b,kind:'a'}:null,text:`${b.key?'🔑 ':''}Bringen: ${lab(b)}${b.key?' · Schlüssel ('+keyTxt(room(b.room).loc)+')':''}${where(b)} · ${eur(pay)} kassieren`,img:{b,kind:'a',sum:pay},ph:phOf(custOf(b.name)).slice(0,3)})}
   if(b.to>=TODAY&&b.to<=end){ev[a+'|'+b.to]=1;out.push({id:`leva_${b.id}_d`,a,date:b.to,time:b.tB||'',rimg:rpArea(b)?{b,kind:'d'}:null,text:`Abholen: ${lab(b)}${where(b,b.to)}${b.offen>0?' · Achtung: noch '+eur(+b.offen)+' kassieren':''}`,img:b.offen>0?{b,kind:'d',sum:+b.offen}:null,ph:phOf(custOf(b.name)).slice(0,3)})}}
  for(const b of BOOK)(b.relo||[]).forEach((m,i)=>{if(m.at<TODAY||m.at>end)return;out.push({id:`leva_${b.id}_mv${i}`,a:'mue',date:m.at,time:'',text:`Umsetzen: ${lab(b)} von ${room(m.from).name} nach ${room(m.to).name}`})});
