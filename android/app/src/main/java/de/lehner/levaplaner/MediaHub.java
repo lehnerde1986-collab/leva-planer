@@ -85,11 +85,13 @@ class MediaHub {
         if (dot > 0 && name.length() - dot <= 5) ext = name.substring(dot).toLowerCase();
         String id = Long.toString(System.currentTimeMillis(), 36) + Integer.toString((int) (Math.random() * 46656), 36);
         File f = new File(dir(a), id + ext);
+        java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
         try (InputStream in = cr.openInputStream(u); OutputStream out = new FileOutputStream(f)) {
             if (in == null) return null;
             byte[] buf = new byte[65536]; int r;
-            while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+            while ((r = in.read(buf)) > 0) { out.write(buf, 0, r); md.update(buf, 0, r); }
         }
+        StringBuilder hx = new StringBuilder(); for (byte x : md.digest()) hx.append(String.format("%02x", x));
         Bitmap bm = null;
         if (vid) {
             MediaMetadataRetriever mr = new MediaMetadataRetriever();
@@ -121,6 +123,7 @@ class MediaHub {
         }
         JSONObject o = new JSONObject();
         if (vid) { try { MediaMetadataRetriever r2 = new MediaMetadataRetriever(); r2.setDataSource(f.getAbsolutePath()); String d = r2.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION); r2.release(); if (d != null) o.put("dur", Long.parseLong(d) / 1000.0); } catch (Exception ignored) {} }
+        o.put("h", hx.toString());
         o.put("id", f.getName()); o.put("kind", vid ? "v" : "p"); o.put("thumb", thumb); o.put("name", name); o.put("ts", System.currentTimeMillis());
         return o;
     }
