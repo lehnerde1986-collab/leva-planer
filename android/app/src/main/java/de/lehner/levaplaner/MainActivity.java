@@ -207,6 +207,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean mediaShare(String files, String phone, String text, String pkg) { final boolean[] ok = {true}; runOnUiThread(() -> ok[0] = MediaHub.share(MainActivity.this, files, phone, text, pkg)); return true; }
         @JavascriptInterface public String mediaFrames(String file, int max) { try { return MediaHub.frames(MainActivity.this, file, max); } catch (Throwable e) { return "{}"; } }
         @JavascriptInterface public String mediaTrim(String file, double t0, double t1) { try { return MediaHub.trim(MainActivity.this, file, t0, t1); } catch (Throwable e) { return ""; } }
+        @JavascriptInterface public boolean mediaFetch(String file, String url) { MediaHub.fetch(MainActivity.this, web, file, url); return true; }
         @JavascriptInterface public void mediaClear(String files) { try { MediaHub.clear(MainActivity.this, files); } catch (Exception ignored) {} }
         @JavascriptInterface public boolean mediaHas(String file) { try { return file != null && !file.contains("/") && new File(MediaHub.dir(MainActivity.this), file).exists(); } catch (Exception e) { return false; } }
         @JavascriptInterface public void planDone() {

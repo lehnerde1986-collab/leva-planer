@@ -171,6 +171,31 @@ class MediaHub {
         }
     }
 
+    /** Lädt ein Original vom Online-Speicher in den App-Speicher (für Aufnahmen, die das andere Handy hochgeladen hat). */
+    static void fetch(Activity a, WebView web, String n, String url) {
+        new Thread(() -> {
+            boolean ok = false;
+            try {
+                if (n != null && !n.isEmpty() && !n.contains("/") && !n.contains("..") && url != null && url.startsWith("https://")) {
+                    File f = new File(dir(a), n);
+                    if (f.exists() && f.length() > 0) ok = true;
+                    else {
+                        File tmp = new File(a.getCacheDir(), "dl_" + n);
+                        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                        c.setConnectTimeout(20000); c.setReadTimeout(60000);
+                        try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
+                            byte[] buf = new byte[65536]; int r;
+                            while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+                        } finally { c.disconnect(); }
+                        ok = tmp.length() > 0 && tmp.renameTo(f);
+                        if (!ok) tmp.delete();
+                    }
+                }
+            } catch (Throwable ignored) {}
+            js(a, web, "window.lvMediaGot&&lvMediaGot(" + JSONObject.quote(n == null ? "" : n) + "," + ok + ")");
+        }).start();
+    }
+
     static void clear(Activity a, String files) {
         File d = dir(a);
         if (files == null || files.isEmpty() || "*".equals(files)) { File[] all = d.listFiles(); if (all != null) for (File f : all) f.delete(); return; }
