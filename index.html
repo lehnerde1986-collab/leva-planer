@@ -1123,7 +1123,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612230058';window.LV_VERSION=APP_V;
+ const APP_V='202612230111';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2337,8 +2337,10 @@ function openTermK(key){const[k,id,ii]=key.split('|');
  ${isMue?`<div style="margin-top:10px">${hintFor(b)}</div><p class="note" style="margin:4px 0 0">Zimmer: <b style="color:var(--ink)">${esc(rm.name)}</b> <button class="btn sec" id="tRoom" style="min-height:36px;padding:4px 12px;font-size:14px;margin-left:6px">Ändern</button>${mv}</p>`:`<p class="note" style="margin:10px 0 0">${esc(rm.name)}${rm.loc&&rm.loc!=='mobil'?', '+esc(LOCN[rm.loc]):''}${mv}</p>`}
  <div class="kc-cost"><pre class="wa">${esc(costOnly(b.text))}</pre>${b.offen>0?`<p class="note" style="color:var(--warn);font-weight:700;margin:6px 0 0">Noch offen: ${eur(b.offen)}</p>`:''}</div>
  <button class="btn sec kc-full" id="tCp">${svgI('copy','bi')}Kostenaufstellung kopieren</button>
+ ${b.from===TODAY?lvSlideHtml(b,'a'):''}
  ${b.key&&rpArea(b)?`<button class="btn sec kc-full" id="tRp">🔑 Raumplan für den Kunden kopieren</button><p class="small" style="margin:4px 0 0">Bild mit dem Weg zum Zimmer – in WhatsApp einfügen und den ${room(b.room).loc==='dottingen'?'Tresor-Code':'Ablageplatz'} dazuschreiben.</p>`:''}
  <div class="kc-three${res?'':' two'}"><button class="btn sec badl" id="tDel">${svgI('x','bi')}Stornieren</button><button class="btn sec" id="tEd">${svgI('edit','bi')}Ändern</button>${res?`<button class="btn" id="tConf">Bestätigen</button>`:''}</div>`);
+ {const sl=$('#tSl');if(sl){const pay=Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0));wgSlide(sl,async()=>{sl.classList.add('busy');sl.querySelector('.wgslt').textContent='Wird gespeichert …';await lvBookDone(b,'a',pay);toast('Eingebucht');openTermK(key)})}}
  const save=async ch=>{const cur=BOOK.find(x=>x.id===id);if(!cur)return;await put('bookings',{...cur,...ch})};
  const tt=(q,f,l)=>{const el=$(q);const op=()=>openTPk(el,l,async v=>{const cur=BOOK.find(x=>x.id===id)||b;await save({[f]:v});openTermK(key);toast(v?'Uhrzeit gespeichert':'Uhrzeit gelöscht')});el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}};tt('#tTA','tA','Bringen am '+dm(b.from));tt('#tTB','tB','Abholen am '+dm(b.to));
  
@@ -2914,10 +2916,13 @@ async function lvWgOpen(bid,k){const b=BOOK.find(x=>x.id===bid);if(!b){toast('Te
   ${cost?`<img class="wgimg" src="${cost}" alt="Kostenaufstellung">`:''}
   ${done?`<div class="wgdone">✓ ${isA?'Eingebucht':'Abgeholt'}${done.ts?' um '+esc(new Date(done.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})):''}${done.on&&done.on!==TODAY?' am '+esc(dm(done.on)):''}${+done.paid?' · '+esc(eur(+done.paid))+' kassiert':''}${done.by?' · '+esc(done.by):''}</div>`:`<div class="wgsl" id="wgOk" role="slider" aria-label="Zum ${isA?'Einbuchen':'Abholen bestätigen'} nach rechts schieben" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><span class="wgslt">${isA?'Zum Einbuchen schieben'+(pay>0?' · '+esc(eur(pay)):''):(pay>0?'Abholen · noch '+esc(eur(pay))+' kassieren':'Zum Abholen schieben')}</span><span class="wgslk">››</span></div>`}`);
   const ok=$('#wgOk');if(ok)wgSlide(ok,async()=>{ok.classList.add('busy');ok.querySelector('.wgslt').textContent='Wird gespeichert …';
-  const f=isA?'arr':'dep',id=`leva_${b.id}_${k}`;let by='';
+  await lvBookDone(b,k,pay);toast(isA?'Eingebucht':'Abholung bestätigt');if(WGPOP){try{await wgPush(true)}catch(e){}}closeSheet()})}
+async function lvBookDone(b,k,pay){const f=k==='a'?'arr':'dep',id=`leva_${b.id}_${k}`;let by='';
   try{const code=window.LVFAM&&FAM.on!==false?famCode():'';if(code){const t=await LVFAM.get(code,'todos',id);if(t){const who=(t.whos&&t.whos[0])||'';by=(famMem.find(m=>m.id===who)||{}).name||'';await LVFAM.put(code,'todos',id,{...t,doneOn:TODAY,doneBy:who,doneTs:Date.now()})}}}catch(e){}
-  const cur=BOOK.find(x=>x.id===b.id);if(cur&&!cur[f])await put('bookings',{...cur,[f]:{on:TODAY,ts:Date.now(),by,paid:pay}});
-  toast(isA?'Eingebucht':'Abholung bestätigt');if(WGPOP){try{await wgPush(true)}catch(e){}}closeSheet()})}
+  const cur=BOOK.find(x=>x.id===b.id);if(cur&&!cur[f])await put('bookings',{...cur,[f]:{on:TODAY,ts:Date.now(),by,paid:pay}})}
+function lvSlideHtml(b,k){const isA=k==='a',done=isA?b.arr:b.dep;const pay=isA?Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0)):(+b.offen||0);
+  if(done)return`<div class="wgdone" style="margin-top:10px">✓ ${isA?'Eingebucht':'Abgeholt'}${done.ts?' um '+esc(new Date(done.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})):''}${+done.paid?' · '+esc(eur(+done.paid))+' kassiert':''}${done.by?' · '+esc(done.by):''}</div>`;
+  return`<div class="wgsl" id="tSl" style="margin-top:10px" role="slider" aria-label="Zum ${isA?'Einbuchen':'Abholen bestätigen'} nach rechts schieben" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><span class="wgslt">${isA?'Zum Einbuchen schieben'+(pay>0?' · '+esc(eur(pay)):''):(pay>0?'Abholen · noch '+esc(eur(pay))+' kassieren':'Zum Abholen schieben')}</span><span class="wgslk">››</span></div>`}
 function wgSlide(el,done){const kn=el.querySelector('.wgslk');let x0=null,dx=0,max=0,fired=false;
  const set=v=>{kn.style.transform=`translateX(${v}px)`;el.style.setProperty('--p',max?v/max:0);el.setAttribute('aria-valuenow',String(Math.round(max?v/max*100:0)))};
  kn.addEventListener('pointerdown',e=>{if(fired)return;x0=e.clientX;max=el.clientWidth-kn.offsetWidth-12;kn.style.transition='none';try{kn.setPointerCapture(e.pointerId)}catch(_){}});
