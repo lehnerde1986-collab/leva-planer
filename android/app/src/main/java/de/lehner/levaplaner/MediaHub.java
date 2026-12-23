@@ -16,7 +16,15 @@ import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.webkit.WebView;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
+import android.media.MediaExtractor;
+import android.media.MediaFormat;
+import android.media.MediaMuxer;
+import android.media.MediaCodec;
+import java.nio.ByteBuffer;
+import java.util.HashMap;
+import java.util.Map;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -112,6 +120,7 @@ class MediaHub {
             thumb = "data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
         }
         JSONObject o = new JSONObject();
+        if (vid) { try { MediaMetadataRetriever r2 = new MediaMetadataRetriever(); r2.setDataSource(f.getAbsolutePath()); String d = r2.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION); r2.release(); if (d != null) o.put("dur", Long.parseLong(d) / 1000.0); } catch (Exception ignored) {} }
         o.put("id", f.getName()); o.put("kind", vid ? "v" : "p"); o.put("thumb", thumb); o.put("name", name); o.put("ts", System.currentTimeMillis());
         return o;
     }
@@ -163,6 +172,146 @@ class MediaHub {
         File d = dir(a);
         if (files == null || files.isEmpty() || "*".equals(files)) { File[] all = d.listFiles(); if (all != null) for (File f : all) f.delete(); return; }
         for (String n : files.split(",")) { n = n.trim(); if (n.isEmpty() || n.contains("/")) continue; new File(d, n).delete(); }
+    }
+
+
+    static String mimeOf(String n) {
+        String l = n.toLowerCase();
+        if (l.endsWith(".mp4") || l.endsWith(".m4v")) return "video/mp4";
+        if (l.endsWith(".mov")) return "video/quicktime";
+        if (l.endsWith(".webm")) return "video/webm";
+        if (l.endsWith(".3gp")) return "video/3gpp";
+        if (l.endsWith(".png")) return "image/png";
+        if (l.endsWith(".webp")) return "image/webp";
+        if (l.endsWith(".heic") || l.endsWith(".heif")) return "image/heif";
+        return "image/jpeg";
+    }
+
+    /** Liefert Originaldateien an die Web-App aus: …/__media/<datei> */
+    static android.webkit.WebResourceResponse serve(Activity a, android.webkit.WebResourceRequest r) {
+        try {
+            String path = r.getUrl().getPath();
+            if (path == null) return null;
+            int i = path.indexOf("/__media/");
+            if (i < 0) return null;
+            String n = Uri.decode(path.substring(i + 9));
+            if (n.isEmpty() || n.contains("/") || n.contains("..")) return null;
+            File f = new File(dir(a), n);
+            if (!f.exists()) return new android.webkit.WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<>(), new java.io.ByteArrayInputStream(new byte[0]));
+            long len = f.length();
+            Map<String, String> h = new HashMap<>();
+            h.put("Accept-Ranges", "bytes");
+            h.put("Cache-Control", "no-store");
+            String range = r.getRequestHeaders() != null ? r.getRequestHeaders().get("Range") : null;
+            if (range != null && range.startsWith("bytes=")) {
+                String[] p = range.substring(6).split("-", 2);
+                long st = p[0].isEmpty() ? 0 : Long.parseLong(p[0].trim());
+                long en = p.length > 1 && !p[1].trim().isEmpty() ? Long.parseLong(p[1].trim()) : len - 1;
+                if (en >= len) en = len - 1;
+                if (st > en) st = 0;
+                java.io.FileInputStream in = new java.io.FileInputStream(f);
+                long sk = st; while (sk > 0) { long k = in.skip(sk); if (k <= 0) break; sk -= k; }
+                final long left0 = en - st + 1;
+                java.io.InputStream lim = new java.io.FilterInputStream(in) {
+                    long left = left0;
+                    @Override public int read() throws java.io.IOException { if (left <= 0) return -1; int b = super.read(); if (b >= 0) left--; return b; }
+                    @Override public int read(byte[] b, int o, int l) throws java.io.IOException { if (left <= 0) return -1; int n2 = super.read(b, o, (int) Math.min(l, left)); if (n2 > 0) left -= n2; return n2; }
+                };
+                h.put("Content-Range", "bytes " + st + "-" + en + "/" + len);
+                h.put("Content-Length", String.valueOf(left0));
+                return new android.webkit.WebResourceResponse(mimeOf(n), null, 206, "Partial Content", h, lim);
+            }
+            h.put("Content-Length", String.valueOf(len));
+            return new android.webkit.WebResourceResponse(mimeOf(n), null, 200, "OK", h, new java.io.FileInputStream(f));
+        } catch (Exception e) { return null; }
+    }
+
+    /** Standbilder aus einem Video, etwa jede Sekunde (höchstens max). */
+    static String frames(Activity a, String n, int max) throws Exception {
+        if (n == null || n.contains("/")) return "{}";
+        File f = new File(dir(a), n);
+        MediaMetadataRetriever mr = new MediaMetadataRetriever();
+        JSONObject o = new JSONObject();
+        JSONArray A = new JSONArray();
+        try {
+            mr.setDataSource(f.getAbsolutePath());
+            String d = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            double dur = d == null ? 0 : Long.parseLong(d) / 1000.0;
+            o.put("dur", dur);
+            if (max < 1) max = 40;
+            double step = Math.max(1.0, dur / max);
+            for (double t = Math.min(0.5, dur / 2); t < dur; t += step) {
+                Bitmap bm = mr.getFrameAtTime((long) (t * 1000000), MediaMetadataRetriever.OPTION_CLOSEST);
+                if (bm == null) continue;
+                float k = 384f / Math.max(bm.getWidth(), bm.getHeight());
+                if (k < 1) bm = Bitmap.createScaledBitmap(bm, Math.max(1, Math.round(bm.getWidth() * k)), Math.max(1, Math.round(bm.getHeight() * k)), true);
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                bm.compress(Bitmap.CompressFormat.JPEG, 65, bo);
+                JSONObject fr = new JSONObject();
+                fr.put("t", Math.round(t * 10) / 10.0);
+                fr.put("u", "data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP));
+                A.put(fr);
+            }
+        } finally { try { mr.release(); } catch (Exception ignored) {} }
+        o.put("frames", A);
+        return o.toString();
+    }
+
+    /** Schneidet ein Stück aus dem Video (ohne Neukodierung, ab dem Schlüsselbild davor). */
+    static String trim(Activity a, String n, double t0, double t1) throws Exception {
+        if (n == null || n.contains("/")) return "";
+        File src = new File(dir(a), n);
+        String id = Long.toString(System.currentTimeMillis(), 36) + Integer.toString((int) (Math.random() * 46656), 36);
+        File out = new File(dir(a), id + ".mp4");
+        MediaExtractor ex = new MediaExtractor();
+        MediaMuxer mx = null;
+        try {
+            ex.setDataSource(src.getAbsolutePath());
+            mx = new MediaMuxer(out.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            int tc = ex.getTrackCount();
+            int[] map = new int[tc];
+            int vTrack = -1;
+            for (int i = 0; i < tc; i++) {
+                MediaFormat fm = ex.getTrackFormat(i);
+                String mime = fm.getString(MediaFormat.KEY_MIME);
+                if (mime != null && (mime.startsWith("video/") || mime.startsWith("audio/"))) { map[i] = mx.addTrack(fm); ex.selectTrack(i); if (mime.startsWith("video/") && vTrack < 0) vTrack = i; }
+                else map[i] = -1;
+            }
+            try {
+                MediaMetadataRetriever mr = new MediaMetadataRetriever(); mr.setDataSource(src.getAbsolutePath());
+                String rot = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION); mr.release();
+                if (rot != null) mx.setOrientationHint(Integer.parseInt(rot));
+            } catch (Exception ignored) {}
+            mx.start();
+            long us0 = (long) (t0 * 1000000), us1 = (long) (t1 * 1000000);
+            ex.seekTo(us0, MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
+            long base = -1;
+            ByteBuffer buf = ByteBuffer.allocate(4 * 1024 * 1024);
+            MediaCodec.BufferInfo bi = new MediaCodec.BufferInfo();
+            while (true) {
+                int ti = ex.getSampleTrackIndex();
+                if (ti < 0) break;
+                long t = ex.getSampleTime();
+                if (t > us1) break;
+                if (map[ti] < 0) { ex.advance(); continue; }
+                if (base < 0) base = t;
+                bi.offset = 0; bi.size = ex.readSampleData(buf, 0);
+                if (bi.size < 0) break;
+                bi.presentationTimeUs = Math.max(0, t - base);
+                int fl = ex.getSampleFlags();
+                bi.flags = (fl & MediaExtractor.SAMPLE_FLAG_SYNC) != 0 ? MediaCodec.BUFFER_FLAG_KEY_FRAME : 0;
+                mx.writeSampleData(map[ti], buf, bi);
+                ex.advance();
+            }
+            mx.stop();
+        } catch (Exception e) {
+            out.delete();
+            return "";
+        } finally {
+            try { ex.release(); } catch (Exception ignored) {}
+            try { if (mx != null) mx.release(); } catch (Exception ignored) {}
+        }
+        return out.exists() && out.length() > 0 ? out.getName() : "";
     }
 
     static void js(Activity a, WebView web, String code) { a.runOnUiThread(() -> { try { web.evaluateJavascript(code, null); } catch (Exception ignored) {} }); }

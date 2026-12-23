@@ -53,6 +53,11 @@ public class MainActivity extends Activity {
                 openExternal(u.toString());
                 return true;
             }
+            @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                android.webkit.WebResourceResponse m = MediaHub.serve(MainActivity.this, r);
+                return m != null ? m : super.shouldInterceptRequest(v, r);
+            }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -200,6 +205,8 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean pickMedia() { runOnUiThread(() -> { try { MediaHub.pick(MainActivity.this); } catch (Exception e) { MediaHub.js(MainActivity.this, web, "window.lvMediaStart&&lvMediaStart(-1)"); } }); return true; }
         @JavascriptInterface public boolean mediaShare(String files, String phone, String text, String pkg) { final boolean[] ok = {true}; runOnUiThread(() -> ok[0] = MediaHub.share(MainActivity.this, files, phone, text, pkg)); return true; }
+        @JavascriptInterface public String mediaFrames(String file, int max) { try { return MediaHub.frames(MainActivity.this, file, max); } catch (Throwable e) { return "{}"; } }
+        @JavascriptInterface public String mediaTrim(String file, double t0, double t1) { try { return MediaHub.trim(MainActivity.this, file, t0, t1); } catch (Throwable e) { return ""; } }
         @JavascriptInterface public void mediaClear(String files) { try { MediaHub.clear(MainActivity.this, files); } catch (Exception ignored) {} }
         @JavascriptInterface public boolean mediaHas(String file) { try { return file != null && !file.contains("/") && new File(MediaHub.dir(MainActivity.this), file).exists(); } catch (Exception e) { return false; } }
         @JavascriptInterface public void planDone() {
