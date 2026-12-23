@@ -115,6 +115,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == MediaHub.REQ) { MediaHub.result(this, web, res, data); return; }
         if (req == REQ_FILE && fileCb != null) {
             Uri u = (res == RESULT_OK && data != null) ? data.getData() : null;
             fileCb.onReceiveValue(u != null ? new Uri[]{u} : null);
@@ -197,6 +198,10 @@ public class MainActivity extends Activity {
                 return true;
             } catch (Exception e) { return false; }
         }
+        @JavascriptInterface public boolean pickMedia() { runOnUiThread(() -> { try { MediaHub.pick(MainActivity.this); } catch (Exception e) { MediaHub.js(MainActivity.this, web, "window.lvMediaStart&&lvMediaStart(-1)"); } }); return true; }
+        @JavascriptInterface public boolean mediaShare(String files, String phone, String text, String pkg) { final boolean[] ok = {true}; runOnUiThread(() -> ok[0] = MediaHub.share(MainActivity.this, files, phone, text, pkg)); return true; }
+        @JavascriptInterface public void mediaClear(String files) { try { MediaHub.clear(MainActivity.this, files); } catch (Exception ignored) {} }
+        @JavascriptInterface public boolean mediaHas(String file) { try { return file != null && !file.contains("/") && new File(MediaHub.dir(MainActivity.this), file).exists(); } catch (Exception e) { return false; } }
         @JavascriptInterface public void planDone() {
             try { PlanWidget.refreshAll(MainActivity.this); } catch (Exception ignored) {}
         }
