@@ -1172,7 +1172,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612251031';window.LV_VERSION=APP_V;
+ const APP_V='202612251037';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1374,8 +1374,8 @@ function costLinesB(o,c){
  const ez=(a,b)=>`${eur(a)}/ Tag${n>1?`, jede weitere Katze ${eur(b)}/ Tag`:''}`;
  if(c.pa)t+=`${o.type==='gruppe'?'Gruppenzimmer':'Einzelzimmer'}:\nPauschalpreis\n\n`;
  else if(c.mix){const anyF=c.blocks.some(k=>k.f);t+=`Gruppenzimmer: ${gz(P.gruppe,gW)}${anyF&&gDif?`, in den Ferien ${gz(gF,gWF)}`:''}\nEinzelzimmer (an Tagen ohne andere Katze): ${eur(P.einzel)}/ Tag${anyF&&eF!==P.einzel?`, in den Ferien ${eur(eF)}`:''}\n\n`}
- else if(o.type==='gruppe')t+=c.blocks&&gDif?`Gruppenzimmer:\n*Außerhalb der Ferien* ${gz(P.gruppe,gW)}\n*In den Ferien* ${gz(gF,gWF)}\n\n`:`Gruppenzimmer:\n${c.allF?gz(gF,gWF):gz(P.gruppe,gW)}\n\n`;
- else t+=c.blocks&&(eF!==P.einzel||wF!==P.weitere)?`Einzelzimmer:\n*Außerhalb der Ferien* ${ez(P.einzel,P.weitere)}\n*In den Ferien* ${ez(eF,wF)}\n\n`:`Einzelzimmer:\n${c.allF?ez(eF,wF):ez(P.einzel,P.weitere)}\n\n`;
+ else if(o.type==='gruppe')t+=c.blocks&&gDif?`Gruppenzimmer:\n*Außerhalb der Ferien* ${gz(P.gruppe,gW)}\n*In den Ferien* ${gz(gF,gWF)}\n\n`:`Gruppenzimmer:\n${c.allF?'*In den Ferien* '+gz(gF,gWF):gz(P.gruppe,gW)}\n\n`;
+ else t+=c.blocks&&(eF!==P.einzel||wF!==P.weitere)?`Einzelzimmer:\n*Außerhalb der Ferien* ${ez(P.einzel,P.weitere)}\n*In den Ferien* ${ez(eF,wF)}\n\n`:`Einzelzimmer:\n${c.allF?'*In den Ferien* '+ez(eF,wF):ez(P.einzel,P.weitere)}\n\n`;
  const dl=(LL,dd,f,e)=>c.mix?`(${LL.length} ${LL.length===1?'Tag':'Tage'}) ${e?'Einzelzimmer':'Gruppenzimmer'} x ${eur(dd)} = ${eur(LL.length*dd)}\n`:o.type==='gruppe'&&gUni?`(${LL.length} ${LL.length===1?'Tag':'Tage'}) x ${n>1?n+' Katzen x ':''}${eur(f?gF:P.gruppe)} = ${eur(LL.length*dd)}\n`:`(${LL.length} ${LL.length===1?'Tag':'Tage'}) x ${eur(dd)}${kz?' ('+kz+')':''} = ${eur(LL.length*dd)}\n`;
  if(c.mix){const G=aggB(c,o);t+=`*${dm(o.from)} - ${dmy(o.to).slice(0,6)}${o.to.slice(2,4)}*\n`;
   G.forEach(g=>{t+=`(${g.n} ${g.n===1?'Tag':'Tage'}) ${g.lab} x ${eur(g.daily)} = ${eur(g.base)}\n`});
@@ -1394,7 +1394,7 @@ function costLinesB(o,c){
 }
 function mobSpecs(m){const L=(m&&m.species||[]).map(k=>SPEC.find(x=>x[0]===k)).filter(Boolean);return{emo:L.map(x=>x[1]).join('')||'🐾',names:[...L.map(x=>x[2]),...(m&&m.extra?[m.extra]:[])].join(', ')}}
 function costLinesM(o,c){const sp=mobSpecs(o.mob),n=c.n;
- let s=`${sp.emo} *LeVa mobile Tierbetreuung:* ${sp.emo}\nVersorgung bei Ihnen zu Hause${sp.names?': '+sp.names:''}${o.pet?' ('+o.pet+')':''}${n>0?' – '+n+' '+(n===1?'Tier':'Tiere'):''}\n\n`;
+ let s=`${sp.emo} *LeVa mobile Tierbetreuung:* ${sp.emo}\nVersorgung bei Ihnen zu Hause${sp.names?': '+sp.names:''}${o.pet?' ('+o.pet+')':''}${n>0?' – '+n+' '+(n===1?'Tier':'Tiere'):''}\n${o.ferien&&!c.pa&&c.L.length&&c.L.every(isFer)?'*In den Ferien* '+eur(c.pr)+' pro Besuch\n':''}\n`;
  s+=`*${dm(o.from)} - ${dmy(o.to).slice(0,6)}${o.to.slice(2,4)}*\n`;
  const vb=k=>k+' '+(k>1?'Besuche':'Besuch'),tg=n=>n+' '+(n===1?'Tag':'Tage');
  if(c.pa)s+=c.uni?`(${tg(c.L.length)}) x ${vb(c.per)} täglich – Pauschalbetrag = ${eur(c.base)}\n`:`${c.visits} Besuche – Pauschalbetrag = ${eur(c.base)}\n`;
@@ -1408,7 +1408,7 @@ function costLinesM(o,c){const sp=mobSpecs(o.mob),n=c.n;
  return s}
 function costLinesX(o,c){if(o.animal==='mobil')return costLinesM(o,c);const a=o.animal,n=c.n,t=c.t||{name:'?',price:0},w=aw(a,n),hd=a==='hund'?['🐶','LeVa Hundepension Sonnenbühl']:['🐰','LeVa Kleintierpension Sonnenbühl'];
  let s=`${hd[0]} *${hd[1]}:* ${hd[0]} ${t.name}:\n`;
- s+=c.pa?'Pauschalpreis\n\n':`${eur(+t.price)}/ Tag pro ${a==='hund'?'Hund':'Tier'}${t.add!=null&&t.add!==''&&n>1?`, jedes weitere ${eur(+t.add)}/ Tag`:''}\n\n`;
+ s+=c.pa?'Pauschalpreis\n\n':`${c.allF?'*In den Ferien* ':''}${eur(+t.price)}/ Tag pro ${a==='hund'?'Hund':'Tier'}${t.add!=null&&t.add!==''&&n>1?`, jedes weitere ${eur(+t.add)}/ Tag`:''}\n\n`;
  if(c.blocks){c.blocks.forEach((k,i)=>{s+=(i?'\n':'')+rngT(k.L)+(t.add!=null&&t.add!==''?`(${k.L.length} ${k.L.length===1?'Tag':'Tage'}) x ${eur(k.daily)}${n>1?' ('+n+' '+w+')':''} = ${eur(k.base)}\n`:`(${k.L.length} ${k.L.length===1?'Tag':'Tage'}) x ${n>1?n+' '+w+' x ':''}${eur(+t.price)} = ${eur(k.base)}\n`);if(k.sun)s+=`${k.sun} x Sonn.- u. Feiertag = ${eur(k.sur)}\n`;if(k.fer)s+=`Ferien-Pausch.${n>1?' ('+n+' '+w+')':''} = ${eur(k.fer)}\n`;s+=`---------\nZS: *${eur(k.zs)}*\n`});s+='\n';
   if(c.lf)s+=`Läufige Hündin: ${c.L.length} x ${eur(P.laeufig)} = ${eur(c.lf)}\n`;if(c.en)s+=`${enTxt(c)}\n`;if(c.med)s+=`Medigabe: ${c.mg} x ${eur(P.medi)} = ${eur(c.med)}\n`;if(c.hol)s+=`Hol- u. Bringservice = ${eur(c.hol)}\n`;return s}
  s+=`*${dm(o.from)} - ${dmy(o.to).slice(0,6)}${o.to.slice(2,4)}*\n`;
