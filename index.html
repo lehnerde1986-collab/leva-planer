@@ -1183,7 +1183,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612251445';window.LV_VERSION=APP_V;
+ const APP_V='202612251454';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2761,20 +2761,26 @@ const MFILE={};let MBUSY=null,MSEL=new Set();const MTXT={};
 function mSave(nosync){try{localStorage.setItem('levamedia',JSON.stringify(MEDIA.map(m=>{const o={...m};delete o._u;delete o._uf;return o})))}catch(e){toast('Speicher fast voll – bitte alte Fotos löschen')}if(!nosync)mSync()}
 /* Sync zwischen den Handys: Einträge über die Datenbank, Originaldateien über den Online-Speicher */
 const MF=['id','h','kind','thumb','dur','day','ts','to','sent','clip','nk','url','ty'];let MSYNC={},MREADY=false,MUPB=false;const MGOT={};
-try{MSYNC=JSON.parse(localStorage.getItem('levamsync')||'{}')||{}}catch(e){MSYNC={}}
+const hj=x=>{let h=5381;for(let i=0;i<x.length;i++)h=((h*33)^x.charCodeAt(i))>>>0;return x.length+':'+h.toString(36)};
+try{MSYNC=JSON.parse(localStorage.getItem('levamsync')||'{}')||{};for(const k in MSYNC)if(String(MSYNC[k]).length>40)MSYNC[k]=hj(String(MSYNC[k]))}catch(e){MSYNC={}}
 const mPick=m=>{const o={};MF.forEach(k=>{if(m[k]!==undefined)o[k]=m[k]});return o};
 function mSync(){if(!db||!MREADY)return;const now=new Set();let ch=false;
- MEDIA.forEach(m=>{now.add(m.id);const j=JSON.stringify(mPick(m));if(MSYNC[m.id]!==j){MSYNC[m.id]=j;m.sy=1;ch=true;db.collection('media').doc(m.id).set(mPick(m)).catch(syncErr)}});
+ MEDIA.forEach(m=>{now.add(m.id);const j=hj(JSON.stringify(mPick(m)));if(MSYNC[m.id]!==j){MSYNC[m.id]=j;m.sy=1;ch=true;db.collection('media').doc(m.id).set(mPick(m)).catch(syncErr)}});
  Object.keys(MSYNC).forEach(id=>{if(!now.has(id)){delete MSYNC[id];ch=true;db.collection('media').doc(id).delete().catch(()=>{});mDelFile(id)}});
  if(ch)try{localStorage.setItem('levamsync',JSON.stringify(MSYNC))}catch(e){}}
-function mRemote(s){const FC=!!(s.metadata&&s.metadata.fromCache);const R=new Map(s.docs.map(d=>{const o=d.data()||{};return[o.id||d.id,o]}));const old=new Map(MEDIA.map(m=>[m.id,m]));const gone=[];const L=[];
- R.forEach((r,id)=>{const l=old.get(id);L.push({...r,to:Array.isArray(r.to)?r.to:[],sent:r.sent&&typeof r.sent==='object'?r.sent:{},sy:1,_u:l&&l._u,...(l&&l.alt?{alt:l.alt}:{}),...(l&&l.mine?{mine:1}:{})});MSYNC[id]=JSON.stringify(mPick(r))});
- old.forEach((l,id)=>{if(R.has(id))return;if(l.sy&&!FC)gone.push(id);else L.push(l)});
+let MRESETTING=false;
+function mRemote(s){if(MRESETTING)return;const FC=!!(s.metadata&&s.metadata.fromCache);const R=new Map(s.docs.map(d=>{const o=d.data()||{};return[o.id||d.id,o]}));const old=new Map(MEDIA.map(m=>[m.id,m]));const gone=[];const L=[];
+ const busy=new Set(MBUSY&&MBUSY.ids||[]);
+ R.forEach((r,id)=>{const l=old.get(id);if(l&&busy.has(id)){l.sy=1;L.push(l);return}const nv={...r,to:Array.isArray(r.to)?r.to:[],sent:r.sent&&typeof r.sent==='object'?r.sent:{},sy:1};
+  if(l){for(const k of MF)if(!(k in nv))delete l[k];Object.assign(l,nv);L.push(l)}else L.push(nv);MSYNC[id]=hj(JSON.stringify(mPick(r)))});
+ old.forEach((l,id)=>{if(R.has(id))return;if(l.sy&&!FC&&!busy.has(id))gone.push(id);else L.push(l)});
  Object.keys(MSYNC).forEach(id=>{if(!R.has(id)&&!old.has(id))delete MSYNC[id]});gone.forEach(id=>delete MSYNC[id]);
  MEDIA=L;if(gone.length){MSEL=new Set([...MSEL].filter(x=>!gone.includes(x)));try{NATIVE()&&LVApp.mediaClear(gone.filter(x=>!x.startsWith('w')).join(','))}catch(e){}}
  try{localStorage.setItem('levamsync',JSON.stringify(MSYNC))}catch(e){}
  if(!FC)MREADY=true;
- mSave(true);if(MREADY){mSync();mUp();mDelRun()}if(!MBUSY)renderMedia()}
+ mSave(true);if(MREADY){mSync();mUp();mDelRun();if(!FC)setTimeout(mReRec,1500)}if(!MBUSY)renderMedia()}
+/* Einmalig: Aufnahmen, die wegen eines Fehlers keiner Kundenkartei zugeordnet wurden, nochmal erkennen lassen */
+function mReRec(){if(MBUSY||localStorage.getItem('levarerec1')==='1'||!bookLoaded||!custLoaded)return;const ids=MEDIA.filter(m=>!m.to.length&&mLocal(m)&&m.kind==='p').map(m=>m.id);try{localStorage.setItem('levarerec1','1')}catch(e){}if(ids.length){toast(ids.length+' Aufnahmen werden nochmal erkannt …');MBUSY={n:ids.length,got:ids.length,ids:ids.slice(),done:0,tot:0};renderMedia();mRecognize(ids)}}
 let MDELQ=[];try{MDELQ=JSON.parse(localStorage.getItem('levamdel')||'[]')||[]}catch(e){MDELQ=[]}
 const mDelSave=()=>{try{localStorage.setItem('levamdel',JSON.stringify(MDELQ))}catch(e){}};
 function mDelFile(id){if(!MDELQ.includes(id)){MDELQ.push(id);mDelSave()}mDelRun()}
