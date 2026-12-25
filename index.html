@@ -883,7 +883,7 @@ html.wgpop body:has(#modal.on)::before{display:none}
 .wgtkt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.wgtkt b{font-size:20px;font-weight:800;line-height:1.15}.wgtkt b em{font-style:normal;font-size:16px}.wgtkt small{font-size:14px;color:#5b5b55;line-height:1.3}
 .wgtkd{padding:2px 14px 12px}.wgtkd .tkw{margin:0 0 8px;color:#5a3b00}
 .wgtkl{display:grid;grid-template-columns:86px 1fr;gap:8px;padding:5px 0;border-top:1px solid #ece5d6;font-size:15px;line-height:1.35}.wgtkl i{font-style:normal;font-weight:700;color:#8a8172;font-size:13px;padding-top:1px}
-.mprog{background:#333;border-radius:2px;padding:10px 12px;margin:0 0 12px;position:relative;overflow:hidden}.mprog div{display:flex;justify-content:space-between;gap:10px;position:relative;z-index:1}.mprog i{position:absolute;left:0;top:0;bottom:0;background:#2f6b3f;transition:width .3s}
+.mprog{background:#333;border-radius:2px;padding:10px 12px;margin:0 0 12px;position:relative;overflow:hidden}.mprog div{display:flex;justify-content:space-between;gap:10px;position:relative;z-index:1}.mprog i{position:absolute;left:0;top:0;bottom:0;background:#2f6b3f;transition:width .3s}.mprog div b{min-width:0}.mprog div span{flex:none}.mprog.wt i{background:#2b4f6b}.mprog small{display:block;position:relative;z-index:1;margin-top:4px;font-size:12.5px;opacity:.85}
 .mempty{text-align:center;padding:24px 10px}.mtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .mtab{border:1.5px solid var(--line);background:#2f2f33;color:var(--ink);border-radius:2px;padding:8px 12px;font:700 15px "Fira Sans",sans-serif;cursor:pointer;display:inline-flex;gap:6px;align-items:center}.mtab small{background:#4a4a4f;border-radius:999px;padding:1px 7px;font-size:12px}
 .mtab[aria-selected=true]{background:#b5d9a5;color:#173d12;border-color:#b5d9a5}.mtab[aria-selected=true] small{background:#2f6b3f;color:#fff}.mtab.uns{border-color:#e8a317}.mtab.uns[aria-selected=true]{background:#f3c96a;color:#3a2400;border-color:#f3c96a}.mtab.sent{opacity:.7}
@@ -1183,7 +1183,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612251539';window.LV_VERSION=APP_V;
+ const APP_V='202612251541';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2794,17 +2794,18 @@ async function mShrink(b,m){try{if(m.kind!=='p')return b;const jp=/\.(jpe?g)$/i.
 const lname=m=>m.alt||m.id;
 function mLocal(m){if(MFILE[m.id])return true;if(NATIVE()&&!m.id.startsWith('w')){try{return!LVApp.mediaHas||LVApp.mediaHas(lname(m))}catch(e){return false}}return false}
 /* Originale hochladen, damit das andere Handy sie auch verschicken kann */
-const MUPW={};window.lvMediaUp=(id,r)=>{const f=MUPW[id];if(f){delete MUPW[id];f(r||{ok:false,err:'leer'})}};
+let MUPS=null;const MUPW={};window.lvMediaUp=(id,r)=>{const f=MUPW[id];if(f){delete MUPW[id];f(r||{ok:false,err:'leer'})}};
 function mUpN(m,tok){return new Promise(res=>{const k=lname(m);MUPW[k]=res;try{LVApp.mediaUpload(k,LVST.bucket,LVST.path(m.id),tok)}catch(e){delete MUPW[k];res({ok:false,err:String(e&&e.message||e)})}setTimeout(()=>{if(MUPW[k]){delete MUPW[k];res({ok:false,err:'Zeitüberschreitung'})}},300000)})}
 async function mUp(){if(MUPB||MBUSY||!window.LVST||!db)return;MUPB=true;let okN=0,bad=[];try{
- for(let n=0;n<200;n++){const m=MEDIA.find(x=>!x.url&&!x._uf&&mLocal(x));if(!m)break;
+ {const pn=MEDIA.filter(x=>!x.url&&!x._uf&&mLocal(x)).length;MUPS=pn?{tot:pn,done:0}:null;if(pn&&curView()==='fotos'&&!MBUSY)renderMedia()}
+ for(let n=0;n<200;n++){const m=MEDIA.find(x=>!x.url&&!x._uf&&mLocal(x));if(!m)break;if(n&&MUPS){MUPS.done=Math.min(MUPS.tot,MUPS.done+1);if(!MBUSY)renderMedia()}
  if(NATIVE()&&!m.id.startsWith('w')&&LVApp.mediaUpload&&!MFILE[m.id]){let r;try{r=await mUpN(m,await LVST.token())}catch(e){r={ok:false,err:String(e&&(e.code||e.message)||e)}}
   const cur=MEDIA.find(x=>x.id===m.id);if(r.ok&&cur){cur.url=r.url;cur.ty=r.type||'';okN++;mSave()}else{m._uf=1;if(cur)cur._uf=1;bad.push(r.err||'?')}continue}
  try{let b=MFILE[m.id];if(!b){const r=await fetch(mUrl(m),{cache:'no-store'});if(!r.ok)throw 0;b=await r.blob()}
   b=await mShrink(b,m);const ty=b.type||(m.kind==='v'?'video/mp4':'image/jpeg');const u=await LVST.put(m.id,b,ty);const cur=MEDIA.find(x=>x.id===m.id);if(cur){cur.url=u;cur.ty=ty;okN++;mSave()}}catch(e){m._uf=1;bad.push(e&&e.code?e.code:e===0?'Datei nicht lesbar':String(e&&e.message||e))}}
  if(bad.length)toast('Hochladen hat bei '+bad.length+(bad.length===1?' Aufnahme':' Aufnahmen')+' nicht geklappt ('+bad[0]+')');else if(okN)toast(okN+(okN===1?' Aufnahme':' Aufnahmen')+' für das andere Handy hochgeladen');
  const ms=MEDIA.filter(x=>!x.url&&!x.alt&&NATIVE()&&!x.id.startsWith('w')&&!mLocal(x)&&x.mine);if(ms.length&&!mUp.mw){mUp.mw=1;toast(ms.length+' Aufnahmen fehlen auf diesem Handy – bitte dieselben Bilder nochmal über + hinzufügen')}
-}finally{MUPB=false}}
+}finally{MUPB=false;if(MUPS){MUPS=null;if(!MBUSY)try{renderMedia()}catch(e){}}}}
 window.lvMediaGot=(id,ok)=>{const f=MGOT[id];if(f){delete MGOT[id];f(!!ok)}};
 function mFetchN(m){return new Promise(res=>{MGOT[m.id]=res;try{LVApp.mediaFetch(m.id,m.url)}catch(e){delete MGOT[m.id];res(false)}setTimeout(()=>{if(MGOT[m.id]){delete MGOT[m.id];res(false)}},180000)})}
 function curView(){const b=document.querySelector('nav button[aria-selected="true"]');return b?b.dataset.v:''}
@@ -2868,6 +2869,8 @@ function mSentToday(k){return MEDIA.some(m=>m.sent[k]&&dayOf(m.sent[k])===TODAY)
 function renderMedia(){const box=$('#mBox');if(!box)return;mClean();const C=mCards();
  let h='';
  if(MBUSY){const pct=MBUSY.tot?Math.round(MBUSY.done/MBUSY.tot*100):Math.round(MBUSY.got/Math.max(1,MBUSY.n)*100);h+=`<div class="mprog"><div><b>${MBUSY.tot?'Tiere werden erkannt …':'Aufnahmen werden geladen …'}</b><span>${MBUSY.tot?MBUSY.done+' von '+MBUSY.tot:MBUSY.got+' von '+MBUSY.n}</span></div><i style="width:${pct}%"></i></div>`}
+ if(MUPS&&MUPS.tot){h+=`<div class="mprog"><div><b>Bilder werden hochgeladen – bitte App offen lassen</b><span>${MUPS.done} von ${MUPS.tot}</span></div><i style="width:${Math.round(MUPS.done/MUPS.tot*100)}%"></i></div>`}
+ else{const RM=MEDIA.filter(m=>(m.url||!mLocal(m))&&!m.mine),RP=RM.filter(m=>!m.url);if(RP.length)h+=`<div class="mprog wt"><div><b>Bilder kommen noch vom anderen Handy</b><span>${RM.length-RP.length} von ${RM.length} da</span></div><i style="width:${Math.round((RM.length-RP.length)/Math.max(1,RM.length)*100)}%"></i><small>Dafür muss die App auf dem anderen Handy offen sein.</small></div>`}
  const NK=MEDIA.filter(m=>!m.to.length);
  if(NK.length&&!MBUSY)h+=`<button type="button" class="mnk" id="mNK"><b>${NK.length} ${NK.length===1?'Aufnahme passt':'Aufnahmen passen'} zu keiner Kundenkartei</b><small>Antippen zum Ansehen – zuordnen oder löschen</small></button>`;
  if(!C.length){box.innerHTML=h+`<div class="mempty"><p><b>Heute sind keine Gäste mit Kundenkartei da.</b></p><p class="note">Eine Kachel erscheint für jeden Gast von der Anreise bis zur Abreise – sobald er eine Kundenkartei hat.</p></div>`;mBind(box);return}
