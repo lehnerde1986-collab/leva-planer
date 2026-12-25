@@ -149,7 +149,21 @@ class MediaHub {
             String l = n.toLowerCase();
             if (l.endsWith(".mp4") || l.endsWith(".mov") || l.endsWith(".3gp") || l.endsWith(".mkv") || l.endsWith(".webm")) vid = true; else pic = true;
         }
-        if (U.isEmpty()) return false;
+        if (U.isEmpty()) {
+            if (text == null || text.isEmpty() || !(files == null || files.trim().isEmpty())) return false;
+            // nur Text: Chat mit dem Kunden öffnen, Text steht im Eingabefeld
+            Intent t = new Intent(Intent.ACTION_SEND);
+            t.setType("text/plain");
+            t.putExtra(Intent.EXTRA_TEXT, text);
+            String pk = waPkg(a, want), p2 = phone == null ? "" : phone.replaceAll("[^0-9]", "");
+            try {
+                if (pk != null) { t.setPackage(pk); if (p2.length() >= 8) t.putExtra("jid", p2 + "@s.whatsapp.net"); a.startActivity(t); }
+                else a.startActivity(Intent.createChooser(t, "Senden an"));
+                return true;
+            } catch (Exception e) {
+                try { t.setPackage(null); t.removeExtra("jid"); a.startActivity(Intent.createChooser(t, "Senden an")); return true; } catch (Exception e2) { return false; }
+            }
+        }
         Intent i = new Intent(U.size() == 1 ? Intent.ACTION_SEND : Intent.ACTION_SEND_MULTIPLE);
         i.setType(vid && pic ? "*/*" : vid ? "video/*" : "image/*");
         if (U.size() == 1) i.putExtra(Intent.EXTRA_STREAM, U.get(0)); else i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, U);
