@@ -29,6 +29,7 @@ import java.util.Map;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
@@ -194,6 +195,77 @@ class MediaHub {
             } catch (Throwable ignored) {}
             js(a, web, "window.lvMediaGot&&lvMediaGot(" + JSONObject.quote(n == null ? "" : n) + "," + ok + ")");
         }).start();
+    }
+
+    /** Lädt eine Datei direkt (ohne WebView) in den Firebase-Speicher; Fotos werden vorher auf 2000 px verkleinert. */
+    static void upload(Activity a, WebView web, String n, String bucket, String path, String token) {
+        new Thread(() -> {
+            String res = "{\"ok\":false,\"err\":\"unbekannt\"}";
+            try {
+                if (n == null || n.isEmpty() || n.contains("/") || n.contains("..")) throw new Exception("name");
+                File f = new File(dir(a), n);
+                if (!f.exists() || f.length() == 0) { res = "{\"ok\":false,\"err\":\"missing\"}"; throw new java.io.IOException("missing"); }
+                String lo = n.toLowerCase(java.util.Locale.ROOT);
+                String type = lo.endsWith(".mp4") ? "video/mp4" : lo.endsWith(".mov") ? "video/quicktime" : lo.endsWith(".webm") ? "video/webm" : lo.endsWith(".png") ? "image/png" : lo.endsWith(".webp") ? "image/webp" : lo.endsWith(".heic") ? "image/heic" : (lo.endsWith(".jpg") || lo.endsWith(".jpeg")) ? "image/jpeg" : "application/octet-stream";
+                byte[] small = null;
+                if (type.equals("image/jpeg")) small = shrink(f, 2000);
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://firebasestorage.googleapis.com/v0/b/" + bucket + "/o?name=" + java.net.URLEncoder.encode(path, "UTF-8").replace("+", "%20")).openConnection();
+                c.setConnectTimeout(20000); c.setReadTimeout(120000); c.setDoOutput(true); c.setRequestMethod("POST");
+                c.setRequestProperty("Authorization", "Firebase " + token);
+                c.setRequestProperty("Content-Type", type);
+                if (small != null) c.setFixedLengthStreamingMode(small.length); else c.setFixedLengthStreamingMode(f.length());
+                try (OutputStream out = c.getOutputStream()) {
+                    if (small != null) out.write(small);
+                    else try (InputStream in = new FileInputStream(f)) { byte[] buf = new byte[65536]; int r; while ((r = in.read(buf)) > 0) out.write(buf, 0, r); }
+                }
+                int code = c.getResponseCode();
+                InputStream is = code < 400 ? c.getInputStream() : c.getErrorStream();
+                StringBuilder sb = new StringBuilder();
+                if (is != null) try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(is, "UTF-8"))) { String l; while ((l = br.readLine()) != null) sb.append(l); }
+                c.disconnect();
+                if (code >= 400) { res = new JSONObject().put("ok", false).put("err", "HTTP " + code).toString(); }
+                else {
+                    JSONObject o = new JSONObject(sb.toString());
+                    String tk = o.optString("downloadTokens", "").split(",")[0];
+                    String url = "https://firebasestorage.googleapis.com/v0/b/" + bucket + "/o/" + java.net.URLEncoder.encode(path, "UTF-8").replace("+", "%20") + "?alt=media" + (tk.isEmpty() ? "" : "&token=" + tk);
+                    res = new JSONObject().put("ok", true).put("url", url).put("type", small != null ? "image/jpeg" : type).toString();
+                }
+            } catch (Throwable e) {
+                if (!res.contains("missing")) try { res = new JSONObject().put("ok", false).put("err", String.valueOf(e.getMessage())).toString(); } catch (Throwable ignored) {}
+            }
+            js(a, web, "window.lvMediaUp&&lvMediaUp(" + JSONObject.quote(n == null ? "" : n) + "," + res + ")");
+        }).start();
+    }
+
+    static byte[] shrink(File f, int max) {
+        try {
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+            int w = o.outWidth, h = o.outHeight;
+            if (w <= 0 || h <= 0) return null;
+            if (Math.max(w, h) <= max && f.length() < 1500000) return null;
+            int s = 1; while (Math.max(w, h) / (s * 2) >= max) s *= 2;
+            android.graphics.BitmapFactory.Options o2 = new android.graphics.BitmapFactory.Options();
+            o2.inSampleSize = s;
+            android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o2);
+            if (b == null) return null;
+            float k = Math.min(1f, (float) max / Math.max(b.getWidth(), b.getHeight()));
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.postScale(k, k);
+            int rot = 0;
+            try {
+                int or = new android.media.ExifInterface(f.getAbsolutePath()).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1);
+                rot = or == 6 ? 90 : or == 3 ? 180 : or == 8 ? 270 : 0;
+            } catch (Throwable ignored) {}
+            if (rot != 0) m.postRotate(rot);
+            android.graphics.Bitmap r = android.graphics.Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            r.compress(android.graphics.Bitmap.CompressFormat.JPEG, 86, bo);
+            byte[] out = bo.toByteArray();
+            if (r != b) r.recycle(); b.recycle();
+            return out.length < f.length() ? out : null;
+        } catch (Throwable e) { return null; }
     }
 
     static void clear(Activity a, String files) {

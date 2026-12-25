@@ -214,6 +214,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String mediaFrames(String file, int max) { try { return MediaHub.frames(MainActivity.this, file, max); } catch (Throwable e) { return "{}"; } }
         @JavascriptInterface public String mediaTrim(String file, double t0, double t1) { try { return MediaHub.trim(MainActivity.this, file, t0, t1); } catch (Throwable e) { return ""; } }
         @JavascriptInterface public boolean mediaFetch(String file, String url) { MediaHub.fetch(MainActivity.this, web, file, url); return true; }
+        @JavascriptInterface public boolean mediaUpload(String file, String bucket, String path, String token) { MediaHub.upload(MainActivity.this, web, file, bucket, path, token); return true; }
         @JavascriptInterface public void mediaClear(String files) { try { MediaHub.clear(MainActivity.this, files); } catch (Exception ignored) {} }
         @JavascriptInterface public boolean mediaHas(String file) { try { return file != null && !file.contains("/") && new File(MediaHub.dir(MainActivity.this), file).exists(); } catch (Exception e) { return false; } }
         @JavascriptInterface public void planDone() {
