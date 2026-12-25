@@ -1183,7 +1183,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612251541';window.LV_VERSION=APP_V;
+ const APP_V='202612251555';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2760,7 +2760,8 @@ const MFILE={};let MBUSY=null,MSEL=new Set();const MTXT={};
  if(gone.length)mSave()}catch(e){}})();
 function mSave(nosync){try{localStorage.setItem('levamedia',JSON.stringify(MEDIA.map(m=>{const o={...m};delete o._u;delete o._uf;return o})))}catch(e){toast('Speicher fast voll – bitte alte Fotos löschen')}if(!nosync)mSync()}
 /* Sync zwischen den Handys: Einträge über die Datenbank, Originaldateien über den Online-Speicher */
-const MF=['id','h','kind','thumb','dur','day','ts','to','sent','clip','nk','url','ty'];let MSYNC={},MREADY=false,MUPB=false;const MGOT={};
+const MF=['id','h','kind','thumb','dur','day','ts','to','sent','clip','nk','url','ty','src'];
+let DEVID='';try{DEVID=localStorage.getItem('levadev')||'';if(!DEVID){DEVID='d'+Math.random().toString(36).slice(2,10);localStorage.setItem('levadev',DEVID)}}catch(e){DEVID='d0'}let MSYNC={},MREADY=false,MUPB=false;const MGOT={};
 const hj=x=>{let h=5381;for(let i=0;i<x.length;i++)h=((h*33)^x.charCodeAt(i))>>>0;return x.length+':'+h.toString(36)};
 try{MSYNC=JSON.parse(localStorage.getItem('levamsync')||'{}')||{};for(const k in MSYNC)if(String(MSYNC[k]).length>40)MSYNC[k]=hj(String(MSYNC[k]))}catch(e){MSYNC={}}
 const mPick=m=>{const o={};MF.forEach(k=>{if(m[k]!==undefined)o[k]=m[k]});return o};
@@ -2778,8 +2779,12 @@ function mRemote(s){if(MRESETTING)return;const FC=!!(s.metadata&&s.metadata.from
  MEDIA=L;if(gone.length){MSEL=new Set([...MSEL].filter(x=>!gone.includes(x)));try{NATIVE()&&LVApp.mediaClear(gone.filter(x=>!x.startsWith('w')).join(','))}catch(e){}}
  try{localStorage.setItem('levamsync',JSON.stringify(MSYNC))}catch(e){}
  if(!FC)MREADY=true;
- mSave(true);if(MREADY){mSync();mUp();mDelRun();if(!FC)setTimeout(mReRec,1500)}if(!MBUSY)renderMedia()}
+ mSave(true);if(MREADY){mSync();mUp();mDelRun();if(!FC){setTimeout(mReRec,1500);setTimeout(mLost,4000)}}if(!MBUSY)renderMedia()}
 /* Einmalig: Aufnahmen, die wegen eines Fehlers keiner Kundenkartei zugeordnet wurden, nochmal erkennen lassen */
+function mLost(){if(MBUSY||MUPB||!MREADY)return;const own=x=>x.src===DEVID||(!x.src&&localStorage.getItem('levamclean2')!=='1');
+ const L=MEDIA.filter(x=>!x.url&&!mLocal(x)&&own(x)&&!(x.ts&&Date.now()-x.ts<60000&&x.src===DEVID));try{localStorage.setItem('levamclean2','1')}catch(e){}
+ if(!L.length)return;const ids=new Set(L.map(x=>x.id));MEDIA=MEDIA.filter(x=>!ids.has(x.id));MSEL=new Set([...MSEL].filter(x=>!ids.has(x)));mSave();renderMedia();
+ toast(L.length+(L.length===1?' Aufnahme konnte':' Aufnahmen konnten')+' nicht mehr hochgeladen werden und wurde'+(L.length===1?'':'n')+' entfernt – bitte nochmal über + hinzufügen')}
 function mReRec(){if(MBUSY||localStorage.getItem('levarerec1')==='1'||!bookLoaded||!custLoaded)return;const ids=MEDIA.filter(m=>!m.to.length&&mLocal(m)&&m.kind==='p').map(m=>m.id);try{localStorage.setItem('levarerec1','1')}catch(e){}if(ids.length){toast(ids.length+' Aufnahmen werden nochmal erkannt …');MBUSY={n:ids.length,got:ids.length,ids:ids.slice(),done:0,tot:0};renderMedia();mRecognize(ids)}}
 let MDELQ=[];try{MDELQ=JSON.parse(localStorage.getItem('levamdel')||'[]')||[]}catch(e){MDELQ=[]}
 const mDelSave=()=>{try{localStorage.setItem('levamdel',JSON.stringify(MDELQ))}catch(e){}};
@@ -2796,9 +2801,10 @@ function mLocal(m){if(MFILE[m.id])return true;if(NATIVE()&&!m.id.startsWith('w')
 /* Originale hochladen, damit das andere Handy sie auch verschicken kann */
 let MUPS=null;const MUPW={};window.lvMediaUp=(id,r)=>{const f=MUPW[id];if(f){delete MUPW[id];f(r||{ok:false,err:'leer'})}};
 function mUpN(m,tok){return new Promise(res=>{const k=lname(m);MUPW[k]=res;try{LVApp.mediaUpload(k,LVST.bucket,LVST.path(m.id),tok)}catch(e){delete MUPW[k];res({ok:false,err:String(e&&e.message||e)})}setTimeout(()=>{if(MUPW[k]){delete MUPW[k];res({ok:false,err:'Zeitüberschreitung'})}},300000)})}
-async function mUp(){if(MUPB||MBUSY||!window.LVST||!db)return;MUPB=true;let okN=0,bad=[];try{
- {const pn=MEDIA.filter(x=>!x.url&&!x._uf&&mLocal(x)).length;MUPS=pn?{tot:pn,done:0}:null;if(pn&&curView()==='fotos'&&!MBUSY)renderMedia()}
- for(let n=0;n<200;n++){const m=MEDIA.find(x=>!x.url&&!x._uf&&mLocal(x));if(!m)break;if(n&&MUPS){MUPS.done=Math.min(MUPS.tot,MUPS.done+1);if(!MBUSY)renderMedia()}
+const mUpOk=x=>!x.url&&!x._uf&&mLocal(x)&&!(MBUSY&&x.kind==='v');
+async function mUp(){if(MUPB||!window.LVST||!db)return;MUPB=true;let okN=0,bad=[];try{
+ {const pn=MEDIA.filter(mUpOk).length;MUPS=pn?{tot:pn,done:0}:null;if(pn&&curView()==='fotos'&&!MBUSY)renderMedia()}
+ for(let n=0;n<200;n++){const m=MEDIA.find(mUpOk);if(!m)break;if(n&&MUPS){MUPS.done=Math.min(MUPS.tot,MUPS.done+1);renderMedia()}
  if(NATIVE()&&!m.id.startsWith('w')&&LVApp.mediaUpload&&!MFILE[m.id]){let r;try{r=await mUpN(m,await LVST.token())}catch(e){r={ok:false,err:String(e&&(e.code||e.message)||e)}}
   const cur=MEDIA.find(x=>x.id===m.id);if(r.ok&&cur){cur.url=r.url;cur.ty=r.type||'';okN++;mSave()}else{m._uf=1;if(cur)cur._uf=1;bad.push(r.err||'?')}continue}
  try{let b=MFILE[m.id];if(!b){const r=await fetch(mUrl(m),{cache:'no-store'});if(!r.ok)throw 0;b=await r.blob()}
@@ -2821,8 +2827,8 @@ function mClean(){if((window.LVSA||db)&&!(bookLoaded&&custLoaded))return;const a
 function openMediaAdd(){if(NATIVE()){LVApp.pickMedia();return}let i=$('#mIn');if(!i){i=document.createElement('input');i.type='file';i.id='mIn';i.multiple=true;i.accept='image/*,video/*';i.hidden=true;document.body.appendChild(i);i.onchange=e=>{const fs=[...(e.target.files||[])];i.value='';if(fs.length)mFromFiles(fs)}}i.click()}
 window.lvMediaStart=n=>{if(n<0){toast('Galerie konnte nicht geöffnet werden');return}if(!n)return;MBUSY={n,got:0,ids:[],done:0,tot:0};if(curView()!=='fotos')show('fotos');renderMedia()};
 window.lvMediaIn=o=>{if(!o||!o.id)return;{const dp=MEDIA.find(m=>(o.h&&m.h===o.h)||(o.thumb&&m.thumb===o.thumb&&!m.clip));if(dp&&NATIVE()&&!o.id.startsWith('w')&&!mLocal(dp)){dp.alt=o.id;mSave(true);if(MBUSY){MBUSY.got++;MBUSY.fix=(MBUSY.fix||0)+1}renderMedia();return}}if(MEDIA.some(m=>(o.h&&m.h===o.h)||(o.thumb&&m.thumb===o.thumb&&!m.clip))){try{NATIVE()&&!o.id.startsWith('w')&&LVApp.mediaClear(o.id)}catch(e){}if(MBUSY){MBUSY.got++;MBUSY.dup=(MBUSY.dup||0)+1}renderMedia();return}
- const it={id:o.id,h:o.h||'',kind:o.kind==='v'?'v':'p',thumb:o.thumb||'',dur:+o.dur||0,day:TODAY,ts:o.ts||Date.now(),to:[],sent:{},nk:0,mine:1};MEDIA.push(it);if(MBUSY){MBUSY.got++;MBUSY.ids.push(it.id)}renderMedia()};
-window.lvMediaDone=()=>{mSave();const dup=MBUSY&&MBUSY.dup||0,fx=MBUSY&&MBUSY.fix||0;if(fx){toast(fx+(fx===1?' Aufnahme':' Aufnahmen')+' wiederhergestellt – wird hochgeladen');setTimeout(mUp,800)}else if(dup)toast(dup+(dup===1?' doppelte Aufnahme':' doppelte Aufnahmen')+' übersprungen');mRecognize(MBUSY?MBUSY.ids.slice():[])};
+ const it={id:o.id,h:o.h||'',kind:o.kind==='v'?'v':'p',thumb:o.thumb||'',dur:+o.dur||0,day:TODAY,ts:o.ts||Date.now(),to:[],sent:{},nk:0,mine:1,src:DEVID};MEDIA.push(it);if(MBUSY){MBUSY.got++;MBUSY.ids.push(it.id)}renderMedia()};
+window.lvMediaDone=()=>{mSave();const dup=MBUSY&&MBUSY.dup||0,fx=MBUSY&&MBUSY.fix||0;setTimeout(mUp,300);if(fx){toast(fx+(fx===1?' Aufnahme':' Aufnahmen')+' wiederhergestellt – wird hochgeladen')}else if(dup)toast(dup+(dup===1?' doppelte Aufnahme':' doppelte Aufnahmen')+' übersprungen');mRecognize(MBUSY?MBUSY.ids.slice():[])};
 async function mThumbOf(f){const vid=/^video\//.test(f.type);const url=URL.createObjectURL(f);try{let src;if(vid){src=await new Promise((res,rej)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;v.onloadeddata=()=>{v.currentTime=Math.min(1,(v.duration||2)/2)};v.onseeked=()=>res(v);v.onerror=rej;setTimeout(()=>rej('t'),8000)})}else{src=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url})}
  const w=src.videoWidth||src.naturalWidth,h=src.videoHeight||src.naturalHeight,k=Math.min(1,640/Math.max(w,h));const cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);return{u:cv.toDataURL('image/jpeg',.72),d:vid?src.duration||0:0}}catch(e){return{u:'',d:0}}finally{URL.revokeObjectURL(url)}}
 async function mFromFiles(fs){lvMediaStart(fs.length);for(const f of fs){const id='w'+uid();MFILE[id]=f;const t=await mThumbOf(f);lvMediaIn({id,kind:/^video\//.test(f.type)?'v':'p',thumb:t.u,dur:t.d,ts:Date.now()})}lvMediaDone()}
@@ -2861,7 +2867,7 @@ async function mVideo(v,R,imgs,head){const F=JSON.parse(LVApp.mediaFrames(v.id,4
  for(const card in seen){const T=seen[card].sort((a,b)=>a.t-b.t);const seg=[];T.forEach(x=>{const l=seg[seg.length-1];if(l&&x.t-l.t1<=step*2.2){l.t1=x.t;}else seg.push({t0:x.t,t1:x.t,u:x.u})});
   const cover=seg.reduce((a,s)=>a+(s.t1-s.t0+step),0);
   if(dur<=8||cover>=dur*.8){keep.push(card);continue}
-  for(const s of seg){const t0=Math.max(0,s.t0-step*.7),t1=Math.min(dur,s.t1+step*.9);if(t1-t0<2)continue;const id=LVApp.mediaTrim(v.id,t0,t1);if(id)MEDIA.push({id,kind:'v',thumb:s.u,dur:Math.round((t1-t0)*10)/10,day:TODAY,ts:Date.now(),to:[card],sent:{},clip:1});else keep.push(card)}}
+  for(const s of seg){const t0=Math.max(0,s.t0-step*.7),t1=Math.min(dur,s.t1+step*.9);if(t1-t0<2)continue;const id=LVApp.mediaTrim(v.id,t0,t1);if(id)MEDIA.push({id,kind:'v',thumb:s.u,dur:Math.round((t1-t0)*10)/10,day:TODAY,ts:Date.now(),to:[card],sent:{},clip:1,mine:1,src:DEVID});else keep.push(card)}}
  v.to=[...new Set(keep)];if(!v.to.length&&Object.keys(seen).length){const i=MEDIA.indexOf(v);if(i>=0)MEDIA.splice(i,1);try{LVApp.mediaClear(v.id)}catch(e){}}}
 /* ---- Übersicht: Kacheln ---- */
 function mNew(k){return MEDIA.filter(m=>m.to.includes(k)&&!m.sent[k])}
@@ -2869,8 +2875,8 @@ function mSentToday(k){return MEDIA.some(m=>m.sent[k]&&dayOf(m.sent[k])===TODAY)
 function renderMedia(){const box=$('#mBox');if(!box)return;mClean();const C=mCards();
  let h='';
  if(MBUSY){const pct=MBUSY.tot?Math.round(MBUSY.done/MBUSY.tot*100):Math.round(MBUSY.got/Math.max(1,MBUSY.n)*100);h+=`<div class="mprog"><div><b>${MBUSY.tot?'Tiere werden erkannt …':'Aufnahmen werden geladen …'}</b><span>${MBUSY.tot?MBUSY.done+' von '+MBUSY.tot:MBUSY.got+' von '+MBUSY.n}</span></div><i style="width:${pct}%"></i></div>`}
- if(MUPS&&MUPS.tot){h+=`<div class="mprog"><div><b>Bilder werden hochgeladen – bitte App offen lassen</b><span>${MUPS.done} von ${MUPS.tot}</span></div><i style="width:${Math.round(MUPS.done/MUPS.tot*100)}%"></i></div>`}
- else{const RM=MEDIA.filter(m=>(m.url||!mLocal(m))&&!m.mine),RP=RM.filter(m=>!m.url);if(RP.length)h+=`<div class="mprog wt"><div><b>Bilder kommen noch vom anderen Handy</b><span>${RM.length-RP.length} von ${RM.length} da</span></div><i style="width:${Math.round((RM.length-RP.length)/Math.max(1,RM.length)*100)}%"></i><small>Dafür muss die App auf dem anderen Handy offen sein.</small></div>`}
+ if(MUPS&&MUPS.tot){{const pc=Math.round(MUPS.done/MUPS.tot*100);h+=`<div class="mprog"><div><b>Bilder werden hochgeladen – bitte App kurz offen lassen</b><span>${pc} % (${MUPS.done} von ${MUPS.tot})</span></div><i style="width:${pc}%"></i></div>`}}
+ else{const RM=MEDIA.filter(m=>m.src&&m.src!==DEVID&&(m.url||!mLocal(m))),RP=RM.filter(m=>!m.url);if(RP.length){const pc=Math.round((RM.length-RP.length)/Math.max(1,RM.length)*100);h+=`<div class="mprog wt"><div><b>Bilder werden noch vom anderen Handy hochgeladen</b><span>${pc} % (${RM.length-RP.length} von ${RM.length})</span></div><i style="width:${pc}%"></i><small>Sie kommen automatisch, sobald das andere Handy sie hochgeladen hat.</small></div>`}}
  const NK=MEDIA.filter(m=>!m.to.length);
  if(NK.length&&!MBUSY)h+=`<button type="button" class="mnk" id="mNK"><b>${NK.length} ${NK.length===1?'Aufnahme passt':'Aufnahmen passen'} zu keiner Kundenkartei</b><small>Antippen zum Ansehen – zuordnen oder löschen</small></button>`;
  if(!C.length){box.innerHTML=h+`<div class="mempty"><p><b>Heute sind keine Gäste mit Kundenkartei da.</b></p><p class="note">Eine Kachel erscheint für jeden Gast von der Anreise bis zur Abreise – sobald er eine Kundenkartei hat.</p></div>`;mBind(box);return}
