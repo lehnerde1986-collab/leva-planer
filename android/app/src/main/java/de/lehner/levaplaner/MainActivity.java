@@ -45,6 +45,12 @@ public class MainActivity extends Activity {
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setUserAgentString(s.getUserAgentString() + " LeVaPlanerApp/" + version());
         web.addJavascriptInterface(new Bridge(), "LVApp");
+        // Seiten mit Service Worker: Anfragen laufen über den ServiceWorkerClient – auch dort die eigenen Mediendateien ausliefern
+        try {
+            android.webkit.ServiceWorkerController.getInstance().setServiceWorkerClient(new android.webkit.ServiceWorkerClient() {
+                @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebResourceRequest r) { return MediaHub.serve(MainActivity.this, r); }
+            });
+        } catch (Throwable ignored) {}
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {

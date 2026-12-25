@@ -1183,7 +1183,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612251404';window.LV_VERSION=APP_V;
+ const APP_V='202612251410';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2789,7 +2789,7 @@ function mLocal(m){if(MFILE[m.id])return true;if(NATIVE()&&!m.id.startsWith('w')
 /* Originale hochladen, damit das andere Handy sie auch verschicken kann */
 async function mUp(){if(MUPB||MBUSY||!window.LVST||!db)return;MUPB=true;try{for(let n=0;n<200;n++){const m=MEDIA.find(x=>!x.url&&!x._uf&&mLocal(x));if(!m)break;
  try{let b=MFILE[m.id];if(!b){const r=await fetch(mUrl(m),{cache:'no-store'});if(!r.ok)throw 0;b=await r.blob()}
-  b=await mShrink(b,m);const ty=b.type||(m.kind==='v'?'video/mp4':'image/jpeg');const u=await LVST.put(m.id,b,ty);const cur=MEDIA.find(x=>x.id===m.id);if(cur){cur.url=u;cur.ty=ty;mSave()}}catch(e){m._uf=1}}}finally{MUPB=false}}
+  b=await mShrink(b,m);const ty=b.type||(m.kind==='v'?'video/mp4':'image/jpeg');const u=await LVST.put(m.id,b,ty);const cur=MEDIA.find(x=>x.id===m.id);if(cur){cur.url=u;cur.ty=ty;mSave()}}catch(e){m._uf=1;if(!mUp.warned){mUp.warned=1;toast('Hochladen in den Online-Speicher hat nicht geklappt'+(e&&e.code?' ('+e.code+')':e===0?' (Datei nicht lesbar – bitte App aktualisieren)':''))}}}}finally{MUPB=false}}
 window.lvMediaGot=(id,ok)=>{const f=MGOT[id];if(f){delete MGOT[id];f(!!ok)}};
 function mFetchN(m){return new Promise(res=>{MGOT[m.id]=res;try{LVApp.mediaFetch(m.id,m.url)}catch(e){delete MGOT[m.id];res(false)}setTimeout(()=>{if(MGOT[m.id]){delete MGOT[m.id];res(false)}},180000)})}
 function curView(){const b=document.querySelector('nav button[aria-selected="true"]');return b?b.dataset.v:''}
