@@ -1183,7 +1183,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612251221';window.LV_VERSION=APP_V;
+ const APP_V='202612251344';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2685,7 +2685,7 @@ const petAge=t=>petAgeTxt(t.geb)||t.alter||'';
 async function savePets(cid,tiere){const cur=KUN.find(x=>x.id===cid);if(!cur)return;const pets=tiere.map(t=>t.name).filter(Boolean).join(', ');await putCust({...cur,tiere,photos:[],pets:pets||cur.pets||''});famSoon(800)}
 function openCustK(id){const c=KUN.find(x=>x.id===id);if(!c)return;const T=petsOf(c);const ani=c.animal||'katze';
  openSheetK(sheetHead(esc(c.name))+`<p class="note" style="margin:0 0 10px">${esc((c.count||1)+' '+aw(ani,c.count||1))}${c.type?' · '+(c.type==='einzel'?'Einzelzimmer':'Gruppenzimmer'):''}${c.loc&&LOCN[c.loc]?' · '+esc(LOCN[c.loc]):''}</p>
- <div class="pcards">${T.map((t,i)=>{const P=(t.photos||[]).filter(okImg);const sub=[petAge(t),t.sex==='w'?(ani==='katze'?'Kätzin':'weiblich'):t.sex==='m'?(ani==='katze'?'Kater':'männlich'):'',t.kastr==='ja'?'kastriert':'',t.fell].filter(Boolean).join(' · ');
+ <div class="pcards">${T.map((t,i)=>{const P=(t.photos||[]).filter(okImg);const sub=[petAge(t),t.sex==='w'?(ani==='katze'?'Katze (♀)':'weiblich (♀)'):t.sex==='m'?(ani==='katze'?'Kater (♂)':'männlich (♂)'):'',t.kastr==='ja'?'kastriert':'',t.fell].filter(Boolean).join(' · ');
   return`<button type="button" class="pcard" data-pet="${i}"><span class="kav big">${P[0]?`<img src="${P[0]}" alt="">`:svgI('photo','bi')}</span><span class="ptx"><b>${esc(t.name||'Ohne Namen')}</b><small>${esc(sub||'Profil antippen zum Ausfüllen')}</small>${t.merkmale?`<small class="pmk">✦ ${esc(t.merkmale)}</small>`:''}</span><span class="pch" aria-hidden="true">›</span></button>`}).join('')}</div>
  <button class="btn sec kc-full" id="petAdd">${svgI('plus','bi')}Weiteres Tier hinzufügen</button>
  <label for="cWa" style="margin-top:12px">WhatsApp-Nummer (für Fotos & Videos)</label><div class="mwan"><input id="cWa" inputmode="tel" placeholder="z. B. 0171 2345678" value="${c.wa?'+'+esc(c.wa):''}" autocomplete="off"><button type="button" class="btn sec" id="cWaS">Speichern</button></div>
@@ -2701,7 +2701,7 @@ function openPetK(cid,idx,draft){const c=KUN.find(x=>x.id===cid);if(!c)return;co
  <div class="cph cphe" style="--s:84px">${P.map((u,i)=>`<span class="cphw"><button type="button" class="cphb" data-pbig="${i}" aria-label="Foto ${i+1} groß ansehen"><img src="${u}" alt=""></button><button type="button" class="cphd" data-phd="${i}" aria-label="Foto ${i+1} löschen">×</button></span>`).join('')}${P.length<6?`<label class="cpha" aria-label="Foto hinzufügen"><input type="file" accept="image/*" id="cphIn" hidden multiple>${svgI('plus','bi')}<span>Foto</span></label>`:''}</div>
  ${fld('name','Name','z. B. Minka')}
  <div class="row"><div><label for="pfGebB">Geburtsdatum<span class="gbage" id="pfAge">${t.geb&&petAgeTxt(t.geb,1)?' ('+esc(petAgeTxt(t.geb,1))+')':''}</span></label><input type="hidden" id="pf_geb" value="${esc(t.geb||'')}"><button type="button" class="gbfld" id="pfGebB"><span>${t.geb?esc(gebFmt(t.geb)):'<i>Monat & Jahr wählen</i>'}</span>${kSvg('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')}</button></div><div><label for="pf_alter">oder Alter ca.</label><input id="pf_alter" value="${esc(t.alter||'')}" placeholder="z. B. 5 Jahre"></div></div>
- <span class="kc-lbl">Geschlecht</span><div class="seg" id="pfSx">${sx('w',kat?'Kätzin':'weiblich')}${sx('m',kat?'Kater':'männlich')}</div>
+ <span class="kc-lbl">Geschlecht</span><div class="seg" id="pfSx">${sx('m',kat?'Kater (♂)':'männlich (♂)')}${sx('w',kat?'Katze (♀)':'weiblich (♀)')}</div>
  <span class="kc-lbl">Kastriert</span><div class="seg" id="pfKx">${kx('ja','Ja')}${kx('nein','Nein')}${kx('?','Unbekannt')}</div>
  ${fld('rasse','Rasse',kat?'z. B. Europäisch Kurzhaar':'z. B. Labrador')}
  ${fld('fell','Fellfarbe & Zeichnung','z. B. getigert, weiße Pfoten')}
@@ -3130,7 +3130,7 @@ async function tkImg(b){const o=tkPets(b);if(!o)return'';const{c,T}=o;const ani=
  const wrap=(t,font,w)=>{meas.font=font;const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(wd=>{const tt=line?line+' '+wd:wd;if(meas.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt});if(line)out.push(line)});return out};
  const CW=W-2*P,IP=24;const items=[];
  for(const t of T){const img=await ld((t.photos||[]).filter(okImg)[0]);
-  const chips=[t.sex==='w'?(kat?'♀ Kätzin':'♀ weiblich'):t.sex==='m'?(kat?'♂ Kater':'♂ männlich'):'',t.kastr==='ja'?'kastriert':t.kastr==='nein'?'nicht kastriert':'',petAge(t)].filter(Boolean);
+  const chips=[t.sex==='w'?(kat?'Katze (♀)':'weiblich (♀)'):t.sex==='m'?(kat?'Kater (♂)':'männlich (♂)'):'',t.kastr==='ja'?'kastriert':t.kastr==='nein'?'nicht kastriert':'',petAge(t)].filter(Boolean);
   const tx=img?IP+PH+22:IP,tw=CW-tx-IP;const name=wrap(t.name||'Ohne Namen','800 40px '+F,tw);const rf=[t.rasse,t.fell].filter(Boolean).join(' · ');const rfl=rf?wrap(rf,'500 22px '+F,tw):[];
   meas.font='700 19px '+F;const cl=[];let cx=0,cy=0;chips.forEach(ch=>{const cw=meas.measureText(ch).width+26;if(cx&&cx+cw>tw){cx=0;cy+=40}cl.push({ch,x:cx,y:cy,w:cw});cx+=cw+8});
   const headH=name.length*46+(rfl.length?rfl.length*28+4:0)+(cl.length?cy+44:0);const top=Math.max(img?PH:0,headH);
@@ -3156,7 +3156,7 @@ async function tkImg(b){const o=tkPets(b);if(!o)return'';const{c,T}=o;const ani=
   y+=it.h+20});
  return cv.toDataURL('image/jpeg',.84)}
 function tkHtml(b){const o=tkPets(b);if(!o)return'';const{c,T}=o;const ani=c.animal||'katze',kat=ani==='katze';
- return T.map(t=>{const ph=(t.photos||[]).filter(okImg)[0];const sub=[t.sex==='w'?(kat?'Kätzin':'weiblich'):t.sex==='m'?(kat?'Kater':'männlich'):'',t.kastr==='ja'?'kastriert':t.kastr==='nein'?'nicht kastriert':'',petAge(t)].filter(Boolean).join(' · ');const rf=[t.rasse,t.fell].filter(Boolean).join(', ');
+ return T.map(t=>{const ph=(t.photos||[]).filter(okImg)[0];const sub=[t.sex==='w'?(kat?'Katze (♀)':'weiblich (♀)'):t.sex==='m'?(kat?'Kater (♂)':'männlich (♂)'):'',t.kastr==='ja'?'kastriert':t.kastr==='nein'?'nicht kastriert':'',petAge(t)].filter(Boolean).join(' · ');const rf=[t.rasse,t.fell].filter(Boolean).join(', ');
   const row=(l,v)=>v&&String(v).trim()?`<div class="wgtkl"><i>${l}</i><span>${esc(v)}</span></div>`:'';
   const det=(t.gesund&&String(t.gesund).trim()?`<div class="tkw">💊 ${esc(t.gesund)}</div>`:'')+row('Erkennen',t.merkmale)+row('Futter',t.futter)+row('Wesen',t.charakter)+row('Tierarzt',t.tierarzt)+row('Notizen',t.notiz);
   const head=`${ph?`<img class="wgtkph" src="${ph}" alt="Foto von ${esc(t.name||'')}">`:`<span class="wgtkph wgtkno">${kat?'🐱':ani==='hund'?'🐶':'🐾'}</span>`}<span class="wgtkt"><b>${esc(t.name||'Ohne Namen')}${t.gesund&&String(t.gesund).trim()?' <em title="Medikamente">💊</em>':''}</b>${sub?`<small>${esc(sub)}</small>`:''}${rf?`<small>${esc(rf)}</small>`:''}</span>`;
@@ -3294,7 +3294,7 @@ function tkPills(c,petStr){if(!c)return'';const L=petsFor(c,petStr).filter(([t])
  return`<div class="tkrow">${L.map(([t,i])=>{const ph=(t.photos||[]).filter(okImg)[0];return`<button type="button" class="tkp" data-tkc="${esc(c.id)}" data-tki="${i}" aria-label="Tierkarte von ${esc(t.name||c.name)} öffnen"><span class="tkav">${ph?`<img src="${ph}" alt="">`:'🐾'}</span><span class="tkt"><b>Tierkarte</b><small>${esc(t.name||'')}</small></span><span class="pch" aria-hidden="true">›</span></button>`}).join('')}</div>`}
 function tkOff(c,i){if(!Array.isArray(c.tiere)||!c.tiere.length)return 0;let o=(c.photos||[]).filter(okImg).length;for(let k=0;k<i;k++)o+=(c.tiere[k].photos||[]).filter(okImg).length;return o}
 function openTK(cid,i){const c=KUN.find(x=>x.id===cid);if(!c)return;const t=petsOf(c)[i];if(!t)return;const ani=c.animal||'katze',kat=ani==='katze';const P=(t.photos||[]).filter(okImg),off=tkOff(c,i);
- const sub=[t.sex==='w'?(kat?'Kätzin':'weiblich'):t.sex==='m'?(kat?'Kater':'männlich'):'',t.kastr==='ja'?'kastriert':t.kastr==='nein'?'nicht kastriert':'',petAge(t),[t.rasse,t.fell].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+ const sub=[t.sex==='w'?(kat?'Katze (♀)':'weiblich (♀)'):t.sex==='m'?(kat?'Kater (♂)':'männlich (♂)'):'',t.kastr==='ja'?'kastriert':t.kastr==='nein'?'nicht kastriert':'',petAge(t),[t.rasse,t.fell].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
  const row=(l,v)=>v&&String(v).trim()?`<div class="tkl"><i>${l}</i>${esc(v)}</div>`:'';
  document.querySelectorAll('.tkov:not(.sameov)').forEach(x=>x.remove());const ov=document.createElement('div');ov.className='tkov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Tierkarte '+(t.name||''));
  ov.innerHTML=`<div class="tkc"><div class="tkh"><div style="min-width:0"><small class="tkk">Tierkarte · ${esc(c.name)}</small><h3>${kat?'🐱':ani==='hund'?'🐶':'🐾'} ${esc(t.name||'Ohne Namen')}</h3></div><button type="button" class="kc-x" data-tkx aria-label="Schließen">${XSV}</button></div>
