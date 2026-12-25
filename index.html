@@ -1177,13 +1177,13 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
  window.claude={use:async k=>{if(k==='db'){try{return wrap(await init())}catch(e){console.log('Sync aus',e);window.__syncState='Kein Sync: '+((e&&(e.code||e.message))||'Fehler');return null}}return null}};
  const fp=(c,k)=>'data/users/'+String(c).trim().toUpperCase()+'/lehners/'+k;
  window.LVST={put:async(id,blob,type)=>{await init();const r=firebase.storage().ref('leva/media/'+code+'/'+id);await r.put(blob,type?{contentType:type}:undefined);return await r.getDownloadURL()},
-  del:async id=>{try{await init();await firebase.storage().ref('leva/media/'+code+'/'+id).delete()}catch(e){}}};
+  del:async id=>{await init();try{await firebase.storage().ref('leva/media/'+code+'/'+id).delete()}catch(e){if(e&&e.code==='storage/object-not-found')return;throw e}}};
  window.LVFAM={list:async(c,k)=>{const fs=await init();const q=await fs.collection(fp(c,k)).get();return q.docs.map(d=>({...d.data(),id:d.id}))},
   get:async(c,k,id)=>{const fs=await init();const x=await fs.collection(fp(c,k)).doc(id).get();return x.exists?x.data():null},
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612251152';window.LV_VERSION=APP_V;
+ const APP_V='202612251221';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1220,6 +1220,9 @@ const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const TODAY=ds(new Date());
+/* Neuer Tag, während die App offen ist: neu laden (nur wenn gerade kein Fenster offen ist) */
+setInterval(()=>{try{if(ds(new Date())===TODAY||document.documentElement.classList.contains('wgpop'))return;const m=document.getElementById('modal');if(m&&m.classList.contains('on'))return;if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;location.reload()}catch(e){}},60000);
+document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&ds(new Date())!==TODAY&&!document.documentElement.classList.contains('wgpop')){const m=document.getElementById('modal');if(!(m&&m.classList.contains('on')))location.reload()}}catch(e){}});
 const days=(a,b)=>{const r=[];if(!a||!b||b<a)return r;for(let d=pd(a);ds(d)<=b;d=add(d,1))r.push(ds(d));return r};
 const dm=s=>{const d=pd(s);return d.getDate()+'.'+(d.getMonth()+1)+'.'};
 const dmy=s=>{const d=pd(s);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getFullYear()).slice(2)};
@@ -2070,7 +2073,7 @@ function applyRooms(list){if(!Array.isArray(list))return;ROOMS=ROOMS.map(r=>{con
 
 // ---- Google Kalender ----
 const GS="const SECRET='__SECRET__';\n// LeVa Pensionsplaner -> Google Kalender \u201ePensionsplaner\u201c (Version 2: je Tag ein Termin zur festen Stunde)\nconst TZ='Europe/Berlin';\nfunction doGet(){return out({ok:true,app:'LeVa Pensionsplaner',version:2})}\nfunction doPost(e){\n  const lock=LockService.getScriptLock();lock.waitLock(25000);\n  try{\n    const d=JSON.parse(e.postData.contents);\n    if(d.k!==SECRET)return out({ok:false,err:'Schl\u00fcssel falsch'});\n    const cal=getCal(),props=PropertiesService.getScriptProperties();\n    const map=JSON.parse(props.getProperty('map')||'{}'),seen={};let n=0;\n    (d.bookings||[]).forEach(function(b){\n      seen[b.id]=1;const h=JSON.stringify(b),m=map[b.id];\n      if(m&&m.h===h&&m.v===2)return;\n      if(m)remove(cal,m);\n      const hr=Math.max(0,Math.min(23,+b.hour||8)),hh=('0'+hr).slice(-2),he=('0'+(hr+1)).slice(-2);\n      const s=Utilities.parseDate(b.from+' '+hh+':00',TZ,'yyyy-MM-dd HH:mm'),t=Utilities.parseDate(b.from+' '+he+':00',TZ,'yyyy-MM-dd HH:mm');\n      const opt={description:b.desc};let rec;\n      if(b.to>b.from){const until=Utilities.parseDate(b.to+' 23:59',TZ,'yyyy-MM-dd HH:mm');\n        const ser=cal.createEventSeries(b.title,s,t,CalendarApp.newRecurrence().addDailyRule().until(until),opt);if(b.color)ser.setColor(String(b.color));rec={s:ser.getId()};}\n      else{const ev=cal.createEvent(b.title,s,t,opt);if(b.color)ev.setColor(String(b.color));rec={e:ev.getId()};}\n      rec.h=h;rec.v=2;map[b.id]=rec;n++;\n    });\n    Object.keys(map).forEach(function(id){if(!seen[id]){remove(cal,map[id]);delete map[id];n++}});\n    props.setProperty('map',JSON.stringify(map));\n    return out({ok:true,geaendert:n,gesamt:(d.bookings||[]).length,version:2});\n  }finally{lock.releaseLock()}\n}\nfunction remove(cal,m){try{if(m.s){const x=cal.getEventSeriesById(m.s);if(x)x.deleteEventSeries()}else if(m.e){const x=cal.getEventById(m.e);if(x)x.deleteEvent()}}catch(x){}}\nfunction getCal(){const p=PropertiesService.getScriptProperties();const id=p.getProperty('cal');let c=id?CalendarApp.getCalendarById(id):null;\n  if(!c){c=CalendarApp.createCalendar('Pensionsplaner',{color:'#7CB342'});p.setProperty('cal',c.getId())}return c}\nfunction out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}\nfunction einrichten(){getCal()}\n";
-let GC={url:'',secret:''},bookLoaded=false,gcT=null;
+let GC={url:'',secret:''},bookLoaded=false,custLoaded=false,gcT=null;
 const GCOL=[[1,'#7986cb'],[2,'#33b679'],[3,'#8e24aa'],[4,'#e67c73'],[5,'#f6bf26'],[6,'#f4511e'],[7,'#039be5'],[8,'#616161'],[9,'#3f51b5'],[10,'#0b8043'],[11,'#d50000']];
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function gColor(hex){const a=rgb(hex);let best=1,bd=1e9;for(const[i,h]of GCOL){const b=rgb(h);const d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<bd){bd=d;best=i}}return best}
@@ -2753,7 +2756,7 @@ const MFILE={};let MBUSY=null,MSEL=new Set();const MTXT={};
  // vorhandene Doppelte entfernen (gleiche Datei = gleiches Vorschaubild); das ältere bleibt
  MEDIA.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(m=>{const k=m.clip?'c'+m.id:(m.h||m.thumb);if(k&&seen.has(k)){const o=seen.get(k);m.to.forEach(t=>{if(!o.to.includes(t))o.to.push(t)});gone.push(m.id)}else{seen.set(k,m);keep.push(m.id)}});
  if(gone.length){const G=new Set(gone);MEDIA=MEDIA.filter(m=>!G.has(m.id));setTimeout(()=>{try{window.LVApp&&LVApp.mediaClear&&LVApp.mediaClear(gone.filter(x=>!x.startsWith('w')).join(','))}catch(e){}},1500)}
- if(localStorage.getItem('levamfix1')!=='1'&&new Date().toISOString().slice(0,10)<='2026-12-24'){let n=0;const tr=()=>{try{const c=(typeof KUN!=='undefined'?KUN:[]).find(x=>/chebli/i.test(x.name||''));if(c){MEDIA.forEach(m=>{if(m.sent&&m.sent[c.id]&&ds(new Date(m.sent[c.id]))===TODAY)delete m.sent[c.id]});mSave();renderMedia();localStorage.setItem('levamfix1','1')}else if(n++<20)setTimeout(tr,3000)}catch(e){}};setTimeout(tr,3000)}
+
  if(gone.length)mSave()}catch(e){}})();
 function mSave(nosync){try{localStorage.setItem('levamedia',JSON.stringify(MEDIA.map(m=>{const o={...m};delete o._u;delete o._uf;return o})))}catch(e){toast('Speicher fast voll – bitte alte Fotos löschen')}if(!nosync)mSync()}
 /* Sync zwischen den Handys: Einträge über die Datenbank, Originaldateien über den Online-Speicher */
@@ -2762,7 +2765,7 @@ try{MSYNC=JSON.parse(localStorage.getItem('levamsync')||'{}')||{}}catch(e){MSYNC
 const mPick=m=>{const o={};MF.forEach(k=>{if(m[k]!==undefined)o[k]=m[k]});return o};
 function mSync(){if(!db||!MREADY)return;const now=new Set();let ch=false;
  MEDIA.forEach(m=>{now.add(m.id);const j=JSON.stringify(mPick(m));if(MSYNC[m.id]!==j){MSYNC[m.id]=j;m.sy=1;ch=true;db.collection('media').doc(m.id).set(mPick(m)).catch(syncErr)}});
- Object.keys(MSYNC).forEach(id=>{if(!now.has(id)){delete MSYNC[id];ch=true;db.collection('media').doc(id).delete().catch(()=>{});try{window.LVST&&LVST.del(id)}catch(e){}}});
+ Object.keys(MSYNC).forEach(id=>{if(!now.has(id)){delete MSYNC[id];ch=true;db.collection('media').doc(id).delete().catch(()=>{});mDelFile(id)}});
  if(ch)try{localStorage.setItem('levamsync',JSON.stringify(MSYNC))}catch(e){}}
 function mRemote(s){const FC=!!(s.metadata&&s.metadata.fromCache);const R=new Map(s.docs.map(d=>{const o=d.data()||{};return[o.id||d.id,o]}));const old=new Map(MEDIA.map(m=>[m.id,m]));const gone=[];const L=[];
  R.forEach((r,id)=>{const l=old.get(id);L.push({...r,to:Array.isArray(r.to)?r.to:[],sent:r.sent&&typeof r.sent==='object'?r.sent:{},sy:1,_u:l&&l._u});MSYNC[id]=JSON.stringify(mPick(r))});
@@ -2771,12 +2774,22 @@ function mRemote(s){const FC=!!(s.metadata&&s.metadata.fromCache);const R=new Ma
  MEDIA=L;if(gone.length){MSEL=new Set([...MSEL].filter(x=>!gone.includes(x)));try{NATIVE()&&LVApp.mediaClear(gone.filter(x=>!x.startsWith('w')).join(','))}catch(e){}}
  try{localStorage.setItem('levamsync',JSON.stringify(MSYNC))}catch(e){}
  if(!FC)MREADY=true;
- mSave(true);if(MREADY){mSync();mUp()}if(!MBUSY)renderMedia()}
+ mSave(true);if(MREADY){mSync();mUp();mDelRun()}if(!MBUSY)renderMedia()}
+let MDELQ=[];try{MDELQ=JSON.parse(localStorage.getItem('levamdel')||'[]')||[]}catch(e){MDELQ=[]}
+const mDelSave=()=>{try{localStorage.setItem('levamdel',JSON.stringify(MDELQ))}catch(e){}};
+function mDelFile(id){if(!MDELQ.includes(id)){MDELQ.push(id);mDelSave()}mDelRun()}
+let MDELB=false;async function mDelRun(){if(MDELB||!window.LVST||!MDELQ.length)return;MDELB=true;try{for(const id of MDELQ.slice()){try{await LVST.del(id);MDELQ=MDELQ.filter(x=>x!==id);mDelSave()}catch(e){}}}finally{MDELB=false}}
+setInterval(()=>{if(navigator.onLine!==false)mDelRun()},5*60000);window.addEventListener('online',()=>setTimeout(mDelRun,2000));
+/* 2: Fotos vor dem Hochladen verkleinern (lange Kante 2000 px, JPEG) – das Original auf dem Handy bleibt */
+async function mShrink(b,m){try{if(m.kind!=='p')return b;const jp=/\.(jpe?g)$/i.test(m.id)||(m.id.startsWith('w')&&/jpe?g/i.test(b.type||''));if(!jp)return b;
+ let bm=null;try{bm=await createImageBitmap(b,{imageOrientation:'from-image'})}catch(e){bm=null}if(!bm)return b;const L=2000,k=Math.min(1,L/Math.max(bm.width,bm.height));if(k>=1&&b.size<1.5e6){bm.close&&bm.close();return b}
+ const cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);bm.close&&bm.close();
+ const out=await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));return out&&out.size<b.size?out:b}catch(e){return b}}
 function mLocal(m){if(MFILE[m.id])return true;if(NATIVE()&&!m.id.startsWith('w')){try{return!LVApp.mediaHas||LVApp.mediaHas(m.id)}catch(e){return false}}return false}
 /* Originale hochladen, damit das andere Handy sie auch verschicken kann */
 async function mUp(){if(MUPB||MBUSY||!window.LVST||!db)return;MUPB=true;try{for(let n=0;n<200;n++){const m=MEDIA.find(x=>!x.url&&!x._uf&&mLocal(x));if(!m)break;
  try{let b=MFILE[m.id];if(!b){const r=await fetch(mUrl(m),{cache:'no-store'});if(!r.ok)throw 0;b=await r.blob()}
-  const ty=b.type||(m.kind==='v'?'video/mp4':'image/jpeg');const u=await LVST.put(m.id,b,ty);const cur=MEDIA.find(x=>x.id===m.id);if(cur){cur.url=u;cur.ty=ty;mSave()}}catch(e){m._uf=1}}}finally{MUPB=false}}
+  b=await mShrink(b,m);const ty=b.type||(m.kind==='v'?'video/mp4':'image/jpeg');const u=await LVST.put(m.id,b,ty);const cur=MEDIA.find(x=>x.id===m.id);if(cur){cur.url=u;cur.ty=ty;mSave()}}catch(e){m._uf=1}}}finally{MUPB=false}}
 window.lvMediaGot=(id,ok)=>{const f=MGOT[id];if(f){delete MGOT[id];f(!!ok)}};
 function mFetchN(m){return new Promise(res=>{MGOT[m.id]=res;try{LVApp.mediaFetch(m.id,m.url)}catch(e){delete MGOT[m.id];res(false)}setTimeout(()=>{if(MGOT[m.id]){delete MGOT[m.id];res(false)}},180000)})}
 function curView(){const b=document.querySelector('nav button[aria-selected="true"]');return b?b.dataset.v:''}
@@ -2787,7 +2800,8 @@ function mUrl(m){if(MFILE[m.id]){if(!m._u)m._u=URL.createObjectURL(MFILE[m.id]);
 const dayOf=ts=>ds(new Date(ts));
 /* Gäste-Karten: jede Buchung mit Kundenkartei, von Anreise bis Abreise */
 function mCards(){const M=new Map();for(const b of BOOK){if(!(b.from<=TODAY&&TODAY<=b.to))continue;const c=custOf(b.name);if(!c)continue;const k=c.id;const o=M.get(k)||{key:k,c,B:[],from:b.from,to:b.to};o.B.push(b);if(b.from<o.from)o.from=b.from;if(b.to>o.to)o.to=b.to;M.set(k,o)}return[...M.values()]}
-function mClean(){const act=new Set(mCards().map(x=>x.key));const gone=[];MEDIA=MEDIA.filter(m=>{if(m.to.length){m.to=m.to.filter(k=>act.has(k));if(!m.to.length){gone.push(m.id);return false}}else if(m.day&&m.day<ds(add(pd(TODAY),-2))){gone.push(m.id);return false}return true});if(gone.length){try{NATIVE()&&LVApp.mediaClear(gone.filter(x=>!x.startsWith('w')).join(','))}catch(e){}mSave()}}
+/* Erst löschen, wenn Buchungen und Kundenkartei sicher vom Server geladen sind – sonst gelten alle Gäste als abgereist */
+function mClean(){if((window.LVSA||db)&&!(bookLoaded&&custLoaded))return;const act=new Set(mCards().map(x=>x.key));const gone=[];MEDIA=MEDIA.filter(m=>{if(m.to.length){m.to=m.to.filter(k=>act.has(k));if(!m.to.length){gone.push(m.id);return false}}else if(m.day&&m.day<ds(add(pd(TODAY),-2))){gone.push(m.id);return false}return true});if(gone.length){try{NATIVE()&&LVApp.mediaClear(gone.filter(x=>!x.startsWith('w')).join(','))}catch(e){}mSave()}}
 function openMediaAdd(){if(NATIVE()){LVApp.pickMedia();return}let i=$('#mIn');if(!i){i=document.createElement('input');i.type='file';i.id='mIn';i.multiple=true;i.accept='image/*,video/*';i.hidden=true;document.body.appendChild(i);i.onchange=e=>{const fs=[...(e.target.files||[])];i.value='';if(fs.length)mFromFiles(fs)}}i.click()}
 window.lvMediaStart=n=>{if(n<0){toast('Galerie konnte nicht geöffnet werden');return}if(!n)return;MBUSY={n,got:0,ids:[],done:0,tot:0};if(curView()!=='fotos')show('fotos');renderMedia()};
 window.lvMediaIn=o=>{if(!o||!o.id)return;if(MEDIA.some(m=>(o.h&&m.h===o.h)||(o.thumb&&m.thumb===o.thumb&&!m.clip))){try{NATIVE()&&!o.id.startsWith('w')&&LVApp.mediaClear(o.id)}catch(e){}if(MBUSY){MBUSY.got++;MBUSY.dup=(MBUSY.dup||0)+1}renderMedia();return}
@@ -3380,9 +3394,9 @@ lsLoad();renderTarEd();renderTx();renderKun();setTimeout(()=>{if(!db)cleanup()},
  const fail=e=>syncErr(e);const ok=()=>{if(!window.__syncState||/verbunden/.test(window.__syncState)){window.__syncState='Sync verbunden';const el=document.getElementById('syncSt');if(el)el.textContent=window.__syncState}};
  db.doc('settings/tarife').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)){TAR=mergeTar(s.data().list);lsSave();renderTarEd();renderCalc();renderTasks()}},fail);
  db.doc('settings/texte').onSnapshot(s=>{if(s.exists){TX={...s.data()};lsSave();renderTx()}},fail);
- db.collection('customers').onSnapshot(s=>{KUN=s.docs.map(x=>x.data());lsSave();renderKun()},fail);
+ db.collection('customers').onSnapshot(s=>{KUN=s.docs.map(x=>x.data());lsSave();renderKun();if(!s.metadata.fromCache&&!custLoaded){custLoaded=true;setTimeout(()=>{try{renderMedia()}catch(e){}},300)}},fail);
  db.collection('requests').onSnapshot(s=>{ok();REQ=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache)setTimeout(cleanup,1500)},fail);
- db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());famBookSeen=true;lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first){gcSync();setTimeout(fixPaidBooks,2500)}}famSoon()},fail);
+ db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());famBookSeen=true;lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first){gcSync();setTimeout(fixPaidBooks,2500);setTimeout(()=>{try{renderMedia()}catch(e){}},300)}}famSoon()},fail);
  db.doc('settings/keysafe').onSnapshot(s=>{if(s.exists){KSAFE=String((s.data()||{}).code||'');try{localStorage.setItem('levaksafe',KSAFE)}catch(e){}renderKsafe()}},fail);
  db.doc('settings/roomimg').onSnapshot(s=>{if(s.exists){RIMG={...s.data()};try{localStorage.setItem('levarimg',JSON.stringify(RIMG))}catch(e){}renderRimgEd()}},fail);
  db.collection('media').onSnapshot(s=>{try{mRemote(s)}catch(e){console.log(e)}},fail);
