@@ -1183,7 +1183,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612251454';window.LV_VERSION=APP_V;
+ const APP_V='202612251539';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2906,8 +2906,8 @@ function openMCard(key){const cd=mCards().find(x=>x.key===key);if(!cd)return;con
  const sd=$('#mSend');if(sd)sd.onclick=()=>mSend(key,L.filter(m=>MSEL.has(m.id)),($('#mTxt')||{}).value||'',true);
  sh.querySelectorAll('[data-mre]').forEach(b=>b.onclick=()=>mSend(key,byDay[b.dataset.mre],mGreet(c),false))}
 async function mSend(key,L,txt,mark){const c=KUN.find(x=>x.id===key);if(!c||!L.length)return;
- if(NATIVE()&&LVApp.mediaShare){const miss=L.filter(m=>!m.id.startsWith('w')&&!mLocal(m));
-  if(miss.length){const nu=miss.filter(m=>!m.url);if(nu.length){toast(nu.length===L.length?'Wird noch vom anderen Handy hochgeladen – bitte gleich nochmal versuchen':nu.length+' noch nicht hochgeladen – die anderen werden verschickt')}
+ if(NATIVE()&&LVApp.mediaShare){for(const m of L){if(m.url||mLocal(m)||!db)continue;try{const d=await db.collection('media').doc(m.id).get();const o=d.exists&&d.data();if(o&&o.url){m.url=o.url;m.ty=o.ty||m.ty;MSYNC[m.id]=hj(JSON.stringify(mPick(m)))}}catch(e){}}const miss=L.filter(m=>!m.id.startsWith('w')&&!mLocal(m));
+  if(miss.length){const nu=miss.filter(m=>!m.url);if(nu.length){toast(nu.length===L.length?(nu.length===1?'Diese Aufnahme ist':'Diese '+nu.length+' Aufnahmen sind')+' noch nicht im Online-Speicher – bitte auf dem Handy, das sie hinzugefügt hat, die App öffnen':nu.length+' von '+L.length+' noch nicht im Online-Speicher – die anderen werden verschickt')}
    const dl=miss.filter(m=>m.url);if(dl.length){if(!LVApp.mediaFetch){toast('Bitte die App aktualisieren, dann klappt das Verschicken auch hier');return}toast(dl.length===1?'Wird geladen …':dl.length+' werden geladen …');for(const m of dl)await mFetchN(m)}}
   const ok=L.filter(m=>m.id.startsWith('w')?false:mLocal(m));if(!ok.length){if(!miss.length)toast('Die Dateien sind nicht mehr da – bitte neu hochladen');else if(miss.some(m=>m.url))toast('Laden hat nicht geklappt – bitte Internet prüfen');return}
   LVApp.mediaShare(ok.map(m=>lname(m)).join(','),c.wa||'',txt,waPref());L=ok}
