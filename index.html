@@ -883,7 +883,7 @@ html.wgpop body:has(#modal.on)::before{display:none}
 .wgtkt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.wgtkt b{font-size:20px;font-weight:800;line-height:1.15}.wgtkt b em{font-style:normal;font-size:16px}.wgtkt small{font-size:14px;color:#5b5b55;line-height:1.3}
 .wgtkd{padding:2px 14px 12px}.wgtkd .tkw{margin:0 0 8px;color:#5a3b00}
 .wgtkl{display:grid;grid-template-columns:86px 1fr;gap:8px;padding:5px 0;border-top:1px solid #ece5d6;font-size:15px;line-height:1.35}.wgtkl i{font-style:normal;font-weight:700;color:#8a8172;font-size:13px;padding-top:1px}
-.mprog{background:#333;border-radius:2px;padding:10px 12px;margin:0 0 12px;position:relative;overflow:hidden}.mprog div{display:flex;justify-content:space-between;gap:10px;position:relative;z-index:1}.mprog i{position:absolute;left:0;top:0;bottom:0;background:#2f6b3f;transition:width .3s}.mprog div b{min-width:0}.mprog div span{flex:none}.mprog.wt i{background:#2b4f6b}.mprog small{display:block;position:relative;z-index:1;margin-top:4px;font-size:12.5px;opacity:.85}
+.mprog{background:#333;border-radius:2px;padding:10px 12px;margin:0 0 12px;position:relative;overflow:hidden}.mprog div{display:flex;justify-content:space-between;gap:10px;position:relative;z-index:1}.mprog i{position:absolute;left:0;top:0;bottom:0;background:#2f6b3f;transition:width .3s}.mprog div b{min-width:0}.mprog div span{flex:none}.mprog.wt i{background:#2b4f6b}.mprog .mpt{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden;text-decoration:none;position:relative;z-index:1}.mprog .mpt i{position:static;display:block;height:100%;border-radius:3px;background:#5fb36f;transition:width .3s}.mprog.wt .mpt i{background:#6aa6d6}.mprog small{display:block;position:relative;z-index:1;margin-top:4px;font-size:12.5px;opacity:.85}
 .mempty{text-align:center;padding:24px 10px}.mtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .mtab{border:1.5px solid var(--line);background:#2f2f33;color:var(--ink);border-radius:2px;padding:8px 12px;font:700 15px "Fira Sans",sans-serif;cursor:pointer;display:inline-flex;gap:6px;align-items:center}.mtab small{background:#4a4a4f;border-radius:999px;padding:1px 7px;font-size:12px}
 .mtab[aria-selected=true]{background:#b5d9a5;color:#173d12;border-color:#b5d9a5}.mtab[aria-selected=true] small{background:#2f6b3f;color:#fff}.mtab.uns{border-color:#e8a317}.mtab.uns[aria-selected=true]{background:#f3c96a;color:#3a2400;border-color:#f3c96a}.mtab.sent{opacity:.7}
@@ -1183,7 +1183,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612251623';window.LV_VERSION=APP_V;
+ const APP_V='202612251636';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2760,7 +2760,7 @@ const MFILE={};let MBUSY=null,MSEL=new Set();const MTXT={};
  if(gone.length)mSave()}catch(e){}})();
 function mSave(nosync){try{localStorage.setItem('levamedia',JSON.stringify(MEDIA.map(m=>{const o={...m};delete o._u;delete o._uf;return o})))}catch(e){toast('Speicher fast voll – bitte alte Fotos löschen')}if(!nosync)mSync()}
 /* Sync zwischen den Handys: Einträge über die Datenbank, Originaldateien über den Online-Speicher */
-const MF=['id','h','kind','thumb','dur','day','ts','to','sent','clip','nk','url','ty','src'];
+const MF=['id','h','kind','thumb','dur','day','ts','to','sent','clip','nk','url','ty','src','rec','bt'];
 let DEVID='';try{DEVID=localStorage.getItem('levadev')||'';if(!DEVID){DEVID='d'+Math.random().toString(36).slice(2,10);localStorage.setItem('levadev',DEVID)}}catch(e){DEVID='d0'}let MSYNC={},MREADY=false,MUPB=false;const MGOT={};
 const hj=x=>{let h=5381;for(let i=0;i<x.length;i++)h=((h*33)^x.charCodeAt(i))>>>0;return x.length+':'+h.toString(36)};
 try{MSYNC=JSON.parse(localStorage.getItem('levamsync')||'{}')||{};for(const k in MSYNC)if(String(MSYNC[k]).length>40)MSYNC[k]=hj(String(MSYNC[k]))}catch(e){MSYNC={}}
@@ -2781,7 +2781,7 @@ function mRemote(s){if(MRESETTING)return;const FC=!!(s.metadata&&s.metadata.from
  if(!FC)MREADY=true;
  mSave(true);if(MREADY){mSync();mUp();mDelRun();if(!FC){setTimeout(mReRec,1500);setTimeout(mLost,4000)}}if(!MBUSY)renderMedia()}
 /* Einmalig: Aufnahmen, die wegen eines Fehlers keiner Kundenkartei zugeordnet wurden, nochmal erkennen lassen */
-function mLost(){if(MBUSY||MUPB||!MREADY)return;const own=x=>x.src===DEVID||(!x.src&&localStorage.getItem('levamclean2')!=='1');
+function mLost(){if(MBUSY||!MREADY)return;{let ch=false;MEDIA.forEach(x=>{if(x.rec&&x.src===DEVID){delete x.rec;if(!x.to.length)x.nk=1;ch=true}});if(ch){mSave();renderMedia()}}if(MUPB)return;const own=x=>x.src===DEVID||(!x.src&&localStorage.getItem('levamclean2')!=='1');
  const L=MEDIA.filter(x=>!x.url&&!mLocal(x)&&own(x)&&!(x.ts&&Date.now()-x.ts<60000&&x.src===DEVID));try{localStorage.setItem('levamclean2','1')}catch(e){}
  if(!L.length)return;const ids=new Set(L.map(x=>x.id));MEDIA=MEDIA.filter(x=>!ids.has(x.id));MSEL=new Set([...MSEL].filter(x=>!ids.has(x)));mSave();renderMedia();
  toast(L.length+(L.length===1?' Aufnahme konnte':' Aufnahmen konnten')+' nicht mehr hochgeladen werden und wurde'+(L.length===1?'':'n')+' entfernt – bitte nochmal über + hinzufügen')}
@@ -2804,11 +2804,13 @@ function mUpN(m,tok){return new Promise(res=>{const k=lname(m);MUPW[k]=res;try{L
 const mUpOk=x=>!x.url&&!x._uf&&mLocal(x)&&!(MBUSY&&x.kind==='v');
 async function mUp(){if(MUPB||!window.LVST||!db)return;MUPB=true;let okN=0,bad=[];try{
  {const pn=MEDIA.filter(mUpOk).length;MUPS=pn?{tot:pn,done:0}:null;if(pn&&curView()==='fotos'&&!MBUSY)renderMedia()}
- for(let n=0;n<200;n++){const m=MEDIA.find(mUpOk);if(!m)break;if(n&&MUPS){MUPS.done=Math.min(MUPS.tot,MUPS.done+1);renderMedia()}
+ const UPING=new Set();const one=async m=>{
  if(NATIVE()&&!m.id.startsWith('w')&&LVApp.mediaUpload&&!MFILE[m.id]){let r;try{r=await mUpN(m,await LVST.token())}catch(e){r={ok:false,err:String(e&&(e.code||e.message)||e)}}
-  const cur=MEDIA.find(x=>x.id===m.id);if(r.ok&&cur){cur.url=r.url;cur.ty=r.type||'';okN++;mSave()}else{m._uf=1;if(cur)cur._uf=1;bad.push(r.err||'?')}continue}
+  const cur=MEDIA.find(x=>x.id===m.id);if(r.ok&&cur){cur.url=r.url;cur.ty=r.type||'';okN++;mSave()}else{m._uf=1;if(cur)cur._uf=1;bad.push(r.err||'?')}return}
  try{let b=MFILE[m.id];if(!b){const r=await fetch(mUrl(m),{cache:'no-store'});if(!r.ok)throw 0;b=await r.blob()}
-  b=await mShrink(b,m);const ty=b.type||(m.kind==='v'?'video/mp4':'image/jpeg');const u=await LVST.put(m.id,b,ty);const cur=MEDIA.find(x=>x.id===m.id);if(cur){cur.url=u;cur.ty=ty;okN++;mSave()}}catch(e){m._uf=1;bad.push(e&&e.code?e.code:e===0?'Datei nicht lesbar':String(e&&e.message||e))}}
+  b=await mShrink(b,m);const ty=b.type||(m.kind==='v'?'video/mp4':'image/jpeg');const u=await LVST.put(m.id,b,ty);const cur=MEDIA.find(x=>x.id===m.id);if(cur){cur.url=u;cur.ty=ty;okN++;mSave()}}catch(e){m._uf=1;bad.push(e&&e.code?e.code:e===0?'Datei nicht lesbar':String(e&&e.message||e))}};
+ const wk=async()=>{for(;;){const m=MEDIA.find(x=>mUpOk(x)&&!UPING.has(x.id));if(!m)break;UPING.add(m.id);await one(m);if(MUPS){MUPS.done=Math.min(MUPS.tot,MUPS.done+1);renderMedia()}}};
+ await Promise.all([wk(),wk(),wk()]);
  if(bad.length)toast('Hochladen hat bei '+bad.length+(bad.length===1?' Aufnahme':' Aufnahmen')+' nicht geklappt ('+bad[0]+')');else if(okN)toast(okN+(okN===1?' Aufnahme':' Aufnahmen')+' für das andere Handy hochgeladen');
  const ms=MEDIA.filter(x=>!x.url&&!x.alt&&NATIVE()&&!x.id.startsWith('w')&&!mLocal(x)&&x.mine);if(ms.length&&!mUp.mw){mUp.mw=1;toast(ms.length+' Aufnahmen fehlen auf diesem Handy – bitte dieselben Bilder nochmal über + hinzufügen')}
 }finally{MUPB=false;if(MUPS){MUPS=null;if(!MBUSY)try{renderMedia()}catch(e){}}}}
@@ -2825,9 +2827,9 @@ function mCards(){const M=new Map();for(const b of BOOK){if(!(b.from<=TODAY&&TOD
 /* Erst löschen, wenn Buchungen und Kundenkartei sicher vom Server geladen sind – sonst gelten alle Gäste als abgereist */
 function mClean(){if((window.LVSA||db)&&!(bookLoaded&&custLoaded))return;const act=new Set(mCards().map(x=>x.key));const gone=[];MEDIA=MEDIA.filter(m=>{if(m.to.length){m.to=m.to.filter(k=>act.has(k));if(!m.to.length){gone.push(m.id);return false}}else if(m.day&&m.day<ds(add(pd(TODAY),-2))){gone.push(m.id);return false}return true});if(gone.length){try{NATIVE()&&LVApp.mediaClear(gone.filter(x=>!x.startsWith('w')).join(','))}catch(e){}mSave()}}
 function openMediaAdd(){if(NATIVE()){LVApp.pickMedia();return}let i=$('#mIn');if(!i){i=document.createElement('input');i.type='file';i.id='mIn';i.multiple=true;i.accept='image/*,video/*';i.hidden=true;document.body.appendChild(i);i.onchange=e=>{const fs=[...(e.target.files||[])];i.value='';if(fs.length)mFromFiles(fs)}}i.click()}
-window.lvMediaStart=n=>{if(n<0){toast('Galerie konnte nicht geöffnet werden');return}if(!n)return;MBUSY={n,got:0,ids:[],done:0,tot:0};if(curView()!=='fotos')show('fotos');renderMedia()};
+window.lvMediaStart=n=>{if(n<0){toast('Galerie konnte nicht geöffnet werden');return}if(!n)return;MBUSY={n,got:0,ids:[],done:0,tot:0,bt:DEVID+Date.now().toString(36)};if(curView()!=='fotos')show('fotos');renderMedia()};
 window.lvMediaIn=o=>{if(!o||!o.id)return;{const dp=MEDIA.find(m=>(o.h&&m.h===o.h)||(o.thumb&&m.thumb===o.thumb&&!m.clip));if(dp&&NATIVE()&&!o.id.startsWith('w')&&!mLocal(dp)){dp.alt=o.id;mSave(true);if(MBUSY){MBUSY.got++;MBUSY.fix=(MBUSY.fix||0)+1}renderMedia();return}}if(MEDIA.some(m=>(o.h&&m.h===o.h)||(o.thumb&&m.thumb===o.thumb&&!m.clip))){try{NATIVE()&&!o.id.startsWith('w')&&LVApp.mediaClear(o.id)}catch(e){}if(MBUSY){MBUSY.got++;MBUSY.dup=(MBUSY.dup||0)+1}renderMedia();return}
- const it={id:o.id,h:o.h||'',kind:o.kind==='v'?'v':'p',thumb:o.thumb||'',dur:+o.dur||0,day:TODAY,ts:o.ts||Date.now(),to:[],sent:{},nk:0,mine:1,src:DEVID};MEDIA.push(it);if(MBUSY){MBUSY.got++;MBUSY.ids.push(it.id)}renderMedia()};
+ const it={id:o.id,h:o.h||'',kind:o.kind==='v'?'v':'p',thumb:o.thumb||'',dur:+o.dur||0,day:TODAY,ts:o.ts||Date.now(),to:[],sent:{},nk:0,mine:1,src:DEVID,rec:1,bt:MBUSY&&MBUSY.bt||''};MEDIA.push(it);if(MBUSY){MBUSY.got++;MBUSY.ids.push(it.id)}renderMedia()};
 window.lvMediaDone=()=>{mSave();const dup=MBUSY&&MBUSY.dup||0,fx=MBUSY&&MBUSY.fix||0;setTimeout(mUp,300);if(fx){toast(fx+(fx===1?' Aufnahme':' Aufnahmen')+' wiederhergestellt – wird hochgeladen')}else if(dup)toast(dup+(dup===1?' doppelte Aufnahme':' doppelte Aufnahmen')+' übersprungen');mRecognize(MBUSY?MBUSY.ids.slice():[])};
 async function mThumbOf(f){const vid=/^video\//.test(f.type);const url=URL.createObjectURL(f);try{let src;if(vid){src=await new Promise((res,rej)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;v.onloadeddata=()=>{v.currentTime=Math.min(1,(v.duration||2)/2)};v.onseeked=()=>res(v);v.onerror=rej;setTimeout(()=>rej('t'),8000)})}else{src=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url})}
  const w=src.videoWidth||src.naturalWidth,h=src.videoHeight||src.naturalHeight,k=Math.min(1,640/Math.max(w,h));const cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);return{u:cv.toDataURL('image/jpeg',.72),d:vid?src.duration||0:0}}catch(e){return{u:'',d:0}}finally{URL.revokeObjectURL(url)}}
@@ -2843,18 +2845,20 @@ function mRefs(){const C=mCards();const R=[];const imgs=[],txt=[];let n=0;const 
  C.forEach(cd=>{const ani=cd.c.animal||'katze';petsOf(cd.c).forEach(t=>{const P=(t.photos||[]).filter(okImg).slice(0,per);const key='K'+(++n);R.push({key,card:cd.key,t});const from=imgs.length+1;P.forEach(u=>imgs.push(u));
   txt.push(`${key} = ${ani==='hund'?'Hund':ani==='katze'?'Katze':'Tier'} „${t.name||'ohne Namen'}“ (Kunde ${shortN(cd.c.name)})${P.length?` – Referenzbild ${from}${P.length>1?'–'+(from+P.length-1):''}`:' – kein Referenzbild'}${[t.rasse,t.fell,t.merkmale].filter(Boolean).length?' – '+[t.rasse,t.fell,t.merkmale].filter(Boolean).join(' · '):''}`)})});return{R,imgs,txt}}
 async function mRecognize(ids){mClean();const items=ids.map(id=>MEDIA.find(m=>m.id===id)).filter(Boolean);const{R,imgs,txt}=mRefs();
- const done=(msg)=>{MBUSY=null;items.forEach(m=>{if(!m.to.length)m.nk=1});mSave();renderMedia();if(msg)toast(msg);setTimeout(mUp,500)};
+ const done=(msg)=>{MBUSY=null;items.forEach(m=>{delete m.rec;if(!m.to.length)m.nk=1});mSave();renderMedia();if(msg)toast(msg);setTimeout(mUp,500)};
  if(!items.length)return done();if(!R.length)return done('Heute ist kein Gast mit Kundenkartei da');
  const head=`Du hilfst einer Tierpension (Katzen, Hunde, Kleintiere). Die ersten ${imgs.length} Bilder sind Referenzfotos der Gäste von heute:\n${txt.join('\n')}\n`;
  const fotos=items.filter(m=>m.kind==='p'||!NATIVE()),vids=NATIVE()?items.filter(m=>m.kind==='v'):[];
  MBUSY.tot=fotos.length+vids.length;MBUSY.done=0;renderMedia();let fail='';
- for(let i=0;i<fotos.length&&!fail;i+=6){const B=fotos.slice(i,i+6);
+ const BS=[];for(let i=0;i<fotos.length;i+=4)BS.push(fotos.slice(i,i+4));let bi=0;
+ const work=async()=>{while(bi<BS.length&&!fail){const B=BS[bi++];
   const q=head+`Danach folgen ${B.length} neue ${B.length>1?'Aufnahmen':'Aufnahme'} F1–F${B.length} (Bild ${imgs.length+1} bis ${imgs.length+B.length}). Bestimme für jede, welches Gast-Tier zu sehen ist (Fell, Zeichnung, Gesicht, Augen, Größe vergleichen).${B.some(m=>m.kind==='v')?' Bei Videos (Standbild) gib alle Tiere an, die es sein könnten.':''} Unklar → leer.\nAntworte NUR mit JSON: {"F1":{"k":["K2"],"p":90}} – k = Liste der Tier-Kennungen, p = Sicherheit 0–100.`;
   try{const t=await aiVision(q,[...imgs,...B.map(m=>m.thumb).filter(Boolean)]);const mm=t.match(/\{[\s\S]*\}/);const o=mm?JSON.parse(mm[0]):{};
    B.forEach((m,j)=>{const r=o['F'+(j+1)]||{};const ks=[].concat(r.k||[]).filter(Boolean);const p=+r.p||0;const cards=[...new Set(ks.map(k=>(R.find(x=>x.key===k)||{}).card).filter(Boolean))];
     if(m.kind==='p'){m.to=p>=60&&cards.length===1?cards:[]}else m.to=cards})}catch(e){fail=e&&e.msg||'Erkennung fehlgeschlagen'}
-  MBUSY.done+=B.length;mSave();renderMedia()}
- for(const v of vids){if(fail)break;try{await mVideo(v,R,imgs,head)}catch(e){fail=e&&e.msg||'Video-Erkennung fehlgeschlagen'}MBUSY.done++;mSave();renderMedia()}
+  B.forEach(m=>{delete m.rec});MBUSY.done+=B.length;mSave();renderMedia()}};
+ await Promise.all([work(),work(),work()]);
+ for(const v of vids){if(fail)break;try{await mVideo(v,R,imgs,head)}catch(e){fail=e&&e.msg||'Video-Erkennung fehlgeschlagen'}delete v.rec;MBUSY.done++;mSave();renderMedia()}
  const nk=items.filter(m=>!m.to.length&&MEDIA.includes(m)).length;
  done(fail?fail+' – Rest bitte von Hand zuordnen':nk?`Fertig – ${nk} ${nk===1?'Aufnahme passt':'Aufnahmen passen'} zu keiner Kundenkartei`:'Fertig sortiert')}
 /* Video: etwa jede Sekunde ein Standbild erkennen, je Kunde die passenden Stücke herausschneiden */
@@ -2874,10 +2878,12 @@ function mNew(k){return MEDIA.filter(m=>m.to.includes(k)&&!m.sent[k])}
 function mSentToday(k){return MEDIA.some(m=>m.sent[k]&&dayOf(m.sent[k])===TODAY)}
 function renderMedia(){const box=$('#mBox');if(!box)return;mClean();const C=mCards();
  let h='';
- if(MBUSY){const pct=MBUSY.tot?Math.round(MBUSY.done/MBUSY.tot*100):Math.round(MBUSY.got/Math.max(1,MBUSY.n)*100);h+=`<div class="mprog"><div><b>${MBUSY.tot?'Tiere werden erkannt …':'Aufnahmen werden geladen …'}</b><span>${MBUSY.tot?MBUSY.done+' von '+MBUSY.tot:MBUSY.got+' von '+MBUSY.n}</span></div><i style="width:${pct}%"></i></div>`}
- if(MUPS&&MUPS.tot){{const pc=Math.round(MUPS.done/MUPS.tot*100);h+=`<div class="mprog"><div><b>Bilder werden hochgeladen – bitte App kurz offen lassen</b><span>${pc} % (${MUPS.done} von ${MUPS.tot})</span></div><i style="width:${pc}%"></i></div>`}}
- else{const RM=MEDIA.filter(m=>m.src&&m.src!==DEVID&&(m.url||!mLocal(m))),RP=RM.filter(m=>!m.url);if(RP.length){const pc=Math.round((RM.length-RP.length)/Math.max(1,RM.length)*100);h+=`<div class="mprog wt"><div><b>Bilder werden noch vom anderen Handy hochgeladen</b><span>${pc} % (${RM.length-RP.length} von ${RM.length})</span></div><i style="width:${pc}%"></i><small>Sie kommen automatisch, sobald das andere Handy sie hochgeladen hat.</small></div>`}}
- const NK=MEDIA.filter(m=>!m.to.length);
+ const bar=(cls,t,pc,n)=>`<div class="mprog ${cls}"><div><b>${t}</b><span>${pc} %${n?' ('+n+')':''}</span></div><s class="mpt"><i style="width:${pc}%"></i></s></div>`;
+ if(MBUSY&&!MBUSY.tot)h+=bar('','Aufnahmen werden geladen …',Math.round(MBUSY.got/Math.max(1,MBUSY.n)*100),MBUSY.got+' von '+MBUSY.n);
+ else if(MBUSY||(MUPS&&MUPS.tot)){const rp=MBUSY?MBUSY.done/Math.max(1,MBUSY.tot):1,up=MUPS&&MUPS.tot?MUPS.done/MUPS.tot:1,Y=MBUSY?MBUSY.tot:MUPS.tot,pc=Math.round((rp+up)/2*100);h+=bar('','Bilder werden hochgeladen und zugeordnet',pc,Math.round(pc*Y/100)+' von '+Y)}
+ else{const now=Date.now(),S=MEDIA.filter(m=>m.src&&m.src!==DEVID),pend=S.filter(m=>!m.url||(m.rec&&now-(m.ts||0)<15*60000));
+  if(pend.length){const bts=new Set(pend.map(m=>m.bt).filter(Boolean)),B=S.filter(m=>pend.includes(m)||(m.bt&&bts.has(m.bt))),pc=Math.round((B.length-pend.length)/Math.max(1,B.length)*100);h+=bar('wt','Bilder vom anderen Handy werden hochgeladen und zugeordnet',pc,(B.length-pend.length)+' von '+B.length)}}
+ const NK=MEDIA.filter(m=>!m.to.length&&!(m.rec&&m.src!==DEVID&&Date.now()-(m.ts||0)<15*60000));
  if(NK.length&&!MBUSY)h+=`<button type="button" class="mnk" id="mNK"><b>${NK.length} ${NK.length===1?'Aufnahme passt':'Aufnahmen passen'} zu keiner Kundenkartei</b><small>Antippen zum Ansehen – zuordnen oder löschen</small></button>`;
  if(!C.length){box.innerHTML=h+`<div class="mempty"><p><b>Heute sind keine Gäste mit Kundenkartei da.</b></p><p class="note">Eine Kachel erscheint für jeden Gast von der Anreise bis zur Abreise – sobald er eine Kundenkartei hat.</p></div>`;mBind(box);return}
  const L=C.map(cd=>({cd,n:mNew(cd.key).length,s:mSentToday(cd.key)})).sort((a,b)=>(a.s-b.s)||(b.n>0)-(a.n>0)||shortN(a.cd.c.name).localeCompare(shortN(b.cd.c.name),'de'));
@@ -2894,7 +2900,7 @@ async function mDel(id,key){const m=MEDIA.find(x=>x.id===id);if(!m)return false;
  if(key&&m.to.length>1){m.to=m.to.filter(k=>k!==key)}else{MEDIA=MEDIA.filter(x=>x.id!==id);try{NATIVE()&&!id.startsWith('w')&&LVApp.mediaClear(id)}catch(e){}delete MFILE[id]}
  MSEL.delete(id);mSave();renderMedia();toast(m.kind==='v'?'Video gelöscht':'Foto gelöscht');return true}
 function mGreet(c){const all=petsOf(c).map(t=>t.name).filter(Boolean);const nm=all.length>1?all.slice(0,-1).join(', ')+' und '+all[all.length-1]:all[0]||'';return`Hallo! Liebe Grüße${nm?' von '+nm:''} aus der LeVa Tierbetreuung 🐾💚`}
-function openMCard(key){const cd=mCards().find(x=>x.key===key);if(!cd)return;const c=KUN.find(x=>x.id===key)||cd.c;const L=mNew(key);MSEL=new Set([...MSEL].filter(id=>L.some(m=>m.id===id)));
+function openMCard(key){const cd=mCards().find(x=>x.key===key);if(!cd)return;const c=KUN.find(x=>x.id===key)||cd.c;const L=mNew(key);setTimeout(()=>mPrefetch(L),50);MSEL=new Set([...MSEL].filter(id=>L.some(m=>m.id===id)));
  const P=petsOf(c);const ph=(P.map(t=>(t.photos||[]).filter(okImg)[0]).find(Boolean))||'';const rooms=[...new Set(cd.B.map(b=>room(b.room)&&room(b.room).name).filter(Boolean))].join(', ');
  const S=MEDIA.filter(m=>m.sent[key]);const byDay={};S.forEach(m=>{const d=dayOf(m.sent[key]);(byDay[d]=byDay[d]||[]).push(m)});const days=Object.keys(byDay).sort().reverse();
  const txt=MTXT[key]!=null?MTXT[key]:mGreet(c);
@@ -2920,14 +2926,16 @@ function mTxtAsk(){if(!MPEND||Date.now()-MPEND.ts>30*60000){MPEND=null;return}co
  openSheetK(`<div class="kc-sh"><h2 class="h2m">Text an ${esc(T.name)}</h2><button class="kc-x" data-close aria-label="Schließen">${XSV}</button></div><p class="note" style="margin:0 0 10px">Die Bilder sind raus. Jetzt noch den Text als eigene Nachricht schicken:</p><div class="mtxp">${esc(T.txt).replace(/\n/g,'<br>')}</div><button type="button" class="mwab" id="mTxGo">Text jetzt schicken · WhatsApp</button><button type="button" class="btn sec" id="mTxNo" style="width:100%;margin-top:10px">Nicht nötig</button>`);
  $('#mTxGo').onclick=()=>{let ok=false;try{ok=!!LVApp.mediaShare('',T.wa,T.txt,waPref())}catch(e){}MPEND=null;closeSheet();if(!ok)toast('Der Text ist kopiert – in WhatsApp lange ins Feld tippen und „Einfügen“')};
  $('#mTxNo').onclick=()=>{MPEND=null;closeSheet()}}
+/* Originale vom anderen Handy schon beim Öffnen der Kachel im Hintergrund laden – dann öffnet WhatsApp sofort */
+const MPF=new Set();async function mPrefetch(L){if(!NATIVE()||!LVApp.mediaFetch)return;for(const m of L){if(!m.url||mLocal(m)||MPF.has(m.id))continue;MPF.add(m.id);try{await mFetchN(m)}catch(e){}}}
 async function mSend(key,L,txt,mark){const c=KUN.find(x=>x.id===key);if(!c||!L.length)return;
  if(NATIVE()&&LVApp.mediaShare){for(const m of L){if(m.url||mLocal(m)||!db)continue;try{const d=await db.collection('media').doc(m.id).get();const o=d.exists&&d.data();if(o&&o.url){m.url=o.url;m.ty=o.ty||m.ty;MSYNC[m.id]=hj(JSON.stringify(mPick(m)))}}catch(e){}}const miss=L.filter(m=>!m.id.startsWith('w')&&!mLocal(m));
   if(miss.length){const nu=miss.filter(m=>!m.url);if(nu.length){toast(nu.length===L.length?(nu.length===1?'Diese Aufnahme ist':'Diese '+nu.length+' Aufnahmen sind')+' noch nicht im Online-Speicher – bitte auf dem Handy, das sie hinzugefügt hat, die App öffnen':nu.length+' von '+L.length+' noch nicht im Online-Speicher – die anderen werden verschickt')}
    const dl=miss.filter(m=>m.url);if(dl.length){if(!LVApp.mediaFetch){toast('Bitte die App aktualisieren, dann klappt das Verschicken auch hier');return}toast(dl.length===1?'Wird geladen …':dl.length+' werden geladen …');for(const m of dl)await mFetchN(m)}}
   const ok=L.filter(m=>m.id.startsWith('w')?false:mLocal(m));if(!ok.length){if(!miss.length)toast('Die Dateien sind nicht mehr da – bitte neu hochladen');else if(miss.some(m=>m.url))toast('Laden hat nicht geklappt – bitte Internet prüfen');return}
-  const tx=(txt||'').trim();if(tx){let cp=false;try{cp=!!(LVApp.copy&&LVApp.copy(tx))}catch(e){}if(!cp)try{navigator.clipboard&&navigator.clipboard.writeText(tx)}catch(e){}toast('Text ist kopiert – nach den Bildern in WhatsApp einfach einfügen')}LVApp.mediaShare(ok.map(m=>lname(m)).join(','),c.wa||'','',waPref());L=ok}
+  const tx=(txt||'').trim();if(tx){let cp=false;try{cp=!!(LVApp.copy&&LVApp.copy(tx))}catch(e){}if(!cp)try{navigator.clipboard&&navigator.clipboard.writeText(tx).catch(()=>{})}catch(e){}toast('Text ist kopiert – nach den Bildern in WhatsApp einfach einfügen')}LVApp.mediaShare(ok.map(m=>lname(m)).join(','),c.wa||'','',waPref());L=ok}
  else{const fs=L.map(m=>MFILE[m.id]).filter(Boolean);for(const m of L){if(MFILE[m.id]||!m.url)continue;try{const r=await fetch(m.url);if(r.ok){const b=await r.blob();fs.push(new File([b],m.id+(m.kind==='v'?'.mp4':'.jpg'),{type:b.type||m.ty||''}))}}catch(e){}}if(!fs.length){toast('Verschicken geht nur in der installierten App');return}try{if(navigator.canShare&&navigator.canShare({files:fs}))await navigator.share({files:fs,text:txt});else{toast('Teilen wird hier nicht unterstützt');return}}catch(e){return}}
- if(mark){const now=Date.now();L.forEach(m=>{m.sent[key]=now;MSEL.delete(m.id)});mSave()}setTimeout(()=>{openMCard(key);renderMedia()},400)}
+ if(mark){const now=Date.now();L.forEach(m=>{m.sent[key]=now;MSEL.delete(m.id)});mSave()}MSEL.clear();setTimeout(()=>{closeSheet();renderMedia()},250)}
 /* ---- Nicht erkannt: zuordnen oder löschen ---- */
 function openMNK(){const L=MEDIA.filter(m=>!m.to.length);if(!L.length){closeSheet();renderMedia();return}const C=mCards();
  openSheetK(sheetHead('Keiner Kundenkartei zugeordnet')+`<p class="note" style="margin:0 0 10px">Diese Aufnahmen passen zu keinem Gast mit Kundenkartei. Antippen zum Ansehen, unten einem Gast zuordnen – oder alle löschen.</p>${mThumbs(L,true)}
