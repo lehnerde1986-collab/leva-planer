@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
     static String wgHash(Intent i) {
         if (i == null) return null;
         String b = i.getStringExtra("bid"), k = i.getStringExtra("bk");
-        if (b == null || b.isEmpty() || k == null || !k.matches("[ad]")) return null;
+        if (b == null || b.isEmpty() || k == null || !k.matches("[ads]")) return null;
         try { return "#wgb=" + java.net.URLEncoder.encode(b, "UTF-8") + ":" + k; } catch (Exception e) { return null; }
     }
 
