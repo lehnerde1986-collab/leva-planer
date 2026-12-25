@@ -1172,7 +1172,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612250945';window.LV_VERSION=APP_V;
+ const APP_V='202612251031';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1420,6 +1420,13 @@ function costLinesX(o,c){if(o.animal==='mobil')return costLinesM(o,c);const a=o.
  if(c.med)s+=`Medigabe: ${c.mg} x ${eur(P.medi)} = ${eur(c.med)}\n`;
  if(c.hol)s+=`Hol- u. Bringservice = ${eur(c.hol)}\n`;
  return s}
+/* Was wirklich schon bezahlt ist: nur das, was beim Einbuchen kassiert wurde – vor der Anreise ist nichts bezahlt */
+/* Reparatur: geänderte Buchungen vor der Anreise wurden fälschlich mit „Bereits bezahlt“ (= alter Preis) gespeichert */
+let paidFixed=false;async function fixPaidBooks(){if(paidFixed||!db)return;paidFixed=true;for(const b of BOOK.slice()){if(bkIn(b)||!(+b.offen>0||/Bereits bezahlt/.test(b.text||'')))continue;
+ let text=b.text||'';try{const c=calc(b);if(c&&Math.abs(c.total-(+b.total||0))<0.01)text=waText(b,c);else throw 0}catch(e){text=text.replace('Verlängerung / Änderung – ','').replace(/Neuer Gesamtpreis = /,'Gesamtpreis = ').replace(/\nBereits bezahlt = [^\n]*/,'').replace(/\n=+\n\*Noch offen: [^\n]*\n/,'\n').replace(/Den offenen Betrag bitte bei Abholung in bar mitbringen\.[^\n]*\n\n|Es ist nichts mehr offen\.\n\n/,'Gerne das Geld in bar bei Anreise mitbringen. Rechnung stelle ich dann direkt aus.\n\n')}
+ const o={...b,offen:0,text};try{localPut('bookings',o);await db.collection('bookings').doc(o.id).set(o)}catch(e){}}}
+const bkIn=b=>!!b&&(!!b.arr||(!!b.from&&b.from<=TODAY));
+function bkPaid(b){if(!bkIn(b))return 0;const p=b.arr?parseFloat(b.arr.paid):NaN;return isNaN(p)?Math.max(0,(+b.total||0)-(+b.offen||0)):Math.max(0,p)}
 function waExt(o,c,paid){const offen=Math.max(0,c.total-paid);
  let t=costLines(o,c).replace(/^(\S+ \*[^*]+\* \S+ )/u,'$1Verlängerung / Änderung – ');
  t+=`---------------------\nNeuer Gesamtpreis = ${eur(c.total)}\nBereits bezahlt = - ${eur(paid)}\n=====================\n*Noch offen: ${eur(offen)}*\n\n`;
@@ -1949,8 +1956,8 @@ function editBooking(id){const b0=BOOK.find(x=>x.id===id);if(!b0)return;
  const ani=b0.animal||'katze';const st={from:b0.from,to:b0.to,count:b0.count,type:b0.type||'gruppe',room:b0.room,pauschal:b0.pauschal||0,ferien:b0.ferien,energie:b0.energie,fT:!!b0.fT,eT:!!b0.eT,mode:null,over:false,key:!!b0.key,rabatt:b0.rabatt||null};const keyOK=()=>ani==='katze'&&(room(st.room).loc==='dottingen'||st.room==='u-gruppe');
  if(typeof st.ferien!=='boolean')st.ferien=ani==='katze'&&inFerien(days(b0.from,b0.to));if(typeof st.energie!=='boolean')st.energie=ani==='katze'&&inEnergie(days(b0.from,b0.to));if(ani!=='katze'){st.fT=true;st.eT=true}
  const draw=()=>{const L=days(st.from,st.to);if(L.length){if(!st.fT)st.ferien=inFerien(L);if(!st.eT)st.energie=inEnergie(L)}
-  const o={...b0,...st,loc:room(st.room).loc||b0.loc||'undingen',skip:b0.id};const c=L.length?calc(o):null;const old=+b0.total||0;
-  const mode=st.mode||(c&&c.total>old?'neu':'alt');
+  const o={...b0,...st,loc:room(st.room).loc||b0.loc||'undingen',skip:b0.id};const c=L.length?calc(o):null;const old=+b0.total||0;const paidA=bkPaid(b0);
+  const mode=st.mode||(!bkIn(b0)||(c&&c.total>old)?'neu':'alt');
   const ck=L.length?check(room(st.room),o):{lv:'ok',t:''};
   openSheet(`<h2 class="h2m">Buchung bearbeiten</h2><p class="note">${esc(b0.name)}${b0.pet?' ('+esc(b0.pet)+')':''}</p>
   <div class="row"><div><label for="eFrom">Anreise</label><input type="date" id="eFrom" value="${esc(st.from)}" readonly></div><div><label for="eTo">Abreise</label><input type="date" id="eTo" value="${esc(st.to)}" readonly></div></div>
@@ -1960,7 +1967,7 @@ function editBooking(id){const b0=BOOK.find(x=>x.id===id);if(!b0)return;
   ${ck.lv==='warn'?'<div class="alert warn">Achtung, Maximalanzahl bald erreicht.</div>':''}${ck.lv==='bad'?`<div class="alert bad">${ck.ex?'Achtung, Einzelzimmer belegt!':'Achtung, Überbelegung!'}</div><label class="chk"><input type="checkbox" id="eOver" ${st.over?'checked':''}> Trotzdem so eintragen</label>`:''}${ck.lv==='lock'?'<div class="alert bad">Dieses Zimmer ist nicht als Einzelzimmer nutzbar.</div>':''}
   <label for="eRab">Rabatt (optional)</label><div class="rabrow"><input id="eRab" inputmode="decimal" placeholder="z. B. 10" value="${st.rabatt?String(st.rabatt.v).replace('.',','):''}"><div class="seg" id="eRabU"><button data-x="eur" aria-pressed="${!(st.rabatt&&st.rabatt.pct)}">€</button><button data-x="pct" aria-pressed="${!!(st.rabatt&&st.rabatt.pct)}">%</button></div></div>
   <label class="chk"><input type="checkbox" id="eFer" ${st.ferien?'checked':''}> Ferienpauschale</label><label class="chk"><input type="checkbox" id="eEn" ${st.energie?'checked':''}> Energiepauschale</label>${keyOK()?`<label class="chk"><input type="checkbox" id="eKey" ${st.key?'checked':''}> 🔑 Schlüssel (${keyTxt(room(st.room).loc)})</label>`:''}
-  ${c?`<div class="card" style="margin-top:14px;background:var(--bg)"><div class="lines"><div><span>Bisheriger Preis (bezahlt)</span><span>${eur(old)}</span></div><div><span>Neu berechnet (${c.L.length} Tage${c.sun?', '+c.sun+' × Sonn-/Feiertag':''})</span><span>${eur(c.total)}</span></div>${mode==='neu'?`<div style="font-weight:700;border-bottom:0"><span>Noch offen</span><span>${eur(Math.max(0,c.total-old))}</span></div>`:''}</div>
+  ${c?`<div class="card" style="margin-top:14px;background:var(--bg)"><div class="lines"><div><span>Bisheriger Preis${bkIn(b0)?' (bei Anreise '+eur(paidA)+' bezahlt)':' (noch nichts bezahlt)'}</span><span>${eur(old)}</span></div><div><span>Neu berechnet (${c.L.length} Tage${c.sun?', '+c.sun+' × Sonn-/Feiertag':''})</span><span>${eur(c.total)}</span></div>${mode==='neu'&&bkIn(b0)?`<div style="font-weight:700;border-bottom:0"><span>Noch offen</span><span>${eur(Math.max(0,c.total-paidA))}</span></div>`:''}</div>
   <label>Preis</label><div class="seg" id="eMode"><button data-x="alt" aria-pressed="${mode==='alt'}">Bisherigen Preis behalten</button><button data-x="neu" aria-pressed="${mode==='neu'}">Neu berechnen</button></div>
   <p class="small">Bei früherer Abholung gibt es keine Rückerstattung – dann den bisherigen Preis behalten.</p></div>`:'<p class="note">Bitte Anreise und Abreise eintragen.</p>'}
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn sec" id="eBack" style="flex:1">Abbrechen</button><button class="btn" id="eSave" style="flex:2">Speichern</button></div>`);
@@ -1977,8 +1984,8 @@ function editBooking(id){const b0=BOOK.find(x=>x.id===id);if(!b0)return;
   $('#eBack').onclick=()=>openTermK('b|'+b0.id+'|0');
   $('#eSave').onclick=async()=>{sync();if(!c){toast('Bitte Datum eintragen');return}if(ck.lv==='lock'){toast('Bitte anderes Zimmer wählen');return}if(ck.lv==='bad'&&!st.over){toast('Bitte erst bestätigen');return}
    const o2={...b0,...st,loc:room(st.room).loc||b0.loc||'undingen'};const c2=calc(o2);const neu=mode==='neu';
-   const bk={...b0,from:st.from,to:st.to,count:st.count,type:st.type,room:st.room,pauschal:st.pauschal,ferien:st.ferien,energie:st.energie,fT:st.fT,eT:st.eT,key:keyOK()&&st.key,rabatt:st.rabatt||null,loc:o2.loc,total:neu?c2.total:old,text:neu?waExt(o2,c2,old):b0.text,offen:neu?Math.max(0,c2.total-old):(b0.offen||0)};
-   const fin=async()=>{if(neu)copy(bk.text);closeSheet();await put('bookings',bk);toast(neu?'Gespeichert – Text mit offenem Betrag kopiert':'Gespeichert – Preis unverändert')};
+   const bk={...b0,from:st.from,to:st.to,count:st.count,type:st.type,room:st.room,pauschal:st.pauschal,ferien:st.ferien,energie:st.energie,fT:st.fT,eT:st.eT,key:keyOK()&&st.key,rabatt:st.rabatt||null,loc:o2.loc,total:neu?c2.total:old,text:neu?(bkIn(b0)?waExt(o2,c2,bkPaid(b0)):waText(o2,c2)):b0.text,offen:neu?(bkIn(b0)?Math.max(0,c2.total-bkPaid(b0)):0):(bkIn(b0)?(b0.offen||0):0)};
+   const fin=async()=>{if(neu)copy(bk.text);closeSheet();await put('bookings',bk);toast(neu?(bkIn(b0)?'Gespeichert – Text mit offenem Betrag kopiert':'Gespeichert – neue Kostenaufstellung kopiert'):'Gespeichert – Preis unverändert')};
    if(bk.room!==b0.room&&ani==='katze'&&room(b0.room).loc==='dottingen'&&room(bk.room).loc==='dottingen'){askWhy({...b0,from:bk.from,to:bk.to},bk.room,mv=>{bk.moves=[...(b0.moves||[]),mv];fin()});return}
    fin()};
  };draw()}
@@ -3358,7 +3365,7 @@ lsLoad();renderTarEd();renderTx();renderKun();setTimeout(()=>{if(!db)cleanup()},
  db.doc('settings/texte').onSnapshot(s=>{if(s.exists){TX={...s.data()};lsSave();renderTx()}},fail);
  db.collection('customers').onSnapshot(s=>{KUN=s.docs.map(x=>x.data());lsSave();renderKun()},fail);
  db.collection('requests').onSnapshot(s=>{ok();REQ=s.docs.map(x=>x.data());lsSave();renderAll();if(!s.metadata.fromCache)setTimeout(cleanup,1500)},fail);
- db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());famBookSeen=true;lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first)gcSync()}famSoon()},fail);
+ db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());famBookSeen=true;lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first){gcSync();setTimeout(fixPaidBooks,2500)}}famSoon()},fail);
  db.doc('settings/keysafe').onSnapshot(s=>{if(s.exists){KSAFE=String((s.data()||{}).code||'');try{localStorage.setItem('levaksafe',KSAFE)}catch(e){}renderKsafe()}},fail);
  db.doc('settings/roomimg').onSnapshot(s=>{if(s.exists){RIMG={...s.data()};try{localStorage.setItem('levarimg',JSON.stringify(RIMG))}catch(e){}renderRimgEd()}},fail);
  db.collection('media').onSnapshot(s=>{try{mRemote(s)}catch(e){console.log(e)}},fail);
