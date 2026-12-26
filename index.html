@@ -1186,7 +1186,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612261513';window.LV_VERSION=APP_V;
+ const APP_V='202612261519';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2792,18 +2792,22 @@ let MRESETTING=false;
 function mRemote(s){if(MRESETTING)return;const FC=!!(s.metadata&&s.metadata.fromCache);const R=new Map(s.docs.map(d=>{const o=d.data()||{};return[o.id||d.id,o]}));const old=new Map(MEDIA.map(m=>[m.id,m]));const gone=[];const L=[];
  const busy=new Set(MBUSY&&MBUSY.ids||[]);
  R.forEach((r,id)=>{const l=old.get(id);if(l&&busy.has(id)){l.sy=1;L.push(l);return}const nv={...r,to:Array.isArray(r.to)?r.to:[],sent:r.sent&&typeof r.sent==='object'?r.sent:{},sy:1};
-  if(l){for(const k of MF)if(!(k in nv))delete l[k];Object.assign(l,nv);L.push(l)}else L.push(nv);MSYNC[id]=hj(JSON.stringify(mPick(r)))});
+  if(l){const dirty=MSYNC[id]!==hj(JSON.stringify(mPick(l)));const ls=l.sent&&typeof l.sent==='object'?l.sent:{};const S={...nv.sent};for(const k in ls)if(!S[k]||ls[k]>S[k])S[k]=ls[k];nv.sent=S;if(dirty&&Array.isArray(l.to))nv.to=l.to.slice();
+   for(const k of MF)if(!(k in nv))delete l[k];Object.assign(l,nv);L.push(l)}else L.push(nv);MSYNC[id]=hj(JSON.stringify(mPick(r)))});
  old.forEach((l,id)=>{if(R.has(id))return;if(l.sy&&!FC&&!busy.has(id))gone.push(id);else L.push(l)});
  Object.keys(MSYNC).forEach(id=>{if(!R.has(id)&&!old.has(id))delete MSYNC[id]});gone.forEach(id=>delete MSYNC[id]);
  MEDIA=L;if(gone.length){MSEL=new Set([...MSEL].filter(x=>!gone.includes(x)));try{NATIVE()&&LVApp.mediaClear(gone.filter(x=>!x.startsWith('w')).join(','))}catch(e){}}
  try{localStorage.setItem('levamsync',JSON.stringify(MSYNC))}catch(e){}
  if(!FC)MREADY=true;
- mSave(true);if(MREADY){mSync();mUp();mDelRun();if(!FC){setTimeout(mReRec,1500);setTimeout(mLost,4000)}}if(!MBUSY)renderMedia()}
+ mSave(true);if(MREADY){mSync();mUp();mDelRun();if(!FC){setTimeout(mReRec,1500);setTimeout(mLost,4000);setTimeout(mSentFix,2500)}}if(!MBUSY)renderMedia()}
 /* Einmalig: Aufnahmen, die wegen eines Fehlers keiner Kundenkartei zugeordnet wurden, nochmal erkennen lassen */
 function mLost(){if(MBUSY||!MREADY)return;{let ch=false;MEDIA.forEach(x=>{if(x.rec&&x.src===DEVID){delete x.rec;if(!x.to.length)x.nk=1;ch=true}});if(ch){mSave();renderMedia()}}if(MUPB)return;const own=x=>x.src===DEVID||(!x.src&&localStorage.getItem('levamclean2')!=='1');
  const L=MEDIA.filter(x=>!x.url&&!mLocal(x)&&own(x)&&!(x.ts&&Date.now()-x.ts<60000&&x.src===DEVID));try{localStorage.setItem('levamclean2','1')}catch(e){}
  if(!L.length)return;const ids=new Set(L.map(x=>x.id));MEDIA=MEDIA.filter(x=>!ids.has(x.id));MSEL=new Set([...MSEL].filter(x=>!ids.has(x)));mSave();renderMedia();
  toast(L.length+(L.length===1?' Aufnahme konnte':' Aufnahmen konnten')+' nicht mehr hochgeladen werden und wurde'+(L.length===1?'':'n')+' entfernt – bitte nochmal über + hinzufügen')}
+/* Einmalig 26.12.26: heute verschickte Bilder, deren Markierung verloren ging, als gesendet nachtragen */
+function mSentFix(){if(MBUSY||localStorage.getItem('levasentfix1')==='1'||!bookLoaded||!custLoaded)return;try{localStorage.setItem('levasentfix1','1')}catch(e){}if(TODAY!=='2026-12-26')return;const cut=new Date('2026-12-26T15:16:00+01:00').getTime();const act=new Set(mCards().map(x=>x.key));let n=0;
+ MEDIA.forEach(m=>{if(!m.to.length||!(m.ts&&m.ts<cut&&dayOf(m.ts)==='2026-12-26'||m.day==='2026-12-26'&&(!m.ts||m.ts<cut)))return;m.to.forEach(k=>{if(act.has(k)&&!m.sent[k]){m.sent[k]=cut;n++}})});if(n){mSave();renderMedia()}}
 function mReRec(){if(MBUSY||localStorage.getItem('levarerec1')==='1'||!bookLoaded||!custLoaded)return;const ids=MEDIA.filter(m=>!m.to.length&&mLocal(m)&&m.kind==='p').map(m=>m.id);try{localStorage.setItem('levarerec1','1')}catch(e){}if(ids.length){toast(ids.length+' Aufnahmen werden nochmal erkannt …');MBUSY={n:ids.length,got:ids.length,ids:ids.slice(),done:0,tot:0};renderMedia();mRecognize(ids)}}
 let MDELQ=[];try{MDELQ=JSON.parse(localStorage.getItem('levamdel')||'[]')||[]}catch(e){MDELQ=[]}
 const mDelSave=()=>{try{localStorage.setItem('levamdel',JSON.stringify(MDELQ))}catch(e){}};
