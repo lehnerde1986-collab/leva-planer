@@ -1183,7 +1183,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612261151';window.LV_VERSION=APP_V;
+ const APP_V='202612261239';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2752,13 +2752,21 @@ function kPetTx(c){let T=[];try{T=petsOf(c).filter(t=>t.name)}catch(e){}if(!T.le
 let MEDIA=[];try{MEDIA=JSON.parse(localStorage.getItem('levamedia')||'[]')||[]}catch(e){MEDIA=[]}
 MEDIA.forEach(m=>{if(!Array.isArray(m.to)){m.to=m.cust?[m.cust]:[];m.sent=typeof m.sent==='number'&&m.sent&&m.cust?{[m.cust]:m.sent}:{};delete m.cust}if(!m.sent||typeof m.sent!=='object')m.sent={}});
 const MFILE={};let MBUSY=null,MSEL=new Set();const MTXT={};
+setTimeout(()=>{if(window.indexedDB)thLoad()},0);
 (function(){try{const seen=new Map(),gone=[];const keep=[];
  // vorhandene Doppelte entfernen (gleiche Datei = gleiches Vorschaubild); das ältere bleibt
  MEDIA.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(m=>{const k=m.clip?'c'+m.id:(m.h||m.thumb);if(k&&seen.has(k)){const o=seen.get(k);m.to.forEach(t=>{if(!o.to.includes(t))o.to.push(t)});gone.push(m.id)}else{seen.set(k,m);keep.push(m.id)}});
  if(gone.length){const G=new Set(gone);MEDIA=MEDIA.filter(m=>!G.has(m.id));setTimeout(()=>{try{window.LVApp&&LVApp.mediaClear&&LVApp.mediaClear(gone.filter(x=>!x.startsWith('w')).join(','))}catch(e){}},1500)}
 
  if(gone.length)mSave()}catch(e){}})();
-function mSave(nosync){try{localStorage.setItem('levamedia',JSON.stringify(MEDIA.map(m=>{const o={...m};delete o._u;delete o._uf;return o})))}catch(e){toast('Speicher fast voll – bitte alte Fotos löschen')}if(!nosync)mSync()}
+/* Vorschaubilder liegen in der Handy-Datenbank (IndexedDB, viel Platz) – im kleinen App-Speicher nur noch die Liste */
+const THS=new Map();let THDBp=null;
+function thDb(){if(!THDBp)THDBp=new Promise((res,rej)=>{try{const r=indexedDB.open('levamedia',1);r.onupgradeneeded=()=>r.result.createObjectStore('th');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return THDBp}
+async function thSave(){try{const d=await thDb();const tx=d.transaction('th','readwrite'),st=tx.objectStore('th');const ids=new Set();MEDIA.forEach(m=>{ids.add(m.id);if(m.thumb&&THS.get(m.id)!==m.thumb.length){st.put(m.thumb,m.id);THS.set(m.id,m.thumb.length)}});[...THS.keys()].forEach(k=>{if(!ids.has(k)){st.delete(k);THS.delete(k)}})}catch(e){}}
+async function thLoad(){try{const d=await thDb();const all=await new Promise((res,rej)=>{const out=new Map(),q=d.transaction('th').objectStore('th').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.set(c.key,c.value);c.continue()}else res(out)};q.onerror=()=>rej(q.error)});let ch=false;
+ all.forEach((v,k)=>THS.set(k,v.length));MEDIA.forEach(m=>{if(!m.thumb&&all.has(m.id)){m.thumb=all.get(m.id);ch=true}});if(ch&&!MBUSY)try{renderMedia()}catch(e){}thSave()}catch(e){}}
+let MSAVEW=false;
+function mSave(nosync){const L=MEDIA.map(m=>{const o={...m};delete o._u;delete o._uf;if(window.indexedDB)delete o.thumb;return o});try{localStorage.setItem('levamedia',JSON.stringify(L))}catch(e){if(!MSAVEW){MSAVEW=true;toast('Der App-Speicher auf diesem Handy ist voll – bitte alte Fotos in der Pfotenpost löschen')}}if(window.indexedDB)thSave();if(!nosync)mSync()}
 /* Sync zwischen den Handys: Einträge über die Datenbank, Originaldateien über den Online-Speicher */
 const MF=['id','h','kind','thumb','dur','day','ts','to','sent','clip','nk','url','ty','src','rec','bt'];
 let DEVID='';try{DEVID=localStorage.getItem('levadev')||'';if(!DEVID){DEVID='d'+Math.random().toString(36).slice(2,10);localStorage.setItem('levadev',DEVID)}}catch(e){DEVID='d0'}let MSYNC={},MREADY=false,MUPB=false;const MGOT={};
