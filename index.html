@@ -1186,7 +1186,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612261519';window.LV_VERSION=APP_V;
+ const APP_V='202612261529';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1723,10 +1723,10 @@ function lsLoad(){try{const s=JSON.parse(localStorage.getItem('leva')||'{}');REQ
 function lsSave(){try{localStorage.setItem('leva',JSON.stringify({REQ,BOOK,P,ROOMS,KUN,TAR,TX}))}catch(e){}}
 let syncErrShown=false;function syncErr(e){const m=(e&&(e.code||e.message))||'unbekannt';window.__syncState='Sync-Fehler: '+m;const el=document.getElementById('syncSt');if(el)el.textContent=window.__syncState;if(!syncErrShown){syncErrShown=true;toast('Gespeichert nur auf diesem Gerät – Sync-Fehler ('+m+')')}}
 function localPut(col,o){const L=col==='requests'?REQ:BOOK;const i=L.findIndex(x=>x.id===o.id);i<0?L.push(o):L[i]=o;lsSave()}
-async function putCust(c){const i=KUN.findIndex(x=>x.id===c.id);i<0?KUN.push(c):KUN[i]=c;lsSave();renderKun();if(db){try{await db.collection('customers').doc(c.id).set(c)}catch(e){syncErr(e)}}}
-async function delCust(id){KUN=KUN.filter(x=>x.id!==id);lsSave();renderKun();if(db){try{await db.collection('customers').doc(id).delete()}catch(e){syncErr(e)}}}
-async function put(col,o){localPut(col,o);renderAll();if(col==='bookings'){gcSync();famSoon()}if(db){try{await db.collection(col).doc(o.id).set(o)}catch(e){if(e.code==='quota_exceeded')toast('Speicher voll – alte Buchungen löschen');else syncErr(e)}}}
-async function del(col,id){if(col==='requests')REQ=REQ.filter(x=>x.id!==id);else BOOK=BOOK.filter(x=>x.id!==id);lsSave();renderAll();if(col==='bookings'){gcSync();famSoon()}if(db){try{await db.collection(col).doc(id).delete()}catch(e){syncErr(e)}}}
+async function putCust(c){const i=KUN.findIndex(x=>x.id===c.id);i<0?KUN.push(c):KUN[i]=c;lsSave();renderKun();if(db){try{Promise.resolve(db.collection('customers').doc(c.id).set(c)).catch(syncErr)}catch(e){syncErr(e)}}}
+async function delCust(id){KUN=KUN.filter(x=>x.id!==id);lsSave();renderKun();if(db){try{Promise.resolve(db.collection('customers').doc(id).delete()).catch(syncErr)}catch(e){syncErr(e)}}}
+async function put(col,o){localPut(col,o);renderAll();if(col==='bookings'){gcSync();famSoon()}if(db){const qe=e=>{if(e&&e.code==='quota_exceeded')toast('Speicher voll – alte Buchungen löschen');else syncErr(e)};try{Promise.resolve(db.collection(col).doc(o.id).set(o)).catch(qe)}catch(e){qe(e)}}}
+async function del(col,id){if(col==='requests')REQ=REQ.filter(x=>x.id!==id);else BOOK=BOOK.filter(x=>x.id!==id);lsSave();renderAll();if(col==='bookings'){gcSync();famSoon()}if(db){try{Promise.resolve(db.collection(col).doc(id).delete()).catch(syncErr)}catch(e){syncErr(e)}}}
 
 let editId=null,lastId=null;
 // ---- Mehrere Tiere in einer Anfrage ----
@@ -1829,9 +1829,9 @@ let sel=null;
 let RIMG={};try{RIMG=JSON.parse(localStorage.getItem('levarimg')||'{}')||{}}catch(e){}
 let KSAFE='';try{KSAFE=localStorage.getItem('levaksafe')||''}catch(e){}
 function renderKsafe(){const i=document.getElementById('ksCode');if(i&&document.activeElement!==i)i.value=KSAFE}
-async function saveKsafe(v){KSAFE=String(v||'').trim();try{localStorage.setItem('levaksafe',KSAFE)}catch(e){}if(db){try{await db.doc('settings/keysafe').set({code:KSAFE})}catch(e){syncErr(e)}}}
+async function saveKsafe(v){KSAFE=String(v||'').trim();try{localStorage.setItem('levaksafe',KSAFE)}catch(e){}if(db){try{Promise.resolve(db.doc('settings/keysafe').set({code:KSAFE})).catch(syncErr)}catch(e){syncErr(e)}}}
 setTimeout(()=>{try{renderKsafe();const b=document.getElementById('ksSave');if(b)b.onclick=async()=>{await saveKsafe(document.getElementById('ksCode').value);toast(KSAFE?'Tresor-Code gespeichert':'Tresor-Code gelöscht')}}catch(e){}},0);
-async function saveRimg(){try{localStorage.setItem('levarimg',JSON.stringify(RIMG))}catch(e){toast('Bild zu groß für den Speicher')}if(db){try{await db.doc('settings/roomimg').set(RIMG)}catch(e){syncErr(e)}}}
+async function saveRimg(){try{localStorage.setItem('levarimg',JSON.stringify(RIMG))}catch(e){toast('Bild zu groß für den Speicher')}if(db){try{Promise.resolve(db.doc('settings/roomimg').set(RIMG)).catch(syncErr)}catch(e){syncErr(e)}}}
 const RIMG_IDS=['u-gruppe','u-einzel','u-hund','u-klein'];
 function planDef(area){
  if(area==='dottingen')return{W:FPW,H:FPH,R:Object.keys(FPR).filter(k=>!FPR[k].flur).map(k=>({id:k,...FPR[k]})),X:[{n:'Flur',...FPR.flur},...Object.values(FPX).filter(x=>x.n)],T:[FPX.tech],D:FPD};
@@ -2106,7 +2106,7 @@ async function gcSend(manual){gcSt('Übertrage an Google Kalender …');if(manua
  if(manual)gcRes(true,'Hat funktioniert ✓',`${list.length} ${list.length===1?'Buchung':'Buchungen'} sind im Google-Kalender „Pensionsplaner“ (${j.geaendert||0} neu oder geändert, ${t} Uhr). Erscheint der Kalender nicht im Business Calendar, dort bzw. in der Google-Kalender-App „Pensionsplaner“ zum Synchronisieren anhaken.`)}
 function gcSync(now,manual){if(!window.LVSA||!GC.url||!GC.secret)return;if(db&&!bookLoaded&&!manual)return;clearTimeout(gcT);gcT=setTimeout(()=>gcSend(manual),now?0:2500)}
 function renderGc(){if(!window.LVSA)return;$('#gcalCard').hidden=false;if(document.activeElement!==$('#gcUrl'))$('#gcUrl').value=GC.url||'';if(!GC.url)gcSt('Noch nicht eingerichtet')}
-async function saveGc(){if(db){try{await db.doc('settings/gcal').set({...GC})}catch(e){syncErr(e)}}else{try{localStorage.setItem('levagc',JSON.stringify(GC))}catch(e){}}}
+async function saveGc(){if(db){try{Promise.resolve(db.doc('settings/gcal').set({...GC})).catch(syncErr)}catch(e){syncErr(e)}}else{try{localStorage.setItem('levagc',JSON.stringify(GC))}catch(e){}}}
 $('#gcScript').onclick=async()=>{if(!GC.secret){GC.secret=Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>x.toString(16).padStart(2,'0')).join('');await saveGc()}copy(GS.replace('__SECRET__',GC.secret))};
 $('#gcSave').onclick=async()=>{const u=$('#gcUrl').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u)){toast('Bitte die Web-App-URL (endet auf /exec) einfügen');return}if(!GC.secret){toast('Bitte zuerst Schritt 1: Skript kopieren');return}GC.url=u;await saveGc();renderGc();gcSync(true,true)};
 try{const g=JSON.parse(localStorage.getItem('levagc')||'null');if(g)GC={...GC,...g}}catch(e){}
@@ -2122,7 +2122,7 @@ const TXK=[['katze-d-gruppe','Katzen · Münsingen · Gruppenzimmer',()=>catFoot
 function renderTx(){const ed=$('#txEd');if(!ed.children.length)ed.innerHTML=TXK.map(([k,l],i)=>`<details class="wad"><summary>${esc(l)}</summary><textarea id="tx-${i}" style="min-height:260px"></textarea><button class="btn sec" data-txr="${i}" style="margin-top:6px">Auf Standardtext zurücksetzen</button></details>`).join('');
  TXK.forEach(([k,,d],i)=>{const el=$('#tx-'+i);if(document.activeElement!==el)el.value=TX[k]||d()})}
 $('#txEd').addEventListener('click',e=>{const b=e.target.closest('[data-txr]');if(b){const i=+b.dataset.txr;$('#tx-'+i).value=TXK[i][2]()}});
-$('#saveTx').onclick=async()=>{TX={};TXK.forEach(([k,,d],i)=>{const v=$('#tx-'+i).value;if(v.trim()&&v!==d())TX[k]=v});lsSave();if(db){try{await db.doc('settings/texte').set({...TX})}catch(e){syncErr(e)}}toast('Texte gespeichert')};
+$('#saveTx').onclick=async()=>{TX={};TXK.forEach(([k,,d],i)=>{const v=$('#tx-'+i).value;if(v.trim()&&v!==d())TX[k]=v});lsSave();if(db){try{Promise.resolve(db.doc('settings/texte').set({...TX})).catch(syncErr)}catch(e){syncErr(e)}}toast('Texte gespeichert')};
 renderTarEd();renderTx();
 
 // ---- Kundenkartei Anzeige ----
@@ -3034,7 +3034,7 @@ function dCompact(id){const L=(DCHG[id]||[]).slice().sort((a,b)=>a[0]<b[0]?-1:a[
 function dSetFrom(id,day,on){DCHG[id]=[...(DCHG[id]||[]).filter(x=>x[0]!==day),[day,!!on]];dCompact(id);dExpand()}
 function dSetRange(a,b,DO){const nx=ds(add(pd(b),1));FPD.forEach(dr=>{const id=dr.id,after=dAt(id,nx);DCHG[id]=[...(DCHG[id]||[]).filter(x=>x[0]<a||x[0]>nx),[a,!!(DO&&DO[id])],[nx,after]];dCompact(id)});dExpand()}
 function dExpand(){const P={};const a=ds(add(pd(TODAY),-60)),b=DHOR();for(let d=a;d<=b;d=ds(add(pd(d),1))){const o={};for(const id in DCHG)if(dAt(id,d))o[id]=true;if(Object.keys(o).length)P[d]=o}DPLAN=P}
-function dLoad(o){o=o||{};if(o.chg&&typeof o.chg==='object'){DCHG={};for(const id in o.chg){const L=o.chg[id];if(Array.isArray(L))DCHG[id]=L.filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])).map(x=>[x[0],!!x[1]])}}
+function dLoad(o){o=o||{};if(o.chg&&typeof o.chg==='object'){DCHG={};for(const id in o.chg){const L=o.chg[id];if(Array.isArray(L))DCHG[id]=L.filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])).map(x=>[x[0],!!x[1]]);else if(L&&typeof L==='object')DCHG[id]=Object.keys(L).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().map(k=>[k,!!L[k]])}}
  else{const p=normPlan(o);DCHG={};const ks=Object.keys(p).sort();if(ks.length){const ids=new Set();ks.forEach(k=>Object.keys(p[k]).forEach(i=>ids.add(i)));ids.forEach(id=>{const L=[];let prev=false;const end=ds(add(pd(ks[ks.length-1]),1));for(let d=ks[0];d<=end;d=ds(add(pd(d),1))){const v=!!(p[d]&&p[d][id]);if(v!==prev){L.push([d,v]);prev=v}}if(L.length)DCHG[id]=L})}}
  Object.keys(DCHG).forEach(dCompact);dExpand()}
 try{dLoad(JSON.parse(localStorage.getItem('levadoors')||'{}'))}catch(e){}
@@ -3046,7 +3046,9 @@ function fpGroups(day){const DO=doorsOn(day||TODAY);const p={};Object.keys(FPR).
 const _gc={};function grpOf(rid,day){if(!FPR[rid])return null;const key=JSON.stringify(doorsOn(day||TODAY));const G=_gc[key]||(_gc[key]=fpGroups(day||TODAY));const g=G.find(x=>x.ids.includes(rid));return g&&(g.ids.length>1||g.fl)?g:null}
 const grpName=g=>g.ids.map(id=>room(id).name.replace(/es Zimmer$/,'').replace(/ \(grün\)$/,'')).join(' + ')+(g.fl?' + Flur':'');
 function grpOcc(g,day,skip){let n=0;for(const id of g.ids)n+=occ(id,day,skip).n;return n}
-async function saveDoors(){dExpand();const o={plan:DPLAN,chg:DCHG};try{localStorage.setItem('levadoors',JSON.stringify(o))}catch(e){}if(db){try{await db.doc('settings/doors').set(o)}catch(e){syncErr(e)}}}
+async function saveDoors(){dExpand();const o={plan:DPLAN,chg:DCHG};try{localStorage.setItem('levadoors',JSON.stringify(o))}catch(e){}
+ /* Firestore kann keine verschachtelten Listen speichern – deshalb Tür → {Tag: offen} */
+ if(db){const C={};for(const id in DCHG){C[id]={};DCHG[id].forEach(([d,v])=>C[id][d]=!!v)}try{Promise.resolve(db.doc('settings/doors').set({chg:C,v:2,t:Date.now()})).catch(syncErr)}catch(e){syncErr(e)}}}
 function renderFP(){const box=$('#fpBox');if(!box)return;const DOORS=doorsOn(fpDay),G=fpGroups(fpDay),gOf=k=>G.find(g=>g.ids.includes(k));
  const here=BOOK.filter(b=>FPR[b.room]&&b.from<=fpDay&&b.to>=fpDay&&(b.animal||'katze')==='katze');
  const occR=k=>here.filter(b=>b.room===k).reduce((a,b)=>a+(+b.count||1),0);const occG=g=>g.ids.reduce((a,k)=>a+occR(k),0);
@@ -3103,7 +3105,7 @@ function fpDrag(t){t.onpointerdown=e=>{if(e.button>0)return;e.preventDefault();c
  t.addEventListener('pointermove',move);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)};
  t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTermK('b|'+t.dataset.fb+'|0')}};t.onclick=e=>{if(e.detail===0)openTermK('b|'+t.dataset.fb+'|0')}}
 function askDoor(id){const d=FPD.find(x=>x.id===id);const nv=!doorsOn(fpDay)[id];const nm=k=>k==='flur'?'Flur':room(k).name.replace(/es Zimmer$/,'').replace(/ \(grün\)$/,'');const lab=nm(d.a)+' ↔ '+nm(d.b);const fd=k=>KDOW[pd(k).getDay()]+' '+dm(k);
- dSetFrom(id,fpDay,nv);saveDoors().then(()=>{renderAll();toast(`${lab} ${nv?'offen':'zu'} ab ${fd(fpDay)} – bleibt so, bis du sie wieder ${nv?'schließt':'öffnest'}`)});return;
+ dSetFrom(id,fpDay,nv);saveDoors();renderAll();toast(`${lab} ${nv?'offen':'zu'} ab ${fd(fpDay)} – bleibt so, bis du sie wieder ${nv?'schließt':'öffnest'}`);return;
  const G=fpGroups(fpDay),comp=k=>{if(k==='flur'){const g=G.find(x=>x.fl);return g?g.ids:[]}const g=G.find(x=>x.ids.includes(k));return g?g.ids:[k]};const aff=[...new Set([...comp(d.a),...comp(d.b)])];const busy=BOOK.some(b=>aff.includes(b.room)&&b.from<=fpDay&&b.to>=fpDay&&(b.animal||'katze')==='katze');
  const rooms=aff;const stays=BOOK.filter(b=>rooms.includes(b.room)&&b.from<=fpDay&&b.to>=fpDay&&b.to>=fpDay).sort((a,b)=>a.to<b.to?1:-1).slice(0,3);
  const opts=[['1',`Nur ${fd(fpDay)}`,fpDay,fpDay],...stays.map(b=>['s'+b.id,`Ganzer Aufenthalt ${shortN(b.name)} (${dm(b.from<fpDay?fpDay:b.from)}–${dm(b.to)})`,b.from<fpDay?fpDay:b.from,b.to]),['3','3 Tage',fpDay,ds(add(pd(fpDay),2))],['7','1 Woche',fpDay,ds(add(pd(fpDay),6))],['14','2 Wochen',fpDay,ds(add(pd(fpDay),13))]];
@@ -3290,7 +3292,7 @@ async function famCheckDone(code){const lo=ds(add(pd(TODAY),-14));const L=BOOK.f
  for(const b of L){const ch={};for(const[k,f]of[['a','arr'],['d','dep']]){if(b[f]||(k==='d'&&b.to>TODAY))continue;const id=`leva_${b.id}_${k}`;let t=await LVFAM.get(code,'todos',id);if(!(t&&t.doneOn))t=await LVFAM.get(code,'archive','a_'+id);if(t&&t.doneOn)ch[f]={on:t.doneOn,ts:t.doneTs||0,by:nm(t.doneBy),paid:k==='a'?Math.max(0,(+b.total||0)-(b.offen>0?+b.offen:0)):(+b.offen||0)}}
   if(Object.keys(ch).length){const cur=BOOK.find(x=>x.id===b.id);if(cur)await put('bookings',{...cur,...ch})}}}
 async function saveFamReg(){try{localStorage.setItem('levafamreg',JSON.stringify(FAMREG))}catch(e){}if(db){try{await db.doc('settings/famreg').set({m:FAMREG})}catch(e){}}}
-async function saveFam(){try{localStorage.setItem('levafam',JSON.stringify(FAM))}catch(e){}if(db){try{await db.doc('settings/fam').set({...FAM})}catch(e){syncErr(e)}}}
+async function saveFam(){try{localStorage.setItem('levafam',JSON.stringify(FAM))}catch(e){}if(db){try{Promise.resolve(db.doc('settings/fam').set({...FAM})).catch(syncErr)}catch(e){syncErr(e)}}}
 function renderFam(){const box=$('#famBox');if(!box)return;if(!window.LVFAM){box.innerHTML='<p class="note" style="margin:0">Die To-Dos werden aus der installierten App (Handy-App oder Startbildschirm) übertragen – in dieser Vorschau nicht.</p>';renderOwn();return}
  const code=famCode();const opt=a=>{const cur=famOwner(a);return`<option value="">– niemand –</option>`+famMem.map(m=>`<option value="${esc(m.id)}"${m.id===cur?' selected':''}>${esc(m.name)}</option>`).join('')};
  box.innerHTML=`<label class="chk" style="margin-top:0"><input type="checkbox" id="famOn"${FAM.on!==false?' checked':''}> To-Dos in der Familien APP anlegen</label>
