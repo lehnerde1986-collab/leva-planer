@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.BitmapFactory;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -24,6 +25,8 @@ public class PlanWidget extends AppWidgetProvider {
     static final String ACT_PREV = "de.lehner.levaplaner.PLAN_PREV";
     static final String ACT_NEXT = "de.lehner.levaplaner.PLAN_NEXT";
     static final String ACT_TODAY = "de.lehner.levaplaner.PLAN_TODAY";
+    static final String ACT_DAY = "de.lehner.levaplaner.PLAN_DAY";
+    static final int[] TABS = {R.id.plan_t0, R.id.plan_t1, R.id.plan_t2, R.id.plan_t3, R.id.plan_t4, R.id.plan_t5, R.id.plan_t6};
     static final int MAX_OFF = 6;
     static final double[] RATIOS = {0.8, 1.0, 1.15, 1.3, 1.45, 1.6, 1.8, 2.0, 2.3};
 
@@ -87,6 +90,14 @@ public class PlanWidget extends AppWidgetProvider {
     public void onReceive(Context c, Intent i) {
         super.onReceive(c, i);
         String a = i.getAction();
+        if (ACT_DAY.equals(a)) {
+            int id = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
+            int off = Math.max(0, Math.min(MAX_OFF, i.getIntExtra("off", 0)));
+            if (id < 0) return;
+            prefs(c).edit().putInt("off_" + id, off).apply();
+            draw(c, AppWidgetManager.getInstance(c), id);
+            return;
+        }
         if (ACT_PREV.equals(a) || ACT_NEXT.equals(a) || ACT_TODAY.equals(a)) {
             int id = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
             if (id < 0) return;
@@ -109,6 +120,32 @@ public class PlanWidget extends AppWidgetProvider {
         for (int id : ids) draw(c, m, id);
         if (ids.length > 0) { scheduleMidnight(c); WgSync.plan(c); }
     }
+
+    /** Reiter Mo–So: vergangene Tage dieser Woche zeigen schon den Tag der nächsten Woche (heller). */
+    static void tabs(Context c, RemoteViews v, int id, int sel) {
+        Calendar now = Calendar.getInstance();
+        int dow = (now.get(Calendar.DAY_OF_WEEK) + 5) % 7; // Mo=0 … So=6
+        String[] wd = {"Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"};
+        for (int k = 0; k < 7; k++) {
+            int off = (k - dow + 7) % 7;
+            Calendar d = Calendar.getInstance();
+            d.add(Calendar.DAY_OF_YEAR, off);
+            boolean next = k < dow, isSel = off == sel, isToday = off == 0;
+            String num = String.valueOf(d.get(Calendar.DAY_OF_MONTH));
+            android.text.SpannableString t = new android.text.SpannableString(wd[k] + " " + num);
+            t.setSpan(new android.text.style.RelativeSizeSpan(0.72f), 0, 2, 0);
+            t.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 3, t.length(), 0);
+            v.setTextViewText(TABS[k], t);
+            v.setInt(TABS[k], "setBackgroundResource", isSel ? (isToday ? R.drawable.wg_tab_selt : R.drawable.wg_tab_sel) : isToday ? R.drawable.wg_tab_t : next ? R.drawable.wg_tab_nx : R.drawable.wg_tab);
+            v.setTextColor(TABS[k], isSel ? Color.WHITE : Color.parseColor("#173d12"));
+            v.setViewPadding(TABS[k], dp(c, 2), 0, dp(c, 2), 0);
+            v.setContentDescription(TABS[k], wd[k] + " " + new SimpleDateFormat("d. MMMM", Locale.GERMANY).format(d.getTime()) + (isToday ? ", heute" : ""));
+            Intent t2 = new Intent(c, PlanWidget.class).setAction(ACT_DAY).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra("off", off);
+            v.setOnClickPendingIntent(TABS[k], PendingIntent.getBroadcast(c, 60000 + id * 10 + k, t2, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        }
+    }
+
+    static int dp(Context c, int x) { return Math.round(x * c.getResources().getDisplayMetrics().density); }
 
     static PendingIntent nav(Context c, String act, int id, int code) {
         Intent t = new Intent(c, PlanWidget.class);
@@ -134,13 +171,7 @@ public class PlanWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.plan_empty, View.VISIBLE);
         }
         grid(c, v, id, f, bm != null);
-        v.setTextViewText(R.id.plan_date, label(off));
-        v.setViewVisibility(R.id.plan_prev, off > 0 ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.plan_next, off < MAX_OFF && hasDay(c, day(off + 1)) ? View.VISIBLE : View.INVISIBLE);
-        v.setOnClickPendingIntent(R.id.plan_prev, nav(c, ACT_PREV, id, 1000 + id * 2));
-        v.setOnClickPendingIntent(R.id.plan_next, nav(c, ACT_NEXT, id, 1001 + id * 2));
-        v.setViewVisibility(R.id.plan_today, off > 0 ? View.VISIBLE : View.GONE);
-        v.setOnClickPendingIntent(R.id.plan_today, nav(c, ACT_TODAY, id, 50000 + id));
+        tabs(c, v, id, off);
         Intent open = new Intent(c, MainActivity.class);
         open.setAction(Intent.ACTION_VIEW);
         open.putExtra("view", "belegung");
