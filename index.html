@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>try{if(/^#wgpop=/.test(location.hash))document.documentElement.classList.add('wgpop')}catch(e){}</script>
+<script>window.WGSYNC=/^#wgsync=/.test(location.hash);try{if(/^#wgpop=/.test(location.hash))document.documentElement.classList.add('wgpop')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LeVa Pensionsplaner</title>
@@ -1188,7 +1188,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612290919';window.LV_VERSION=APP_V;
+ const APP_V='202612291137';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -1439,7 +1439,7 @@ function costLinesX(o,c){if(o.animal==='mobil')return costLinesM(o,c);const a=o.
  return s}
 /* Was wirklich schon bezahlt ist: nur das, was beim Einbuchen kassiert wurde – vor der Anreise ist nichts bezahlt */
 /* Reparatur: geänderte Buchungen vor der Anreise wurden fälschlich mit „Bereits bezahlt“ (= alter Preis) gespeichert */
-let paidFixed=false;async function fixPaidBooks(){if(paidFixed||!db)return;paidFixed=true;for(const b of BOOK.slice()){if(bkIn(b)||!(+b.offen>0||/Bereits bezahlt/.test(b.text||'')))continue;
+let paidFixed=false;async function fixPaidBooks(){if(window.WGSYNC)return;if(paidFixed||!db)return;paidFixed=true;for(const b of BOOK.slice()){if(bkIn(b)||!(+b.offen>0||/Bereits bezahlt/.test(b.text||'')))continue;
  let text=b.text||'';try{const c=calc(b);if(c&&Math.abs(c.total-(+b.total||0))<0.01)text=waText(b,c);else throw 0}catch(e){text=text.replace('Verlängerung / Änderung – ','').replace(/Neuer Gesamtpreis = /,'Gesamtpreis = ').replace(/\nBereits bezahlt = [^\n]*/,'').replace(/\n=+\n\*Noch offen: [^\n]*\n/,'\n').replace(/Den offenen Betrag bitte bei Abholung in bar mitbringen\.[^\n]*\n\n|Es ist nichts mehr offen\.\n\n/,'Gerne das Geld in bar bei Anreise mitbringen. Rechnung stelle ich dann direkt aus.\n\n')}
  const o={...b,offen:0,text};try{localPut('bookings',o);await db.collection('bookings').doc(o.id).set(o)}catch(e){}}}
 const bkIn=b=>!!b&&(!!b.arr||(!!b.from&&b.from<=TODAY));
@@ -1802,7 +1802,7 @@ function check(r,o){const L=days(o.from,o.to);let peak=0,ex=false,w=null,anyG=nu
 
 // ---- Aufgaben ----
 const EXP=21*864e5;const expDate=r=>new Date((+r.created||Date.now())+EXP);
-let cleaned=false;function cleanup(){if(cleaned)return;cleaned=true;const old=REQ.filter(r=>r.created&&Date.now()-r.created>EXP);old.forEach(r=>del('requests',r.id))}
+let cleaned=false;function cleanup(){if(window.WGSYNC)return;if(cleaned)return;cleaned=true;const old=REQ.filter(r=>r.created&&Date.now()-r.created>EXP);old.forEach(r=>del('requests',r.id))}
 function renderTasks(){
  const L=REQ.filter(r=>!(r.created&&Date.now()-r.created>EXP)).sort((a,b)=>(+b.created||0)-(+a.created||0));
  const G=[['katze','Katzen','d-blau'],['hund','Hunde','u-hund'],['kleintier','Kleintiere','u-klein'],['mobil','Mobile Einsätze','m-mobil']];
@@ -2106,7 +2106,7 @@ async function gcSend(manual){gcSt('Übertrage an Google Kalender …');if(manua
  if(j.version!==2){gcSt('Google Kalender: altes Skript – bitte aktualisieren');if(manual)gcRes(false,'Übertragen, aber mit dem alten Skript','Termine erscheinen noch ganztägig. Bitte „1. Skript kopieren“ tippen, in Apps Script den Code komplett ersetzen, speichern und unter „Bereitstellungen verwalten“ eine neue Version bereitstellen.');return}
  gcSt('Google Kalender verbunden · zuletzt übertragen '+t);
  if(manual)gcRes(true,'Hat funktioniert ✓',`${list.length} ${list.length===1?'Buchung':'Buchungen'} sind im Google-Kalender „Pensionsplaner“ (${j.geaendert||0} neu oder geändert, ${t} Uhr). Erscheint der Kalender nicht im Business Calendar, dort bzw. in der Google-Kalender-App „Pensionsplaner“ zum Synchronisieren anhaken.`)}
-function gcSync(now,manual){if(!window.LVSA||!GC.url||!GC.secret)return;if(db&&!bookLoaded&&!manual)return;clearTimeout(gcT);gcT=setTimeout(()=>gcSend(manual),now?0:2500)}
+function gcSync(now,manual){if(window.WGSYNC)return;if(!window.LVSA||!GC.url||!GC.secret)return;if(db&&!bookLoaded&&!manual)return;clearTimeout(gcT);gcT=setTimeout(()=>gcSend(manual),now?0:2500)}
 function renderGc(){if(!window.LVSA)return;$('#gcalCard').hidden=false;if(document.activeElement!==$('#gcUrl'))$('#gcUrl').value=GC.url||'';if(!GC.url)gcSt('Noch nicht eingerichtet')}
 async function saveGc(){if(db){try{Promise.resolve(db.doc('settings/gcal').set({...GC})).catch(syncErr)}catch(e){syncErr(e)}}else{try{localStorage.setItem('levagc',JSON.stringify(GC))}catch(e){}}}
 $('#gcScript').onclick=async()=>{if(!GC.secret){GC.secret=Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>x.toString(16).padStart(2,'0')).join('');await saveGc()}copy(GS.replace('__SECRET__',GC.secret))};
@@ -2288,7 +2288,7 @@ function kSlots(){const all=kEntries(),ct=e=>+((e.b&&e.b.created)||(e.r&&e.r.cre
  keep.forEach(e=>{const[sl,k]=e.b.slot;if(free(sl,k,e))place(e,sl,k);else rest.push(e)});
  rest.sort((x,y)=>ct(x)-ct(y)).forEach(e=>{auto(e);fix.push(e)});
  all.filter(e=>e.k!=='b').sort((x,y)=>ct(x)-ct(y)).forEach(auto);
- if(fix.length){clearTimeout(kSlotQ);kSlotQ=setTimeout(async()=>{for(const e of fix){const cur=BOOK.find(x=>x.id===e.id);if(!cur)continue;const v=LN[key(e)];if(cur.slot&&cur.slot[0]===v[0]&&cur.slot[1]===v[1])continue;const o={...cur,slot:v};try{localPut('bookings',o);if(db)await db.collection('bookings').doc(o.id).set(o)}catch(x){}}},1500)}
+ if(fix.length&&!window.WGSYNC){clearTimeout(kSlotQ);kSlotQ=setTimeout(async()=>{for(const e of fix){const cur=BOOK.find(x=>x.id===e.id);if(!cur)continue;const v=LN[key(e)];if(cur.slot&&cur.slot[0]===v[0]&&cur.slot[1]===v[1])continue;const o={...cur,slot:v};try{localPut('bookings',o);if(db)await db.collection('bookings').doc(o.id).set(o)}catch(x){}}},1500)}
  const split=(sl,d)=>[0,1].every(k=>occ[sl][k].some(o=>o.from<=d&&o.to>=d));
  return{LN,split}}
 
@@ -2320,8 +2320,8 @@ function wgImg(d,ratio){window.__wgH=[];try{ratio=ratio||1.34;const P0=planDef('
 const WG_R=[0.8,1.0,1.15,1.3,1.45,1.6,1.8,2.0,2.3];
 let wgT=null,wgSig='w18';
 function wgBr(){return window.LVApp&&LVApp.setPlan?LVApp:window.LVPop&&LVPop.setPlanR?LVPop:null}
-function wgPush(now){const LVApp=wgBr();if(!LVApp)return Promise.resolve();clearTimeout(wgT);const run=()=>(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{const sig=JSON.stringify([TODAY,BOOK.filter(b=>FPR[b.room]).map(b=>[b.id,b.room,b.from,b.to,b.count,b.name,b.tA||'',b.tB||'',b.type||'',!!(b.medi&&b.medi.on),!!b.key,!!b.arr,!!b.dep,+b.offen||0,stayAv(b,TODAY).length]),DPLAN,Object.values(AVI).filter(i=>i.complete).length]);if(sig===wgSig)return;wgSig=sig;for(let i=0;i<(now?1:7);i++){const d=ds(add(pd(TODAY),i));if(LVApp.setPlanR){WG_R.forEach((r,j)=>{const u=wgImg(d,r);if(u){LVApp.setPlanR(d,j,u);if(LVApp.setHits)LVApp.setHits(d,j,JSON.stringify(window.__wgH||[]))}})}else{const u=wgImg(d);if(u)LVApp.setPlan(d,u)}}LVApp.planDone()}catch(e){}});if(now)return run();wgT=setTimeout(run,1500);return Promise.resolve()}
-const STMIG=new Set();function stMigrate(){try{if(typeof db!=='undefined'&&db&&!bookLoaded)return;for(const b of BOOK){if(b.stv||STMIG.has(b.id))continue;STMIG.add(b.id);put('bookings',{...b,st:b.tA?'b':'r',stv:2})}}catch(e){}}
+function wgPush(now){const LVApp=wgBr();if(!LVApp||(window.WGSYNC&&!now))return Promise.resolve();clearTimeout(wgT);const run=()=>(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{const sig=JSON.stringify([TODAY,BOOK.filter(b=>FPR[b.room]).map(b=>[b.id,b.room,b.from,b.to,b.count,b.name,b.tA||'',b.tB||'',b.type||'',!!(b.medi&&b.medi.on),!!b.key,!!b.arr,!!b.dep,+b.offen||0,stayAv(b,TODAY).length]),DPLAN,typeof DCHG!=='undefined'?DCHG:0,Object.values(AVI).filter(i=>i.complete).length]);if(sig===wgSig)return;wgSig=sig;for(let i=0;i<(typeof now==='number'?now:now?1:7);i++){const d=ds(add(pd(TODAY),i));if(LVApp.setPlanR){WG_R.forEach((r,j)=>{const u=wgImg(d,r);if(u){LVApp.setPlanR(d,j,u);if(LVApp.setHits)LVApp.setHits(d,j,JSON.stringify(window.__wgH||[]))}})}else{const u=wgImg(d);if(u)LVApp.setPlan(d,u)}}LVApp.planDone()}catch(e){}});if(now)return run();wgT=setTimeout(run,1500);return Promise.resolve()}
+const STMIG=new Set();function stMigrate(){if(window.WGSYNC)return;try{if(typeof db!=='undefined'&&db&&!bookLoaded)return;for(const b of BOOK){if(b.stv||STMIG.has(b.id))continue;STMIG.add(b.id);put('bookings',{...b,st:b.tA?'b':'r',stv:2})}}catch(e){}}
 function renderK(){try{setTimeout(stMigrate,1500)}catch(e){}try{renderTmMiss()}catch(e){}try{setTimeout(renderRev,0)}catch(e){}try{wgPush()}catch(e){}const box=$('#kcal');if(!box)return;
  document.querySelectorAll('#kN button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===KN)));
  const month=KN==='m';$('#kWeek').hidden=month;$('#mWrap').hidden=!month;$('#calStat').hidden=!month;renderKLeg();
@@ -2779,14 +2779,14 @@ async function thSave(){try{const d=await thDb();const tx=d.transaction('th','re
 async function thLoad(){try{const d=await thDb();const all=await new Promise((res,rej)=>{const out=new Map(),q=d.transaction('th').objectStore('th').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.set(c.key,c.value);c.continue()}else res(out)};q.onerror=()=>rej(q.error)});let ch=false;
  all.forEach((v,k)=>THS.set(k,v.length));MEDIA.forEach(m=>{if(!m.thumb&&all.has(m.id)){m.thumb=all.get(m.id);ch=true}});if(ch&&!MBUSY)try{renderMedia()}catch(e){}thSave()}catch(e){}}
 let MSAVEW=false;
-function mSave(nosync){const L=MEDIA.map(m=>{const o={...m};delete o._u;delete o._uf;if(window.indexedDB)delete o.thumb;return o});try{localStorage.setItem('levamedia',JSON.stringify(L))}catch(e){if(!MSAVEW){MSAVEW=true;toast('Der App-Speicher auf diesem Handy ist voll – bitte alte Fotos in der Pfotenpost löschen')}}if(window.indexedDB)thSave();if(!nosync)mSync()}
+function mSave(nosync){if(window.WGSYNC)return;const L=MEDIA.map(m=>{const o={...m};delete o._u;delete o._uf;if(window.indexedDB)delete o.thumb;return o});try{localStorage.setItem('levamedia',JSON.stringify(L))}catch(e){if(!MSAVEW){MSAVEW=true;toast('Der App-Speicher auf diesem Handy ist voll – bitte alte Fotos in der Pfotenpost löschen')}}if(window.indexedDB)thSave();if(!nosync)mSync()}
 /* Sync zwischen den Handys: Einträge über die Datenbank, Originaldateien über den Online-Speicher */
 const MF=['id','h','kind','thumb','dur','day','ts','to','sent','clip','nk','url','ty','src','rec','bt','unk'];
 let DEVID='';try{DEVID=localStorage.getItem('levadev')||'';if(!DEVID){DEVID='d'+Math.random().toString(36).slice(2,10);localStorage.setItem('levadev',DEVID)}}catch(e){DEVID='d0'}let MSYNC={},MREADY=false,MUPB=false;const MGOT={};
 const hj=x=>{let h=5381;for(let i=0;i<x.length;i++)h=((h*33)^x.charCodeAt(i))>>>0;return x.length+':'+h.toString(36)};
 try{MSYNC=JSON.parse(localStorage.getItem('levamsync')||'{}')||{};for(const k in MSYNC)if(String(MSYNC[k]).length>40)MSYNC[k]=hj(String(MSYNC[k]))}catch(e){MSYNC={}}
 const mPick=m=>{const o={};MF.forEach(k=>{if(m[k]!==undefined)o[k]=m[k]});return o};
-function mSync(){if(!db||!MREADY)return;const now=new Set();let ch=false;
+function mSync(){if(window.WGSYNC)return;if(!db||!MREADY)return;const now=new Set();let ch=false;
  MEDIA.forEach(m=>{now.add(m.id);const j=hj(JSON.stringify(mPick(m)));if(MSYNC[m.id]!==j){MSYNC[m.id]=j;m.sy=1;ch=true;db.collection('media').doc(m.id).set(mPick(m)).catch(syncErr)}});
  Object.keys(MSYNC).forEach(id=>{if(!now.has(id)){delete MSYNC[id];ch=true;db.collection('media').doc(id).delete().catch(()=>{});mDelFile(id)}});
  if(ch)try{localStorage.setItem('levamsync',JSON.stringify(MSYNC))}catch(e){}}
@@ -2803,14 +2803,14 @@ function mRemote(s){if(MRESETTING)return;const FC=!!(s.metadata&&s.metadata.from
  if(!FC)MREADY=true;
  mSave(true);if(MREADY){mSync();mUp();mDelRun();if(!FC){setTimeout(mReRec,1500);setTimeout(mLost,4000);setTimeout(mSentFix,2500)}}if(!MBUSY)renderMedia()}
 /* Einmalig: Aufnahmen, die wegen eines Fehlers keiner Kundenkartei zugeordnet wurden, nochmal erkennen lassen */
-function mLost(){if(MBUSY||!MREADY)return;{let ch=false;MEDIA.forEach(x=>{if(x.rec&&x.src===DEVID){delete x.rec;if(!x.to.length)x.nk=1;ch=true}});if(ch){mSave();renderMedia()}}if(MUPB)return;const own=x=>x.src===DEVID||(!x.src&&localStorage.getItem('levamclean2')!=='1');
+function mLost(){if(window.WGSYNC)return;if(MBUSY||!MREADY)return;{let ch=false;MEDIA.forEach(x=>{if(x.rec&&x.src===DEVID){delete x.rec;if(!x.to.length)x.nk=1;ch=true}});if(ch){mSave();renderMedia()}}if(MUPB)return;const own=x=>x.src===DEVID||(!x.src&&localStorage.getItem('levamclean2')!=='1');
  const L=MEDIA.filter(x=>!x.url&&!mLocal(x)&&own(x)&&!(x.ts&&Date.now()-x.ts<60000&&x.src===DEVID));try{localStorage.setItem('levamclean2','1')}catch(e){}
  if(!L.length)return;const ids=new Set(L.map(x=>x.id));MEDIA=MEDIA.filter(x=>!ids.has(x.id));MSEL=new Set([...MSEL].filter(x=>!ids.has(x)));mSave();renderMedia();
  toast(L.length+(L.length===1?' Aufnahme konnte':' Aufnahmen konnten')+' nicht mehr hochgeladen werden und wurde'+(L.length===1?'':'n')+' entfernt – bitte nochmal über + hinzufügen')}
 /* Einmalig 26.12.26: heute verschickte Bilder, deren Markierung verloren ging, als gesendet nachtragen */
-function mSentFix(){if(MBUSY||localStorage.getItem('levasentfix1')==='1'||!bookLoaded||!custLoaded)return;try{localStorage.setItem('levasentfix1','1')}catch(e){}if(TODAY!=='2026-12-26')return;const cut=new Date('2026-12-26T15:16:00+01:00').getTime();const act=new Set(mCards().map(x=>x.key));let n=0;
+function mSentFix(){if(window.WGSYNC)return;if(MBUSY||localStorage.getItem('levasentfix1')==='1'||!bookLoaded||!custLoaded)return;try{localStorage.setItem('levasentfix1','1')}catch(e){}if(TODAY!=='2026-12-26')return;const cut=new Date('2026-12-26T15:16:00+01:00').getTime();const act=new Set(mCards().map(x=>x.key));let n=0;
  MEDIA.forEach(m=>{if(!m.to.length||!(m.ts&&m.ts<cut&&dayOf(m.ts)==='2026-12-26'||m.day==='2026-12-26'&&(!m.ts||m.ts<cut)))return;m.to.forEach(k=>{if(act.has(k)&&!m.sent[k]){m.sent[k]=cut;n++}})});if(n){mSave();renderMedia()}}
-function mReRec(){if(MBUSY||localStorage.getItem('levarerec1')==='1'||!bookLoaded||!custLoaded)return;const ids=MEDIA.filter(m=>!m.to.length&&mLocal(m)&&m.kind==='p').map(m=>m.id);try{localStorage.setItem('levarerec1','1')}catch(e){}if(ids.length){toast(ids.length+' Aufnahmen werden nochmal erkannt …');MBUSY={n:ids.length,got:ids.length,ids:ids.slice(),done:0,tot:0};renderMedia();mRecognize(ids)}}
+function mReRec(){if(window.WGSYNC)return;if(MBUSY||localStorage.getItem('levarerec1')==='1'||!bookLoaded||!custLoaded)return;const ids=MEDIA.filter(m=>!m.to.length&&mLocal(m)&&m.kind==='p').map(m=>m.id);try{localStorage.setItem('levarerec1','1')}catch(e){}if(ids.length){toast(ids.length+' Aufnahmen werden nochmal erkannt …');MBUSY={n:ids.length,got:ids.length,ids:ids.slice(),done:0,tot:0};renderMedia();mRecognize(ids)}}
 let MDELQ=[];try{MDELQ=JSON.parse(localStorage.getItem('levamdel')||'[]')||[]}catch(e){MDELQ=[]}
 const mDelSave=()=>{try{localStorage.setItem('levamdel',JSON.stringify(MDELQ))}catch(e){}};
 function mDelFile(id){if(!MDELQ.includes(id)){MDELQ.push(id);mDelSave()}mDelRun()}
@@ -2827,7 +2827,7 @@ function mLocal(m){if(MFILE[m.id])return true;if(NATIVE()&&!m.id.startsWith('w')
 let MUPS=null;const MUPW={};window.lvMediaUp=(id,r)=>{const f=MUPW[id];if(f){delete MUPW[id];f(r||{ok:false,err:'leer'})}};
 function mUpN(m,tok){return new Promise(res=>{const k=lname(m);MUPW[k]=res;try{LVApp.mediaUpload(k,LVST.bucket,LVST.path(m.id),tok)}catch(e){delete MUPW[k];res({ok:false,err:String(e&&e.message||e)})}setTimeout(()=>{if(MUPW[k]){delete MUPW[k];res({ok:false,err:'Zeitüberschreitung'})}},300000)})}
 const mUpOk=x=>!x.url&&!x._uf&&mLocal(x)&&!(MBUSY&&x.kind==='v');
-async function mUp(){if(MUPB||!window.LVST||!db)return;MUPB=true;let okN=0,bad=[];try{
+async function mUp(){if(window.WGSYNC)return;if(MUPB||!window.LVST||!db)return;MUPB=true;let okN=0,bad=[];try{
  {const pn=MEDIA.filter(mUpOk).length;MUPS=pn?{tot:pn,done:0}:null;if(pn&&curView()==='fotos'&&!MBUSY)renderMedia()}
  const UPING=new Set();const one=async m=>{
  if(NATIVE()&&!m.id.startsWith('w')&&LVApp.mediaUpload&&!MFILE[m.id]){let r;try{r=await mUpN(m,await LVST.token())}catch(e){r={ok:false,err:String(e&&(e.code||e.message)||e)}}
@@ -2850,7 +2850,7 @@ const dayOf=ts=>ds(new Date(ts));
 /* Gäste-Karten: jede Buchung mit Kundenkartei, von Anreise bis Abreise */
 function mCards(){const M=new Map();for(const b of BOOK){if(!(b.from<=TODAY&&TODAY<=b.to))continue;const c=custOf(b.name);if(!c)continue;const k=c.id;const o=M.get(k)||{key:k,c,B:[],from:b.from,to:b.to};o.B.push(b);if(b.from<o.from)o.from=b.from;if(b.to>o.to)o.to=b.to;M.set(k,o)}return[...M.values()]}
 /* Erst löschen, wenn Buchungen und Kundenkartei sicher vom Server geladen sind – sonst gelten alle Gäste als abgereist */
-function mClean(){if((window.LVSA||db)&&!(bookLoaded&&custLoaded))return;const act=new Set(mCards().map(x=>x.key));const gone=[];MEDIA=MEDIA.filter(m=>{if(m.to.length){m.to=m.to.filter(k=>act.has(k));if(!m.to.length){gone.push(m.id);return false}}else if(m.day&&m.day<ds(add(pd(TODAY),-2))){gone.push(m.id);return false}return true});if(gone.length){try{NATIVE()&&LVApp.mediaClear(gone.filter(x=>!x.startsWith('w')).join(','))}catch(e){}mSave()}}
+function mClean(){if(window.WGSYNC)return;if((window.LVSA||db)&&!(bookLoaded&&custLoaded))return;const act=new Set(mCards().map(x=>x.key));const gone=[];MEDIA=MEDIA.filter(m=>{if(m.to.length){m.to=m.to.filter(k=>act.has(k));if(!m.to.length){gone.push(m.id);return false}}else if(m.day&&m.day<ds(add(pd(TODAY),-2))){gone.push(m.id);return false}return true});if(gone.length){try{NATIVE()&&LVApp.mediaClear(gone.filter(x=>!x.startsWith('w')).join(','))}catch(e){}mSave()}}
 let MTARGET=null;function openMediaAdd(tg){MTARGET=tg?{k:tg,t:Date.now()}:null;if(NATIVE()){LVApp.pickMedia();return}let i=$('#mIn');if(!i){i=document.createElement('input');i.type='file';i.id='mIn';i.multiple=true;i.accept='image/*,video/*';i.hidden=true;document.body.appendChild(i);i.onchange=e=>{const fs=[...(e.target.files||[])];i.value='';if(fs.length)mFromFiles(fs)}}i.click()}
 window.lvMediaStart=n=>{const tg=MTARGET&&Date.now()-MTARGET.t<10*60000?MTARGET.k:null;MTARGET=null;if(n<0){toast('Galerie konnte nicht geöffnet werden');return}if(!n)return;MBUSY={n,got:0,ids:[],done:0,tot:0,bt:DEVID+Date.now().toString(36),tg};if(curView()!=='fotos')show('fotos');renderMedia()};
 window.lvMediaIn=o=>{if(!o||!o.id)return;const TG=MBUSY&&MBUSY.tg;{const dp=MEDIA.find(m=>(o.h&&m.h===o.h)||(o.thumb&&m.thumb===o.thumb&&!m.clip));if(dp&&NATIVE()&&!o.id.startsWith('w')&&!mLocal(dp)){dp.alt=o.id;mSave(true);if(MBUSY){MBUSY.got++;MBUSY.fix=(MBUSY.fix||0)+1}renderMedia();return}}if(MEDIA.some(m=>(o.h&&m.h===o.h)||(o.thumb&&m.thumb===o.thumb&&!m.clip))){const d2=MEDIA.find(m=>(o.h&&m.h===o.h)||(o.thumb&&m.thumb===o.thumb&&!m.clip));try{NATIVE()&&!o.id.startsWith('w')&&LVApp.mediaClear(o.id)}catch(e){}if(TG&&d2){if(!d2.to.includes(TG))d2.to=[...d2.to,TG];d2.nk=0;d2.unk=0;try{NATIVE()&&!o.id.startsWith('w')&&LVApp.mediaClear(o.id)}catch(e){}MBUSY.got++;MBUSY.dup=(MBUSY.dup||0)+1;renderMedia();return}if(MBUSY){MBUSY.got++;MBUSY.dup=(MBUSY.dup||0)+1;if(d2&&d2.kind==='p'&&!MBUSY.ids.includes(d2.id)){MBUSY.ids.push(d2.id);(MBUSY.re=MBUSY.re||[]).push(d2.id)}}renderMedia();return}
@@ -2869,7 +2869,7 @@ async function aiVision(text,imgs){const toBlob=u=>{const[h,b]=u.split(',');cons
 function mRefs(){const C=mCards();const R=[];const imgs=[],txt=[];let n=0;const per=C.length>10?1:2;
  C.forEach(cd=>{const ani=cd.c.animal||'katze';petsOf(cd.c).forEach(t=>{const P=(t.photos||[]).filter(okImg).slice(0,per);const key='K'+(++n);R.push({key,card:cd.key,t});const from=imgs.length+1;P.forEach(u=>imgs.push(u));
   txt.push(`${key} = ${ani==='hund'?'Hund':ani==='katze'?'Katze':'Tier'} „${t.name||'ohne Namen'}“ (Kunde ${shortN(cd.c.name)})${P.length?` – Referenzbild ${from}${P.length>1?'–'+(from+P.length-1):''}`:' – kein Referenzbild'}${[t.rasse,t.fell,t.merkmale].filter(Boolean).length?' – '+[t.rasse,t.fell,t.merkmale].filter(Boolean).join(' · '):''}`)})});return{R,imgs,txt}}
-async function mRecognize(ids){mClean();const items=ids.map(id=>MEDIA.find(m=>m.id===id)).filter(Boolean);const{R,imgs,txt}=mRefs();
+async function mRecognize(ids){if(window.WGSYNC)return;if(window.WGSYNC)return;mClean();const items=ids.map(id=>MEDIA.find(m=>m.id===id)).filter(Boolean);const{R,imgs,txt}=mRefs();
  const done=(msg)=>{MBUSY=null;items.forEach(m=>{delete m.rec;if(!m.to.length)m.nk=1});mSave();renderMedia();if(msg)toast(msg);setTimeout(mUp,500)};
  if(!items.length)return done();if(!R.length)return done('Heute ist kein Gast mit Kundenkartei da');
  const head=`Du hilfst einer Tierpension (Katzen, Hunde, Kleintiere). Die ersten ${imgs.length} Bilder sind Referenzfotos der Gäste von heute:\n${txt.join('\n')}\n`;
@@ -2899,7 +2899,7 @@ function mNew(k){return MEDIA.filter(m=>m.to.includes(k)&&!m.sent[k])}
 /* Zuletzt verschickt je Gast – zusätzlich eigen gespeichert und abgeglichen, damit „Gesendet“ nicht verloren geht, auch wenn Aufnahmen gelöscht werden */
 let MSK={};try{MSK=JSON.parse(localStorage.getItem('levamsk')||'{}')||{}}catch(e){}
 function mskMerge(o){let ch=false;for(const k in o||{}){const v=+o[k]||0;if(v>(+MSK[k]||0)){MSK[k]=v;ch=true}}return ch}
-function mskSave(){const lo=Date.now()-4*864e5;for(const k in MSK)if(MSK[k]<lo)delete MSK[k];try{localStorage.setItem('levamsk',JSON.stringify(MSK))}catch(e){}if(db){try{Promise.resolve(db.doc('settings/msent').set({...MSK})).catch(syncErr)}catch(e){syncErr(e)}}}
+function mskSave(){if(window.WGSYNC)return;const lo=Date.now()-4*864e5;for(const k in MSK)if(MSK[k]<lo)delete MSK[k];try{localStorage.setItem('levamsk',JSON.stringify(MSK))}catch(e){}if(db){try{Promise.resolve(db.doc('settings/msent').set({...MSK})).catch(syncErr)}catch(e){syncErr(e)}}}
 function mSentAt(k){let t=MSK[k]&&dayOf(MSK[k])===TODAY?+MSK[k]:0;MEDIA.forEach(m=>{const v=m.sent[k];if(v&&dayOf(v)===TODAY&&v>t)t=v});return t}
 function mSentToday(k){return mSentAt(k)>0}
 function renderMedia(){const box=$('#mBox');if(!box)return;mClean();const C=mCards();
@@ -3270,7 +3270,10 @@ function lvSlideHtml(b,k){const isA=k==='a',done=isA?b.arr:b.dep;const pay=isA?M
   return`<button type="button" class="wgbtn" id="tSl" style="margin-top:10px"><span class="wgslt">${isA?'Jetzt einbuchen'+(pay>0?' · '+esc(eur(pay))+' kassieren':''):(pay>0?'Jetzt abholen · noch '+esc(eur(pay))+' kassieren':'Jetzt abholen')}</span></button>`}
 function wgSlide(el,done){el.onclick=()=>{if(el.dataset.busy)return;el.dataset.busy='1';el.disabled=true;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}done()}}
 function lvWgHash(){const m=/^#(?:wgb|wgpop)=([^:]+):([ads])$/.exec(location.hash||'');if(!m)return;let n=0;const tr=()=>{const id=decodeURIComponent(m[1]);if(BOOK.some(x=>x.id===id)){if(!WGPOP)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}lvWgOpen(id,m[2])}else if(n++<40)setTimeout(tr,300);else if(WGPOP)lvPopClose()};tr()}
-const WGPOP=document.documentElement.classList.contains('wgpop');function lvPopClose(){try{window.LVPop&&LVPop.close()}catch(e){}}
+const WGPOP=document.documentElement.classList.contains('wgpop');
+/* Hintergrund-Abgleich fürs Widget (unsichtbares Fenster der Android-App): neueste Daten holen, Plan zeichnen, fertig melden */
+if(window.WGSYNC){const N=Math.max(1,Math.min(7,parseInt((location.hash.split('=')[1])||'2',10)||2));const t0=Date.now();let fired=false;const fin=()=>{try{window.LVPop&&LVPop.syncDone&&LVPop.syncDone()}catch(e){}};
+ const go=()=>{if(fired)return;if(typeof bookLoaded!=='undefined'&&bookLoaded){fired=true;setTimeout(()=>{try{wgSig='';Promise.resolve(wgPush(N)).then(fin,fin)}catch(e){fin()}},1200);return}if(Date.now()-t0>30000){fired=true;fin();return}setTimeout(go,300)};setTimeout(go,300)}function lvPopClose(){try{window.LVPop&&LVPop.close()}catch(e){}}
 setTimeout(lvWgHash,WGPOP?50:400);
 try{window.LVtk=tkImg;window.lvWgOpen=lvWgOpen}catch(e){}
 function costImg(b,kind,sum){const c=document.createElement('canvas'),x=c.getContext('2d'),W=720,P=34,dep=kind==='d';
@@ -3288,7 +3291,7 @@ function costImg(b,kind,sum){const c=document.createElement('canvas'),x=c.getCon
  x.fillStyle=dep?'#c0392b':'#2a2a2a';x.font='700 30px "Fira Sans",sans-serif';x.textAlign='left';x.fillText(dep?'Noch offen':'Gesamtsumme',P,by+(rows.length?56:46));x.font='800 40px "Fira Sans",sans-serif';x.textAlign='right';x.fillText(eur(sum),W-P,by+(rows.length?58:48));
  return c.toDataURL('image/jpeg',.82)}
 setInterval(()=>{if(document.visibilityState==='visible')famSoon(0)},90000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')famSoon(800)});
-function famSoon(ms){if(!window.LVFAM)return;famWatch();clearTimeout(famT);famT=setTimeout(famSync,ms==null?2500:ms)}
+function famSoon(ms){if(window.WGSYNC)return;if(!window.LVFAM)return;famWatch();clearTimeout(famT);famT=setTimeout(famSync,ms==null?2500:ms)}
 /* Abhaken in der Familien APP sofort übernehmen (statt nur alle 90 s) */
 let famW=null,famWc='',famWT=0;function famWatch(){try{if(!window.LVFAM||!LVFAM.watch||FAM.on===false)return;const code=famCode();if(!code||famWc===code)return;try{famW&&famW()}catch(e){}famWc=code;LVFAM.watch(code,'todos',()=>{clearTimeout(famWT);famWT=setTimeout(()=>{famCheckDone(code).catch(()=>{})},600)}).then(u=>{famW=u}).catch(()=>{famWc=''})}catch(e){}}
 function famState(t){window.__famState=t;const e=document.getElementById('famSt');if(e)e.textContent=t}
@@ -3484,8 +3487,8 @@ lsLoad();renderTarEd();renderTx();renderKun();setTimeout(()=>{if(!db)cleanup()},
  db.collection('bookings').onSnapshot(s=>{BOOK=s.docs.map(x=>x.data());famBookSeen=true;lsSave();renderAll();if(!s.metadata.fromCache){const first=!bookLoaded;bookLoaded=true;if(first){gcSync();setTimeout(fixPaidBooks,2500);setTimeout(()=>{try{renderMedia()}catch(e){}},300)}}famSoon()},fail);
  db.doc('settings/keysafe').onSnapshot(s=>{if(s.exists){KSAFE=String((s.data()||{}).code||'');try{localStorage.setItem('levaksafe',KSAFE)}catch(e){}renderKsafe()}},fail);
  db.doc('settings/roomimg').onSnapshot(s=>{if(s.exists){RIMG={...s.data()};try{localStorage.setItem('levarimg',JSON.stringify(RIMG))}catch(e){}renderRimgEd()}},fail);
- db.collection('media').onSnapshot(s=>{try{mRemote(s)}catch(e){console.log(e)}},fail);
- db.doc('settings/msent').onSnapshot(s=>{if(s.exists&&mskMerge(s.data())){try{localStorage.setItem('levamsk',JSON.stringify(MSK))}catch(e){}renderMedia()}},()=>{});
+ if(!window.WGSYNC)db.collection('media').onSnapshot(s=>{try{mRemote(s)}catch(e){console.log(e)}},fail);
+ if(!window.WGSYNC)db.doc('settings/msent').onSnapshot(s=>{if(s.exists&&mskMerge(s.data())){try{localStorage.setItem('levamsk',JSON.stringify(MSK))}catch(e){}renderMedia()}},()=>{});
  db.doc('settings/doors').onSnapshot(s=>{if(s.exists){dLoad(s.data());try{localStorage.setItem('levadoors',JSON.stringify({plan:DPLAN,chg:DCHG}))}catch(e){}renderAll()}},fail);
  db.doc('settings/fam').onSnapshot(s=>{if(s.exists){FAM={...FAM,...s.data()};try{localStorage.setItem('levafam',JSON.stringify(FAM))}catch(e){}renderFam();famSoon()}},fail);
  db.doc('settings/famreg').onSnapshot(s=>{if(s.exists&&!famBusy){FAMREG=(s.data()||{}).m||{};try{localStorage.setItem('levafamreg',JSON.stringify(FAMREG))}catch(e){}}},fail);

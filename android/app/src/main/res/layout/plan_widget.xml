@@ -2,25 +2,46 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/plan_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@drawable/wg_glass" android:padding="10dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="4dp">
-        <TextView android:id="@+id/plan_open" android:layout_width="wrap_content" android:layout_height="match_parent"
-            android:paddingStart="14dp" android:paddingEnd="14dp" android:gravity="center"
-            android:text="App ↗" android:textSize="14sp" android:textStyle="bold" android:textColor="#173d12"
-            android:background="@drawable/wg_app" android:contentDescription="LeVa-App öffnen"/>
-        <TextView android:id="@+id/plan_prev" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp"
-            android:gravity="center" android:text="‹" android:textSize="24sp" android:textStyle="bold" android:textColor="#a8d99a"
-            android:background="@drawable/wg_circle" android:contentDescription="Tag zurück"/>
-        <TextView android:id="@+id/plan_date" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-            android:layout_marginStart="6dp" android:layout_marginEnd="6dp" android:paddingStart="12dp" android:paddingEnd="12dp"
-            android:gravity="center" android:textSize="15sp" android:textStyle="bold" android:textColor="#ffffff" android:maxLines="1" android:ellipsize="end"
-            android:background="@drawable/wg_pill"/>
-        <TextView android:id="@+id/plan_today" android:layout_width="wrap_content" android:layout_height="match_parent"
-            android:layout_marginEnd="6dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:gravity="center"
-            android:text="Heute" android:textSize="14sp" android:textStyle="bold" android:textColor="#173d12"
-            android:background="@drawable/wg_app" android:contentDescription="Zurück zu heute" android:visibility="gone"/>
-        <TextView android:id="@+id/plan_next" android:layout_width="40dp" android:layout_height="40dp"
-            android:gravity="center" android:text="›" android:textSize="24sp" android:textStyle="bold" android:textColor="#a8d99a"
-            android:background="@drawable/wg_circle" android:contentDescription="Tag vor"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="32dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+        <TextView android:id="@+id/plan_t0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_marginEnd="4dp" android:gravity="center" android:includeFontPadding="false" android:maxLines="1"
+            android:textColor="#173d12" android:textStyle="normal" android:background="@drawable/wg_tab"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"
+            android:paddingTop="3dp" android:paddingBottom="3dp"/>
+        <TextView android:id="@+id/plan_t1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_marginEnd="4dp" android:gravity="center" android:includeFontPadding="false" android:maxLines="1"
+            android:textColor="#173d12" android:textStyle="normal" android:background="@drawable/wg_tab"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"
+            android:paddingTop="3dp" android:paddingBottom="3dp"/>
+        <TextView android:id="@+id/plan_t2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_marginEnd="4dp" android:gravity="center" android:includeFontPadding="false" android:maxLines="1"
+            android:textColor="#173d12" android:textStyle="normal" android:background="@drawable/wg_tab"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"
+            android:paddingTop="3dp" android:paddingBottom="3dp"/>
+        <TextView android:id="@+id/plan_t3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_marginEnd="4dp" android:gravity="center" android:includeFontPadding="false" android:maxLines="1"
+            android:textColor="#173d12" android:textStyle="normal" android:background="@drawable/wg_tab"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"
+            android:paddingTop="3dp" android:paddingBottom="3dp"/>
+        <TextView android:id="@+id/plan_t4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_marginEnd="4dp" android:gravity="center" android:includeFontPadding="false" android:maxLines="1"
+            android:textColor="#173d12" android:textStyle="normal" android:background="@drawable/wg_tab"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"
+            android:paddingTop="3dp" android:paddingBottom="3dp"/>
+        <TextView android:id="@+id/plan_t5" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_marginEnd="4dp" android:gravity="center" android:includeFontPadding="false" android:maxLines="1"
+            android:textColor="#173d12" android:textStyle="normal" android:background="@drawable/wg_tab"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"
+            android:paddingTop="3dp" android:paddingBottom="3dp"/>
+        <TextView android:id="@+id/plan_t6" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_marginEnd="4dp" android:gravity="center" android:includeFontPadding="false" android:maxLines="1"
+            android:textColor="#173d12" android:textStyle="normal" android:background="@drawable/wg_tab"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"
+            android:paddingTop="3dp" android:paddingBottom="3dp"/>
+        <ImageView android:id="@+id/plan_open" android:layout_width="wrap_content" android:layout_height="match_parent"
+            android:adjustViewBounds="true" android:scaleType="fitCenter" android:src="@drawable/wg_logo"
+            android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="6dp" android:paddingBottom="6dp"
+            android:background="@drawable/wg_logo_bg" android:contentDescription="LeVa-App öffnen"/>
     </LinearLayout>
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <ImageView android:id="@+id/plan_img" android:layout_width="match_parent" android:layout_height="match_parent"
