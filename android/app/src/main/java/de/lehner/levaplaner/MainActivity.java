@@ -112,8 +112,8 @@ public class MainActivity extends Activity {
         try { return "#wgb=" + java.net.URLEncoder.encode(b, "UTF-8") + ":" + k; } catch (Exception e) { return null; }
     }
 
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onPause() { web.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); WgSync.appVisible = true; }
+    @Override protected void onPause() { web.onPause(); WgSync.appVisible = false; WgSync.plan(this); super.onPause(); }
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
 
     @Override

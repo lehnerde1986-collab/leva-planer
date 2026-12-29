@@ -40,7 +40,7 @@ jobs:
       - name: APK umbenennen
         run: cp android/app/build/outputs/apk/release/app-release.apk LeVa-Planer.apk
       - name: Veröffentlichen
-        if: steps.key.outputs.ok == '1'
+        if: steps.key.outputs.ok == '1' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-${{ github.run_number }}
