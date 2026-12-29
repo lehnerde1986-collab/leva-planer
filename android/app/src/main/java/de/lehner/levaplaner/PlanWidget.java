@@ -80,6 +80,7 @@ public class PlanWidget extends AppWidgetProvider {
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
         for (int id : ids) draw(c, m, id);
         scheduleMidnight(c);
+        WgSync.plan(c);
     }
 
     @Override
@@ -97,6 +98,7 @@ public class PlanWidget extends AppWidgetProvider {
             draw(c, AppWidgetManager.getInstance(c), id);
             return;
         }
+        if (WgSync.ACT_SYNC.equals(a)) { WgSync.tick(c); return; }
         if (ACT_TICK.equals(a)) prefs(c).edit().clear().apply();
         if (ACT_TICK.equals(a) || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a) || Intent.ACTION_BOOT_COMPLETED.equals(a)) refreshAll(c);
     }
@@ -105,7 +107,7 @@ public class PlanWidget extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, PlanWidget.class));
         for (int id : ids) draw(c, m, id);
-        if (ids.length > 0) scheduleMidnight(c);
+        if (ids.length > 0) { scheduleMidnight(c); WgSync.plan(c); }
     }
 
     static PendingIntent nav(Context c, String act, int id, int code) {
