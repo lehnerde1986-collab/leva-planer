@@ -40,7 +40,8 @@ import androidx.core.content.FileProvider;
 class MediaHub {
     static final int REQ = 21;
 
-    static File dir(Activity a) { File d = new File(a.getCacheDir(), "share/media"); d.mkdirs(); return d; }
+    static File dir(android.content.Context a) { File d = new File(a.getCacheDir(), "share/media"); d.mkdirs(); return d; }
+    static volatile String lastErr = "";
 
     static void pick(Activity a) {
         Intent i = new Intent(Intent.ACTION_GET_CONTENT);
@@ -189,26 +190,35 @@ class MediaHub {
     /** Lädt ein Original vom Online-Speicher in den App-Speicher (für Aufnahmen, die das andere Handy hochgeladen hat). */
     static void fetch(Activity a, WebView web, String n, String url) {
         new Thread(() -> {
-            boolean ok = false;
-            try {
-                if (n != null && !n.isEmpty() && !n.contains("/") && !n.contains("..") && url != null && url.startsWith("https://")) {
-                    File f = new File(dir(a), n);
-                    if (f.exists() && f.length() > 0) ok = true;
-                    else {
-                        File tmp = new File(a.getCacheDir(), "dl_" + n);
-                        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
-                        c.setConnectTimeout(20000); c.setReadTimeout(60000);
-                        try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
-                            byte[] buf = new byte[65536]; int r;
-                            while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
-                        } finally { c.disconnect(); }
-                        ok = tmp.length() > 0 && tmp.renameTo(f);
-                        if (!ok) tmp.delete();
-                    }
-                }
-            } catch (Throwable ignored) {}
-            js(a, web, "window.lvMediaGot&&lvMediaGot(" + JSONObject.quote(n == null ? "" : n) + "," + ok + ")");
+            String err = fetchFile(a, n, url);
+            js(a, web, "window.lvMediaGot&&lvMediaGot(" + JSONObject.quote(n == null ? "" : n) + "," + (err == null) + "," + JSONObject.quote(err == null ? "" : err) + ")");
         }).start();
+    }
+
+    /** Datei laden; null = geklappt, sonst kurzer Grund. Jeder Download bekommt eine eigene Zwischendatei. */
+    static String fetchFile(android.content.Context a, String n, String url) {
+        try {
+            if (n == null || n.isEmpty() || n.contains("/") || n.contains("..") || url == null || !url.startsWith("https://")) return "ungültig";
+            File f = new File(dir(a), n);
+            if (f.exists() && f.length() > 0) return null;
+            File tmp = new File(a.getCacheDir(), "dl_" + n + "_" + System.nanoTime());
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            c.setConnectTimeout(15000); c.setReadTimeout(30000);
+            try {
+                int code = c.getResponseCode();
+                if (code != 200) { tmp.delete(); return "Server " + code; }
+                try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
+                    byte[] buf = new byte[65536]; int r;
+                    while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+                }
+            } finally { c.disconnect(); }
+            if (f.exists() && f.length() > 0) { tmp.delete(); return null; }
+            if (tmp.length() > 0 && tmp.renameTo(f)) return null;
+            tmp.delete();
+            return f.exists() && f.length() > 0 ? null : "Speichern fehlgeschlagen";
+        } catch (java.net.SocketTimeoutException e) { return "Zeitüberschreitung";
+        } catch (java.net.UnknownHostException e) { return "kein Internet";
+        } catch (Throwable e) { String s = e.getClass().getSimpleName(); lastErr = s; return s; }
     }
 
     /** Lädt eine Datei direkt (ohne WebView) in den Firebase-Speicher; Fotos werden vorher auf 2000 px verkleinert. */
