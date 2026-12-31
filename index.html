@@ -865,6 +865,9 @@ body.revOn .fab:not([aria-expanded=true]){transform:scale(0) rotate(-90deg);opac
 
 #kcal .kc-cl>div{border-radius:0!important}#kcal .kc-cl{gap:0!important}
 #kcal .kc-hl{position:absolute;pointer-events:none;z-index:0}
+#kcal .kc-t{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#kcal .kc-t.kdg{z-index:20!important;box-shadow:0 8px 18px rgba(0,0,0,.38);opacity:.93;transition:none}
+.kc-drop{position:absolute;left:0;right:0;border:2px dashed #2f9e5b;border-radius:8px;background:rgba(47,158,91,.13);pointer-events:none;z-index:15}
 #kcal .kc-hl i{position:absolute;background:#dcd6ca}#kcal .kc-hl i.v{top:0;bottom:0;width:1px}#kcal .kc-hl i.h{left:0;right:0;height:1px}
 #kcal .kc-days{position:relative;z-index:1}
 
@@ -1198,7 +1201,7 @@ body.vK main,main:has(#v-kalender.on){padding-bottom:calc(var(--navh,74px) + 2px
   put:async(c,k,id,d)=>{const fs=await init();const b=clean(d);delete b.id;b._v=1;b.t=Date.now();return fs.collection(fp(c,k)).doc(id).set(b)},
   del:async(c,k,id)=>{const fs=await init();return fs.collection(fp(c,k)).doc(id).delete()},
   watch:async(c,k,cb)=>{const fs=await init();return fs.collection(fp(c,k)).where('src','==','leva').onSnapshot(()=>cb(),()=>{})}};
- const APP_V='202612311654';window.LV_VERSION=APP_V;
+ const APP_V='202612311723';window.LV_VERSION=APP_V;
  let swReg=null;if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
  let shown=false;async function checkUpd(){try{if(swReg)swReg.update().catch(()=>{});const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=localStorage.getItem('lvUpdTry')||''}catch(e){}if(j.v&&String(j.v)>APP_V&&tried!==String(j.v)&&!shown){shown=true;const b=document.createElement('button');b.textContent='Neue Version verfügbar – jetzt aktualisieren';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:50;background:#b5d9a5;color:#1f1f1f;border:0;border-radius:14px;padding:14px 20px;font:700 16px "Fira Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw';b.onclick=async()=>{b.textContent='Lade neue Version …';try{localStorage.setItem('lvUpdTry',String(j.v))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};document.body.appendChild(b)}}catch(e){}}
  window.addEventListener('load',()=>setTimeout(checkUpd,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);
@@ -2400,12 +2403,42 @@ $('#kPrev').onclick=()=>kStep(-1);$('#kNext').onclick=()=>kStep(1);$('#kToday').
  const tr=(px,an)=>{const t=trk();if(!t)return;const B=+t.dataset.b,T=+t.dataset.t;t.style.transition=an?'transform .26s cubic-bezier(.25,.8,.3,1)':'none';t.style.transform=`translateX(calc(${-B/T*100}% + ${px}px))`;if(an)loop(performance.now()+300);else{cancelAnimationFrame(raf);raf=requestAnimationFrame(kSticky)}};
  const shift=k=>{const t=trk();if(!t||anim)return;const B=+t.dataset.b;k=Math.max(-B,Math.min(B,k));if(!k){tr(0,true);return}anim=true;tr(-k*colW(),true);setTimeout(()=>{anim=false;kStart=ds(add(pd(kStart),k));renderK()},270)};
  w.addEventListener('touchstart',e=>{sw=!anim&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,dir:0,dx:0,lx:e.touches[0].clientX,lt:Date.now(),v:0}:null},{passive:true});
- w.addEventListener('touchmove',e=>{if(!sw)return;const cx=e.touches[0].clientX,dx=cx-sw.x,dy=e.touches[0].clientY-sw.y;if(!sw.dir){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.1)sw.dir='h';else if(Math.abs(dy)>8)sw.dir='v'}if(sw.dir==='h'){e.preventDefault();const now=Date.now();sw.v=(cx-sw.lx)/Math.max(16,now-sw.lt);sw.lx=cx;sw.lt=now;sw.dx=dx;tr(dx,false)}},{passive:false});
+ w.addEventListener('touchmove',e=>{if(!sw||window.KDRAG)return;const cx=e.touches[0].clientX,dx=cx-sw.x,dy=e.touches[0].clientY-sw.y;if(!sw.dir){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.1)sw.dir='h';else if(Math.abs(dy)>8)sw.dir='v'}if(sw.dir==='h'){e.preventDefault();const now=Date.now();sw.v=(cx-sw.lx)/Math.max(16,now-sw.lt);sw.lx=cx;sw.lt=now;sw.dx=dx;tr(dx,false)}},{passive:false});
  w.addEventListener('touchend',()=>{if(!sw)return;const g=sw;sw=null;if(g.dir!=='h')return;supp=Date.now();const cw=colW();const fl=Math.max(-cw*.9,Math.min(cw*.9,g.v*140));let k=Math.round((-g.dx-fl)/cw);if(!k&&Math.abs(g.dx)>30&&Math.abs(g.v)>.25)k=g.dx<0?1:-1;shift(k)},{passive:true});
  w.addEventListener('touchcancel',()=>{if(sw){sw=null;tr(0,true)}},{passive:true});
  w.addEventListener('click',e=>{if(Date.now()-supp<350){e.stopPropagation();e.preventDefault()}},true)})();
 $('#kcal').addEventListener('click',e=>{const fc=e.target.closest('.kcap[data-fer]');if(fc){e.stopPropagation();toast(fc.dataset.fer);return}const rd=e.target.closest('[data-rd]');if(rd){e.stopPropagation();openRoomPick(rd.dataset.rd);return}const b=e.target.closest('[data-kb]');if(b){openTermK(b.dataset.kb);return}const d=e.target.closest('[data-kd]');if(d)openDayK(d.dataset.kd)});
 $('#kcal').addEventListener('keydown',e=>{const rd=e.target.closest('[data-rd]');if(rd&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();openRoomPick(rd.dataset.rd)}});
+/* Kalender: Buchung lange drücken und in eine andere Reihe ziehen – nur die Reihe, die Tage bleiben; ganze Buchung wandert mit.
+   Ist die Reihe belegt, wird halb/halb gestapelt; geht auch das nicht, springt sie zurück. */
+window.KDRAG=false;
+function kDropRow(kb,s){const[k,id,i]=kb.split('|');if(k!=='b')return;const SL=kSlots(),src=SL.LN[k+id+'|'+(+i||0)];if(!src||s===src[0])return;
+ const e=SL.occ[src[0]][src[1]].find(o=>o.k==='b'&&o.id===id&&(+o.i||0)===(+i||0));if(!e)return;
+ const ov=(a,b)=>a.from<=b.to&&a.to>=b.from,fr=h=>!SL.occ[s][h].some(o=>o!==e&&o.k==='b'&&o.id!==id&&ov(o,e));
+ const v=fr(0)&&fr(1)?[s,0]:fr(1)?[s,1]:fr(0)?[s,0]:null;
+ if(!v){toast('Reihe '+(s+1)+' ist an diesen Tagen schon doppelt belegt');return}
+ const b=BOOK.find(x=>x.id===id);if(!b)return;const o={...b,slot:v};try{localPut('bookings',o)}catch(x){}renderK();
+ try{if(db)db.collection('bookings').doc(o.id).set(o).catch(()=>{})}catch(x){}toast((splitN(b.name).last||b.name)+' → Reihe '+(s+1))}
+(()=>{const w=$('#kcal');let lp=null,dg=null,supp=0;
+ const geo=()=>{const dy=w.querySelector('.kc-days');if(!dy)return null;const cs=getComputedStyle(dy);return{dy,r:dy.getBoundingClientRect(),pt:parseFloat(cs.paddingTop)||0,rg:parseFloat(cs.rowGap)||0,rh:parseFloat(cs.gridTemplateRows)||44}};
+ const rowAt=(g,y)=>Math.max(0,Math.min(KSL-1,Math.floor((y-g.r.top-g.pt+g.rg/2)/(g.rh+g.rg))));
+ const down=(x,y,t)=>{const tl=t&&t.closest&&t.closest('.kc-t[data-kb^="b|"]');if(!tl)return;const kb=tl.dataset.kb;cancel();lp={x,y,kb,t:setTimeout(()=>start(kb,lp?lp.x:x,lp?lp.y:y),450)}};
+ const cancel=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+ const start=(kb,x,y)=>{lp=null;const g=geo();if(!g)return;const tl=[...w.querySelectorAll('.kc-t[data-kb="'+CSS.escape(kb)+'"]')];if(!tl.length)return;
+  window.KDRAG=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}tl.forEach(t=>t.classList.add('kdg'));
+  const box=document.createElement('div');box.className='kc-drop';g.dy.parentElement.appendChild(box);
+  const s0=+(getComputedStyle(tl[0]).gridRowStart)-1||0;dg={kb,tl,box,g,y0:y,s0,s:s0};place(y)};
+ const place=y=>{if(!dg)return;const g=dg.g,s=rowAt(g,y);dg.s=s;dg.tl.forEach(t=>t.style.transform='translateY('+(y-dg.y0)+'px)');
+  dg.box.style.top=(g.dy.offsetTop+g.pt+s*(g.rh+g.rg)-2)+'px';dg.box.style.height=(g.rh+4)+'px';dg.box.style.display=s===dg.s0?'none':''};
+ const move=(x,y,ev)=>{if(dg){ev&&ev.cancelable&&ev.preventDefault();place(y);return}if(lp&&(Math.abs(x-lp.x)>8||Math.abs(y-lp.y)>8))cancel()};
+ const up=()=>{cancel();if(!dg)return;const d=dg;dg=null;supp=Date.now();setTimeout(()=>{window.KDRAG=false},0);d.box.remove();d.tl.forEach(t=>{t.classList.remove('kdg');t.style.transform=''});if(d.s!==d.s0)kDropRow(d.kb,d.s)};
+ w.addEventListener('touchstart',e=>{if(e.touches.length!==1){cancel();return}const p=e.touches[0];down(p.clientX,p.clientY,e.target)},{passive:true});
+ w.addEventListener('touchmove',e=>{const p=e.touches[0];if(p)move(p.clientX,p.clientY,e)},{passive:false});
+ w.addEventListener('touchend',up,{passive:true});w.addEventListener('touchcancel',up,{passive:true});
+ w.addEventListener('mousedown',e=>{if(e.button===0)down(e.clientX,e.clientY,e.target)});
+ addEventListener('mousemove',e=>move(e.clientX,e.clientY,e));addEventListener('mouseup',up);
+ w.addEventListener('contextmenu',e=>{if(e.target.closest('.kc-t'))e.preventDefault()});
+ w.addEventListener('click',e=>{if(Date.now()-supp<450){e.stopPropagation();e.preventDefault()}},true)})();
 // ---- Tagesübersicht ----
 function openDayK(d){const here=kEntries().filter(e=>e.from<=d&&e.to>=d);
  const tiles=CATS.map(([k])=>{const c1=here.filter(e=>e.cat===k&&e.st!=='a').reduce((a,e)=>a+e.cnt,0),q=here.filter(e=>e.cat===k&&e.st==='a').reduce((a,e)=>a+e.cnt,0);return c1||q?`<div style="--c:${ccol(k)}"><b>${c1}${q?` <span style="color:#ff9b96;font-size:14px">+${q}</span>`:''}</b><small>${esc(cname(k))}</small></div>`:''}).join('');
